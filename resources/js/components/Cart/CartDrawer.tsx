@@ -1,18 +1,19 @@
-
 import Button from '@/components/UI/Button';
 import Drawer from '@/components/UI/Drawer';
 import EmptyState from '@/components/UI/EmptyState';
-import { useCart } from '@/hooks/useCart';
 import { formatEuros } from '@/lib/format';
 import cart from '@/routes/cart';
 import checkout from '@/routes/checkout';
 
-import CartItem from './CartItem';
+import CartLines from './CartLines';
+import ShippingMeter from './ShippingMeter';
+import { CartActions, CartFilterBar, useCartUi } from './';
 
-/** Right-hand cart drawer. Cart tools (meter, sort, bulk actions) are added in the cart phase. */
+/** Right-hand cart drawer with the same tools as the cart page. */
 export default function CartDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-    const { items, total, count } = useCart();
+    const ui = useCartUi();
     const close = () => onOpenChange(false);
+    const empty = ui.items.length === 0;
 
     return (
         <Drawer
@@ -22,20 +23,21 @@ export default function CartDrawer({ open, onOpenChange }: { open: boolean; onOp
             title={
                 <span className="flex items-baseline gap-2">
                     Mandje
-                    {count > 0 && (
+                    {!empty && (
                         <span className="text-body font-medium text-muted">
-                            {count} {count === 1 ? 'onderdeel' : 'onderdelen'}
+                            {ui.items.length} {ui.items.length === 1 ? 'onderdeel' : 'onderdelen'} · {ui.pieces} stuks
                         </span>
                     )}
                 </span>
             }
+            headerActions={!empty && <CartActions ui={ui} />}
             bodyClassName="px-4"
             footer={
-                items.length > 0 ? (
+                !empty && (
                     <div className="flex flex-col gap-3">
                         <div className="flex items-baseline justify-between text-body">
                             <span className="text-text">Subtotaal</span>
-                            <span className="text-h4 tabular-nums text-ink">{formatEuros(total)}</span>
+                            <span className="text-h4 tabular-nums text-ink">{formatEuros(ui.total)}</span>
                         </div>
                         <p className="text-caption text-muted">Verzendkosten zie je bij het afrekenen.</p>
                         <div className="grid grid-cols-2 gap-2">
@@ -47,33 +49,26 @@ export default function CartDrawer({ open, onOpenChange }: { open: boolean; onOp
                             </Button>
                         </div>
                     </div>
-                ) : undefined
+                )
             }
         >
-            {items.length === 0 ? (
+            {empty ? (
                 <div className="flex h-full items-center py-8">
                     <EmptyState
                         mascot="ruimte"
                         title="Je mandje is nog leeg"
                         text="Zoek op onderdeelnummer, naam of kleur en bestel per stuk."
                         className="border-none"
-                        action={
-                            <Button onClick={close} variant="primary">
-                                Verder winkelen
-                            </Button>
-                        }
+                        action={<Button onClick={close}>Verder winkelen</Button>}
                     />
                 </div>
             ) : (
-                <ul className="divide-y divide-line">
-                    {items.map((item) => (
-                        <li key={item.id}>
-                            <CartItem item={item} />
-                        </li>
-                    ))}
-                </ul>
+                <div className="flex flex-col gap-3 py-3">
+                    <ShippingMeter subtotalEuros={ui.total} />
+                    {ui.items.length > 4 && <CartFilterBar ui={ui} />}
+                    <CartLines ui={ui} compact />
+                </div>
             )}
         </Drawer>
     );
 }
-

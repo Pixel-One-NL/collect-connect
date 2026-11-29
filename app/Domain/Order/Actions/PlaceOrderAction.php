@@ -39,6 +39,7 @@ class PlaceOrderAction
             $products = Product::query()->with(['productable', 'color'])->whereIn('id', $cartItems->pluck('id'))
                 ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $weight = 0.0;
+            $subtotalCents = 0;
             foreach ($cartItems as $item) {
                 $product = $products->get($item['id']);
                 if (! $product || ! $product->isPurchasable() || $product->stock < $item['quantity']) {
@@ -52,8 +53,9 @@ class PlaceOrderAction
                     throw ValidationException::withMessages(['shipping_method_id' => 'Het gewicht van een artikel ontbreekt. Neem contact op voor verzending.']);
                 }
                 $weight += $unitWeight * $item['quantity'];
+                $subtotalCents += $product->price * $item['quantity'];
             }
-            $shipping = $this->shipping->resolve((int) $data['shipping_method_id'], strtoupper($data['country_code']), $weight);
+            $shipping = $this->shipping->resolve((int) $data['shipping_method_id'], strtoupper($data['country_code']), $weight, $subtotalCents);
             if (isset($data['reviewed_shipping_cents']) && $shipping['price_cents'] !== (int) $data['reviewed_shipping_cents']) {
                 throw ValidationException::withMessages(['shipping_method_id' => 'De verzendkosten zijn gewijzigd. Controleer het overzicht opnieuw.']);
             }

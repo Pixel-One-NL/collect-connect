@@ -137,6 +137,8 @@ export type CartItem = {
     color: string | null;
     color_hex: string | null;
     weight_grams: number | null;
+    category: string | null;
+    url: string;
 };
 
 export type Paginated<T> = {

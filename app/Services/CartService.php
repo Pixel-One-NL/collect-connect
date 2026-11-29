@@ -178,6 +178,16 @@ class CartService
         )));
     }
 
+    /**
+     * @param  array<int, int>  $productIds
+     */
+    public function removeItems(array $productIds): void
+    {
+        $this->mutate(fn (array $items): array => array_values(array_filter(
+            $items, fn (array $item): bool => ! in_array((int) $item['itemable_id'], $productIds, true),
+        )));
+    }
+
     public function clear(): void
     {
         $this->mutate(fn (array $items): array => []);
@@ -222,7 +232,7 @@ class CartService
     }
 
     /**
-     * @return Collection<int, array{id: int, name: string, lego_number: string|null, image: string|null, price: float, quantity: int, stock: int, color: string|null, color_hex: string|null, weight_grams: float|null}>
+     * @return Collection<int, array{id: int, name: string, lego_number: string|null, image: string|null, price: float, quantity: int, stock: int, color: string|null, color_hex: string|null, weight_grams: float|null, category: string|null, url: string}>
      */
     public function getItems(): Collection
     {
@@ -239,7 +249,7 @@ class CartService
                 'color',
                 'productable' => function ($relation): void {
                     if ($relation instanceof MorphTo) {
-                        $relation->morphWith([Part::class => ['partColors']]);
+                        $relation->morphWith([Part::class => ['partColors', 'partCategory']]);
                     }
                 },
             ])
@@ -266,6 +276,10 @@ class CartService
                     'color' => $product->color?->name,
                     'color_hex' => $product->color?->hex,
                     'weight_grams' => $this->unitWeightGrams($product),
+                    'category' => $product->productable instanceof Part
+                        ? $product->productable->partCategory?->name
+                        : 'Minifiguren',
+                    'url' => route('product.show', $product, absolute: false),
                 ];
             })
             ->filter()

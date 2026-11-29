@@ -9,8 +9,13 @@ use Illuminate\Validation\ValidationException;
 
 class ShippingMethodResolver
 {
-    /** @return list<array{id:int, name:string, price_cents:int, code:string, track_trace:bool}> */
-    public function availableForCountry(string $country, ?float $weightGrams = null): array
+    /**
+     * Shipping methods for a country and parcel weight. From the configured
+     * free-shipping threshold (`shop.free_shipping_from`) every method is free.
+     *
+     * @return list<array{id:int, name:string, price_cents:int, code:string, track_trace:bool}>
+     */
+    public function availableForCountry(string $country, ?float $weightGrams = null, int $subtotalCents = 0): array
     {
         $country = strtoupper($country);
         if ($weightGrams === null || $weightGrams < 0) {
@@ -32,7 +37,8 @@ class ShippingMethodResolver
             if ($rates->count() !== 1) {
                 continue;
             }
-            $methods[] = ['id' => $method->id, 'name' => $method->name, 'price_cents' => (int) round((float) $rates->first()['price'] * 100), 'code' => (string) $region, 'track_trace' => $method->track_trace];
+            $price = $this->qualifiesForFreeShipping($subtotalCents) ? 0 : (int) round((float) $rates->first()['price'] * 100);
+            $methods[] = ['id' => $method->id, 'name' => $method->name, 'price_cents' => $price, 'code' => (string) $region, 'track_trace' => $method->track_trace];
         }
         if ($methods === []) {
             throw ValidationException::withMessages(['shipping_method_id' => 'Er is geen geldige verzendmethode voor dit land en gewicht.']);
@@ -42,13 +48,20 @@ class ShippingMethodResolver
     }
 
     /** @return array{id:int, name:string, price_cents:int, code:string, track_trace:bool} */
-    public function resolve(int $shippingMethodId, string $country, ?float $weightGrams = null): array
+    public function resolve(int $shippingMethodId, string $country, ?float $weightGrams = null, int $subtotalCents = 0): array
     {
-        foreach ($this->availableForCountry($country, $weightGrams) as $method) {
+        foreach ($this->availableForCountry($country, $weightGrams, $subtotalCents) as $method) {
             if ($method['id'] === $shippingMethodId) {
                 return $method;
             }
         }
         throw ValidationException::withMessages(['shipping_method_id' => 'Kies een geldige verzendmethode voor dit land.']);
+    }
+
+    public function qualifiesForFreeShipping(int $subtotalCents): bool
+    {
+        $threshold = config('shop.free_shipping_from');
+
+        return is_int($threshold) && $threshold > 0 && $subtotalCents >= $threshold;
     }
 }

@@ -40,7 +40,8 @@ class CheckoutController extends Controller
 
         try {
             $weight = $items->contains(fn (array $item): bool => $item['weight_grams'] === null) ? null : (float) $items->sum(fn (array $item): float => $item['weight_grams'] * $item['quantity']);
-            $shippingMethods = $this->shipping->availableForCountry($country, $weight);
+            $subtotalCents = (int) round($items->sum(fn (array $item): float => $item['price'] * $item['quantity']) * 100);
+            $shippingMethods = $this->shipping->availableForCountry($country, $weight, $subtotalCents);
         } catch (ValidationException $exception) {
             $shippingMethods = [];
         }
