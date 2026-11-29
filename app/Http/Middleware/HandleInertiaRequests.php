@@ -63,6 +63,11 @@ class HandleInertiaRequests extends Middleware
                     : null,
             ],
 
+            'accountCounts' => fn (): ?array => $user !== null && $request->routeIs('account', 'account.*') ? [
+                'orders' => $user->orders()->count(),
+                'addresses' => $user->addresses()->count(),
+            ] : null,
+
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
             ],

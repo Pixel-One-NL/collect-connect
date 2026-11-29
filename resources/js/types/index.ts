@@ -41,6 +41,8 @@ export type SharedProps = {
     navigation: NavigationItem[];
     auth: { user: AuthUser | null };
     flash: { status: string | null };
+    /** Only on account pages. */
+    accountCounts: { orders: number; addresses: number } | null;
     cart: { items: CartItem[]; total: number };
 };
 

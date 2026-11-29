@@ -1,5 +1,6 @@
 import Api from './Api'
 import HomeController from './HomeController'
+import Account from './Account'
 import SitemapController from './SitemapController'
 import NewsletterController from './NewsletterController'
 import BlogController from './BlogController'
@@ -14,11 +15,11 @@ import CartController from './CartController'
 import CheckoutController from './CheckoutController'
 import PaymentSimulationController from './PaymentSimulationController'
 import Auth from './Auth'
-import Account from './Account'
 
 const Controllers = {
     Api: Object.assign(Api, Api),
     HomeController: Object.assign(HomeController, HomeController),
+    Account: Object.assign(Account, Account),
     SitemapController: Object.assign(SitemapController, SitemapController),
     NewsletterController: Object.assign(NewsletterController, NewsletterController),
     BlogController: Object.assign(BlogController, BlogController),
@@ -33,7 +34,6 @@ const Controllers = {
     CheckoutController: Object.assign(CheckoutController, CheckoutController),
     PaymentSimulationController: Object.assign(PaymentSimulationController, PaymentSimulationController),
     Auth: Object.assign(Auth, Auth),
-    Account: Object.assign(Account, Account),
 }
 
 export default Controllers

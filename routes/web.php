@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::redirect('/contact', '/pages/contact')->name('contact');
-Route::get('/account', fn () => redirect()->route('account.orders.index'))->middleware('auth')->name('account');
+Route::get('/account', App\Http\Controllers\Account\OverviewController::class)->middleware('auth')->name('account');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/sitemaps/{type}/{page}.xml', [SitemapController::class, 'show'])->whereNumber('page')->name('sitemap.child');
 
@@ -107,6 +107,8 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::post('/addresses', [App\Http\Controllers\Account\AddressController::class, 'store'])->name('addresses.store');
     Route::patch('/addresses/{address}', [App\Http\Controllers\Account\AddressController::class, 'update'])->name('addresses.update');
     Route::delete('/addresses/{address}', [App\Http\Controllers\Account\AddressController::class, 'destroy'])->name('addresses.destroy');
+    Route::patch('/addresses/{address}/default', [App\Http\Controllers\Account\AddressController::class, 'makeDefault'])->name('addresses.default');
+    Route::patch('/preferences', [App\Http\Controllers\Account\PreferenceController::class, 'update'])->name('preferences.update');
     Route::get('/orders', [AccountOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [AccountOrderController::class, 'show'])->name('orders.show');
     Route::get('/orders/{order}/summary', [AccountOrderController::class, 'summary'])->name('orders.summary');

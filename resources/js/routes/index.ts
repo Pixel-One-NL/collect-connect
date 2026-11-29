@@ -138,7 +138,8 @@ contact.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => (
 })
 
 /**
-* @see routes/web.php:24
+* @see \App\Http\Controllers\Account\OverviewController::__invoke
+* @see app/Http/Controllers/Account/OverviewController.php:20
 * @route '/account'
 */
 export const account = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -152,7 +153,8 @@ account.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see routes/web.php:24
+* @see \App\Http\Controllers\Account\OverviewController::__invoke
+* @see app/Http/Controllers/Account/OverviewController.php:20
 * @route '/account'
 */
 account.url = (options?: RouteQueryOptions) => {
@@ -160,7 +162,8 @@ account.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see routes/web.php:24
+* @see \App\Http\Controllers\Account\OverviewController::__invoke
+* @see app/Http/Controllers/Account/OverviewController.php:20
 * @route '/account'
 */
 account.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -169,7 +172,8 @@ account.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see routes/web.php:24
+* @see \App\Http\Controllers\Account\OverviewController::__invoke
+* @see app/Http/Controllers/Account/OverviewController.php:20
 * @route '/account'
 */
 account.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

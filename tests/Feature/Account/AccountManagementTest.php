@@ -21,7 +21,7 @@ class AccountManagementTest extends TestCase
     {
         $this->get('/account')->assertRedirect(route('login'));
         $this->get('/contact')->assertRedirect('/pages/contact');
-        $this->actingAs(User::factory()->create())->get('/account')->assertRedirect(route('account.orders.index'));
+        $this->actingAs(User::factory()->create())->get('/account')->assertOk()->assertInertia(fn ($page) => $page->component('account/index'));
         $this->post('/logout')->assertRedirect('/');
         $this->assertGuest();
     }
