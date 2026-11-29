@@ -45,6 +45,9 @@ Route::get('/cart', CartPageController::class)->name('cart.show');
 Route::post('/cart/items', [CartController::class, 'store'])
     ->middleware('throttle:cart')->block(30, 10)
     ->name('cart.items.store');
+Route::post('/cart/items/batch', [CartController::class, 'storeMany'])
+    ->middleware('throttle:cart')->block(30, 10)
+    ->name('cart.items.store-many');
 Route::patch('/cart/items/{product}', [CartController::class, 'update'])
     ->middleware('throttle:cart')->block(30, 10)
     ->name('cart.items.update');

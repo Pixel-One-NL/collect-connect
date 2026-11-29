@@ -34,7 +34,7 @@ export type Product = {
     rebrickable_id: string | null;
     type: 'part' | 'minifig';
     category: string | null;
-    category_link: string | null;
+    category_link: { label: string; url: string } | null;
     color: Color | null;
     url: string;
     attributes: ProductAttribute[];
