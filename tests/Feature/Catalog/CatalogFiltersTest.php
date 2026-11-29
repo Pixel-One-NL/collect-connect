@@ -12,7 +12,9 @@ use App\Models\PartCategory;
 use App\Models\PartCategoryGroup;
 use App\Models\Product;
 use App\Models\Set;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
@@ -115,6 +117,32 @@ class CatalogFiltersTest extends TestCase
                     && collect($categories)->firstWhere('id', $plates->id)['count'] === 2)
                 ->where('filters.colors', fn ($colors): bool => collect($colors)->firstWhere('id', $red->id)['count'] === 1),
             );
+    }
+
+    /**
+     * SQLite tolerates `select products.*, count(*)` but MySQL's only_full_group_by
+     * does not (staging 500, Sentry COCO-1K), so assert the SQL shape directly.
+     */
+    public function test_facet_and_price_range_queries_only_select_aggregated_columns(): void
+    {
+        $this->part(PartCategory::factory()->create(), Color::factory()->create());
+        $aggregates = [];
+        DB::listen(function (QueryExecuted $query) use (&$aggregates): void {
+            if (preg_match('/count\(\*\)|min\(products\.price\)/i', $query->sql) === 1) {
+                $aggregates[] = $query->sql;
+            }
+        });
+
+        foreach (['catalog.parts', 'catalog.minifigs', 'catalog.new'] as $route) {
+            $this->get(route($route))->assertOk();
+        }
+        $this->get(route('catalog.search', ['q' => 'brick']))->assertOk();
+
+        $this->assertNotEmpty($aggregates);
+        foreach ($aggregates as $sql) {
+            $this->assertStringNotContainsString('products".*', $sql);
+            $this->assertStringNotContainsString('`products`.*', $sql);
+        }
     }
 
     public function test_a_category_group_filters_on_all_its_categories(): void

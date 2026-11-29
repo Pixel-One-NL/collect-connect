@@ -47,7 +47,7 @@ final class CatalogListingQuery
             ->join('parts', 'parts.id', '=', 'products.productable_id')
             ->where('products.productable_type', (new Part)->getMorphClass())
             ->groupBy('parts.part_category_id')
-            ->toBase()
+            ->pipe(self::aggregate(...))
             ->selectRaw('parts.part_category_id as id, count(*) as aggregate')
             ->pluck('aggregate', 'id')
             ->map(fn (mixed $count): int => (int) $count)
@@ -64,7 +64,7 @@ final class CatalogListingQuery
         return $this->filtered(except: 'colors')
             ->reorder()
             ->groupBy('products.color_id')
-            ->toBase()
+            ->pipe(self::aggregate(...))
             ->selectRaw('products.color_id as id, count(*) as aggregate')
             ->pluck('aggregate', 'id')
             ->map(fn (mixed $count): int => (int) $count)
@@ -78,9 +78,20 @@ final class CatalogListingQuery
      */
     public function priceRange(): array
     {
-        $range = $this->filtered(except: 'price')->reorder()->toBase()->selectRaw('min(products.price) as min, max(products.price) as max')->first();
+        $range = self::aggregate($this->filtered(except: 'price')->reorder())->selectRaw('min(products.price) as min, max(products.price) as max')->first();
 
         return ['min' => (int) ($range->min ?? 0), 'max' => (int) ($range->max ?? 0)];
+    }
+
+    /**
+     * Base query for counts and ranges. The listing selects `products.*`; that column
+     * list must go, or MySQL (sql_mode=only_full_group_by) rejects the aggregate.
+     *
+     * @param  Builder<Product>  $query
+     */
+    private static function aggregate(Builder $query): QueryBuilder
+    {
+        return $query->toBase()->select([]);
     }
 
     /**
