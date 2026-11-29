@@ -89,7 +89,7 @@ minifigs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\CatalogController::search
-* @see app/Http/Controllers/CatalogController.php:38
+* @see app/Http/Controllers/CatalogController.php:46
 * @route '/zoeken'
 */
 export const search = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -104,7 +104,7 @@ search.definition = {
 
 /**
 * @see \App\Http\Controllers\CatalogController::search
-* @see app/Http/Controllers/CatalogController.php:38
+* @see app/Http/Controllers/CatalogController.php:46
 * @route '/zoeken'
 */
 search.url = (options?: RouteQueryOptions) => {
@@ -113,7 +113,7 @@ search.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CatalogController::search
-* @see app/Http/Controllers/CatalogController.php:38
+* @see app/Http/Controllers/CatalogController.php:46
 * @route '/zoeken'
 */
 search.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -123,7 +123,7 @@ search.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\CatalogController::search
-* @see app/Http/Controllers/CatalogController.php:38
+* @see app/Http/Controllers/CatalogController.php:46
 * @route '/zoeken'
 */
 search.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -131,6 +131,50 @@ search.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
-const CatalogController = { parts, minifigs, search }
+/**
+* @see \App\Http\Controllers\CatalogController::newArrivals
+* @see app/Http/Controllers/CatalogController.php:37
+* @route '/nieuw'
+*/
+export const newArrivals = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newArrivals.url(options),
+    method: 'get',
+})
+
+newArrivals.definition = {
+    methods: ["get","head"],
+    url: '/nieuw',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\CatalogController::newArrivals
+* @see app/Http/Controllers/CatalogController.php:37
+* @route '/nieuw'
+*/
+newArrivals.url = (options?: RouteQueryOptions) => {
+    return newArrivals.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\CatalogController::newArrivals
+* @see app/Http/Controllers/CatalogController.php:37
+* @route '/nieuw'
+*/
+newArrivals.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newArrivals.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\CatalogController::newArrivals
+* @see app/Http/Controllers/CatalogController.php:37
+* @route '/nieuw'
+*/
+newArrivals.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: newArrivals.url(options),
+    method: 'head',
+})
+
+const CatalogController = { parts, minifigs, search, newArrivals }
 
 export default CatalogController

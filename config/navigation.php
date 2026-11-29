@@ -33,6 +33,16 @@ return [
             'href' => '/sets',
         ],
         [
+            'id' => 'colors',
+            'label' => 'Kleuren',
+            'href' => '/kleuren',
+        ],
+        [
+            'id' => 'new',
+            'label' => 'Nieuw binnen',
+            'href' => '/nieuw',
+        ],
+        [
             'id' => 'blog',
             'label' => 'Blog',
             'href' => '/blog',

@@ -1,4 +1,4 @@
-export type CatalogType = 'part' | 'minifig' | 'search';
+export type CatalogType = 'part' | 'minifig' | 'search' | 'new';
 
 export type CategoryFacet = { id: number; name: string; group_id: number | null; count: number };
 export type ColorFacet = { id: number; name: string; hex: string; is_transparent: boolean; count: number };
