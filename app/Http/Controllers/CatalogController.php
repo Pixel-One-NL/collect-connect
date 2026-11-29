@@ -52,7 +52,7 @@ class CatalogController extends Controller
         }
 
         if ($term !== '' && $request->query('mode') === 'kleur') {
-            $color = Color::query()->where('name', 'like', "%{$term}%")->orderByRaw('length(name)')->first();
+            $color = Color::query()->whereRaw("name like ? escape '!'", ['%'.CatalogListingQuery::escapeLike($term).'%'])->orderByRaw('length(name)')->first();
 
             if ($color !== null) {
                 return redirect()->route('catalog.parts', ['colors' => [$color->id]]);

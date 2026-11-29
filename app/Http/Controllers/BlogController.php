@@ -59,13 +59,7 @@ class BlogController extends Controller
         return inertia('blog/article', [
             'article' => (new ArticleResource($article))->detailed(),
             'related' => fn () => ArticleResource::collection($this->related($article)),
-            'products' => fn () => ProductResource::collection(
-                Product::query()
-                    ->whereKey(array_slice($article->product_ids ?? [], 0, self::PRODUCT_LIMIT))
-                    ->purchasable()
-                    ->with(ProductListingQuery::defaultWith())
-                    ->get(),
-            ),
+            'products' => fn () => ProductResource::collection($this->products($article)),
         ]);
     }
 
@@ -86,6 +80,24 @@ class BlogController extends Controller
         $others = $base()->whereNotIn('id', $sameCategory->modelKeys())->limit(self::RELATED_LIMIT - $sameCategory->count())->get();
 
         return $sameCategory->concat($others)->values();
+    }
+
+    /**
+     * Purchasable products picked for the article, in the editor's order.
+     *
+     * @return \Illuminate\Support\Collection<int, Product>
+     */
+    private function products(Article $article): \Illuminate\Support\Collection
+    {
+        $ids = array_slice($article->product_ids ?? [], 0, self::PRODUCT_LIMIT);
+
+        return Product::query()
+            ->whereKey($ids)
+            ->purchasable()
+            ->with(ProductListingQuery::defaultWith())
+            ->get()
+            ->sortBy(fn (Product $product): int => (int) array_search($product->id, $ids))
+            ->values();
     }
 
     /**

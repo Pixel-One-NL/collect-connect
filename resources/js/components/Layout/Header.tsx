@@ -20,10 +20,11 @@ export default function Header({ onOpenCart }: { onOpenCart: () => void }) {
     return (
         <header className="sticky top-0 z-40 bg-surface shadow-[0_1px_0_var(--color-line)]">
             <TopBar />
-            <Container className="flex h-16 items-center gap-2 sm:gap-4">
+            <Container className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5 sm:gap-x-4 md:h-16 md:flex-nowrap md:py-0">
                 <MobileMenu />
                 <Logo className="mr-auto md:mr-0" />
-                <div className="flex flex-1 justify-end md:justify-center">
+                {/* Phones: the search gets its own full-width row under the logo. */}
+                <div className="order-last flex w-full pb-1 md:order-none md:w-auto md:flex-1 md:justify-center md:pb-0">
                     <HeaderSearch />
                 </div>
                 <div className="flex items-center gap-1">

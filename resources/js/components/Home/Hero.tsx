@@ -1,6 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
 import { CubeIcon } from '@phosphor-icons/react/dist/csr/Cube';
-import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { PaletteIcon } from '@phosphor-icons/react/dist/csr/Palette';
 import { QuestionIcon } from '@phosphor-icons/react/dist/csr/Question';
 import { StackIcon } from '@phosphor-icons/react/dist/csr/Stack';
@@ -8,13 +7,14 @@ import { TagIcon } from '@phosphor-icons/react/dist/csr/Tag';
 import { useEffect, useState, type FormEvent } from 'react';
 
 import Container from '@/components/Container';
-import Button from '@/components/UI/Button';
+import { SearchBox } from '@/components/Navigation/HeaderSearch';
+import { buttonClasses } from '@/components/UI/Button';
 import Chip from '@/components/UI/Chip';
-import Input from '@/components/UI/Input';
 import Mascot from '@/components/UI/Mascot';
 import Popover from '@/components/UI/Popover';
 import Stats from '@/components/UI/Stats';
 import Tabs from '@/components/UI/Tabs';
+import { cn } from '@/lib/cn';
 import { formatCents, formatNumber } from '@/lib/format';
 import catalog from '@/routes/catalog';
 
@@ -96,7 +96,7 @@ export default function Hero({ stats }: { stats: HomeStats }) {
                     </h1>
                     <p className="mt-3 text-body-lg text-text">Zoek op nummer, naam, kleur of set en bestel precies de steentjes die je mist.</p>
 
-                    <form role="search" onSubmit={submit} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} className="mt-6 flex flex-col gap-3">
+                    <div onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} className="mt-6 flex flex-col gap-3">
                         <Tabs
                             look="pill"
                             aria-label="Zoeken op"
@@ -105,24 +105,21 @@ export default function Hero({ stats }: { stats: HomeStats }) {
                             onValueChange={setMode}
                             listClassName="max-w-full overflow-x-auto"
                         />
-                        <div className="flex gap-2">
-                            <Input
-                                type="search"
-                                name="q"
-                                label={`Zoek op ${active.label.toLowerCase()}`}
-                                hideLabel
-                                size="lg"
-                                placeholder={active.placeholder}
-                                value={query}
-                                onChange={(event) => setQuery(event.target.value)}
-                                leading={<MagnifyingGlassIcon size={18} aria-hidden="true" />}
-                                className="flex-1"
-                            />
-                            <Button type="submit" size="lg">
-                                Zoeken
-                            </Button>
-                        </div>
-                    </form>
+                        <SearchBox
+                            size="lg"
+                            value={query}
+                            onValueChange={setQuery}
+                            onSubmit={submit}
+                            aria-label={`Zoek op ${active.label.toLowerCase()}`}
+                            placeholder={active.placeholder}
+                            formClassName="shadow-raised"
+                            submit={
+                                <button type="submit" className={cn(buttonClasses({ size: 'lg' }), '-mr-px h-[calc(100%+2px)] shrink-0 rounded-l-none')}>
+                                    Zoeken
+                                </button>
+                            }
+                        />
+                    </div>
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                         {shop.popularSearches.length > 0 && <span className="text-caption font-semibold text-muted">Populair:</span>}

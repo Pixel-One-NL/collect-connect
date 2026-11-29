@@ -75,15 +75,17 @@ class BlogAndCmsTest extends TestCase
         $this->article(['published_at' => now()->subDay()]);
         $this->article(['published_at' => now()->subDays(2)]);
         $this->article(['published_at' => now()->subDays(3)]);
+        $first = Product::factory()->for(Part::factory(), 'productable')->create(['stock' => 4]);
         $inStock = Product::factory()->for(Part::factory(), 'productable')->create(['stock' => 4]);
         $soldOut = Product::factory()->for(Part::factory(), 'productable')->create(['stock' => 0]);
-        $article->update(['product_ids' => [$inStock->id, $soldOut->id]]);
+        $article->update(['product_ids' => [$inStock->id, $soldOut->id, $first->id]]);
 
         $this->get(route('blog.show', $article))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('related.data', 3)
             ->where('related.data.0.id', $sibling->id)
-            ->has('products.data', 1)
-            ->where('products.data.0.id', $inStock->id));
+            ->has('products.data', 2)
+            ->where('products.data.0.id', $inStock->id)
+            ->where('products.data.1.id', $first->id));
     }
 
     public function test_heading_anchors_are_unique_across_calls_on_one_page(): void

@@ -27,7 +27,9 @@ class CartManagementTest extends TestCase
             $cart->addItem($product, 2);
         }
 
-        $this->delete(route('cart.items.destroy-many'), ['ids' => [$a->id, $c->id]])
+        $notInCart = $this->product();
+
+        $this->delete(route('cart.items.destroy-many'), ['ids' => [$a->id, $c->id, $notInCart->id]])
             ->assertRedirect()
             ->assertInertiaFlash('toast.message', '2 onderdelen verwijderd uit je mandje.');
 

@@ -68,4 +68,27 @@ class NewsletterSubscriber extends Model
     {
         return self::query()->where('email', strtolower(trim($email)))->whereNull('unsubscribed_at')->exists();
     }
+
+    /**
+     * Carries a subscription over when a customer changes their e-mail address.
+     */
+    public static function changeEmail(string $from, string $to): void
+    {
+        $old = self::query()->where('email', strtolower(trim($from)))->first();
+        if ($old === null) {
+            return;
+        }
+
+        $new = self::query()->where('email', strtolower(trim($to)))->first();
+        if ($new === null) {
+            $old->update(['email' => strtolower(trim($to))]);
+
+            return;
+        }
+
+        if ($old->unsubscribed_at === null) {
+            $new->update(['unsubscribed_at' => null]);
+        }
+        $old->delete();
+    }
 }

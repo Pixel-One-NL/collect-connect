@@ -57,9 +57,18 @@ class NewsletterSubscribersTable
             }
             fputcsv($handle, ['email', 'source', 'subscribed_at']);
             NewsletterSubscriber::query()->whereNull('unsubscribed_at')->orderBy('id')->each(function (NewsletterSubscriber $subscriber) use ($handle): void {
-                fputcsv($handle, [$subscriber->email, $subscriber->source, $subscriber->created_at?->toDateTimeString()]);
+                fputcsv($handle, array_map(self::csvSafe(...), [$subscriber->email, (string) $subscriber->source, (string) $subscriber->created_at?->toDateTimeString()]));
             });
             fclose($handle);
         }, 'nieuwsbrief-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /**
+     * Neutralises spreadsheet formulas: a cell starting with = + - @ (or a tab / CR)
+     * would run as a formula when the export is opened in Excel or Sheets.
+     */
+    public static function csvSafe(string $value): string
+    {
+        return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value;
     }
 }

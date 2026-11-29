@@ -104,9 +104,11 @@ class CartController extends Controller
         ]);
 
         $ids = array_map(intval(...), $validated['ids']);
+        $before = $this->cartService->getItems()->count();
         $this->cartService->removeItems($ids);
+        $removed = $before - $this->cartService->getItems()->count();
 
-        Toast::success(sprintf('%d %s verwijderd uit je mandje.', count($ids), count($ids) === 1 ? 'onderdeel' : 'onderdelen'));
+        Toast::success(sprintf('%d %s verwijderd uit je mandje.', $removed, $removed === 1 ? 'onderdeel' : 'onderdelen'));
 
         return back();
     }

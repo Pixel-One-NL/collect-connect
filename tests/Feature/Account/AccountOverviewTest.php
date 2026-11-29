@@ -115,6 +115,24 @@ class AccountOverviewTest extends TestCase
         $this->patch(route('account.preferences.update'), ['newsletter' => 'maybe'])->assertSessionHasErrors('newsletter');
     }
 
+    public function test_changing_email_carries_newsletter_and_stock_notifications_over(): void
+    {
+        $user = User::factory()->create(['email' => 'old@example.com']);
+        NewsletterSubscriber::subscribe('old@example.com', 'checkout', $user->id);
+        $product = Product::factory()->for(Part::factory(), 'productable')->create();
+        $other = Product::factory()->for(Part::factory(), 'productable')->create();
+        StockNotification::query()->create(['product_id' => $product->id, 'email' => 'old@example.com']);
+        StockNotification::query()->create(['product_id' => $other->id, 'email' => 'old@example.com']);
+        StockNotification::query()->create(['product_id' => $other->id, 'email' => 'new@example.com']);
+
+        $this->actingAs($user)->patch(route('account.profile.update'), ['name' => $user->name, 'email' => 'new@example.com'])->assertRedirect();
+
+        $this->assertTrue(NewsletterSubscriber::isSubscribed('new@example.com'));
+        $this->assertFalse(NewsletterSubscriber::query()->where('email', 'old@example.com')->exists());
+        $this->assertSame(0, StockNotification::query()->where('email', 'old@example.com')->count());
+        $this->assertSame(2, StockNotification::query()->where('email', 'new@example.com')->count());
+    }
+
     public function test_preferences_require_login(): void
     {
         $this->patch(route('account.preferences.update'), ['newsletter' => true])->assertRedirect(route('login'));
