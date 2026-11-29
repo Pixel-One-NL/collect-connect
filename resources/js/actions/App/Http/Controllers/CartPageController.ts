@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CartPageController::__invoke
-* @see app/Http/Controllers/CartPageController.php:14
+* @see app/Http/Controllers/CartPageController.php:16
 * @route '/cart'
 */
 const CartPageController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ CartPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\CartPageController::__invoke
-* @see app/Http/Controllers/CartPageController.php:14
+* @see app/Http/Controllers/CartPageController.php:16
 * @route '/cart'
 */
 CartPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CartPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CartPageController::__invoke
-* @see app/Http/Controllers/CartPageController.php:14
+* @see app/Http/Controllers/CartPageController.php:16
 * @route '/cart'
 */
 CartPageController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ CartPageController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\CartPageController::__invoke
-* @see app/Http/Controllers/CartPageController.php:14
+* @see app/Http/Controllers/CartPageController.php:16
 * @route '/cart'
 */
 CartPageController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

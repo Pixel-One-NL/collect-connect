@@ -93,6 +93,33 @@ class CartController extends Controller
         return back();
     }
 
+    /**
+     * Remove several lines at once (cart bulk selection).
+     */
+    public function destroyMany(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $ids = array_map(intval(...), $validated['ids']);
+        $this->cartService->removeItems($ids);
+
+        Toast::success(sprintf('%d %s verwijderd uit je mandje.', count($ids), count($ids) === 1 ? 'onderdeel' : 'onderdelen'));
+
+        return back();
+    }
+
+    public function clear(): RedirectResponse
+    {
+        $this->cartService->clear();
+
+        Toast::success('Je mandje is leeg.');
+
+        return back();
+    }
+
     public function destroy(Product $product): RedirectResponse
     {
         $this->cartService->removeItem($product);

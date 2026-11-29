@@ -51,6 +51,12 @@ Route::post('/cart/items/batch', [CartController::class, 'storeMany'])
 Route::patch('/cart/items/{product}', [CartController::class, 'update'])
     ->middleware('throttle:cart')->block(30, 10)
     ->name('cart.items.update');
+Route::delete('/cart/items', [CartController::class, 'destroyMany'])
+    ->middleware('throttle:cart')->block(30, 10)
+    ->name('cart.items.destroy-many');
+Route::delete('/cart', [CartController::class, 'clear'])
+    ->middleware('throttle:cart')->block(30, 10)
+    ->name('cart.clear');
 Route::delete('/cart/items/{product}', [CartController::class, 'destroy'])
     ->middleware('throttle:cart')->block(30, 10)
     ->name('cart.items.destroy');
