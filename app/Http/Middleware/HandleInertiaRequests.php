@@ -44,6 +44,17 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
 
+            'shop' => fn (): array => [
+                'name' => config('shop.name'),
+                'contact' => config('shop.contact'),
+                'company' => config('shop.company'),
+                'sameDayCutoff' => config('shop.same_day_cutoff'),
+                'freeShippingFrom' => config('shop.free_shipping_from'),
+                'returnDays' => config('shop.return_days'),
+                'paymentBadges' => config('shop.payment_badges'),
+                'popularSearches' => config('shop.popular_searches'),
+            ],
+
             'navigation' => fn (): array => app(NavigationMenu::class)->items(),
 
             'auth' => [

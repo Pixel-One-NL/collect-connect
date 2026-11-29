@@ -127,7 +127,7 @@ export default function SearchResults({ query }) {
                                         className={`shrink-0 rounded-md px-4 py-2 text-sm font-medium transition border ${
                                             activeTab === tab.key
                                                 ? 'bg-primary text-white border-primary'
-                                                : 'bg-white text-gray-600 border-gray-200 hover:bg-accent'
+                                                : 'bg-white text-gray-600 border-gray-200 hover:bg-tint'
                                         }`}
                                     >
                                         {tab.label}
