@@ -41,3 +41,6 @@ data.csv
 
 # tokenade — legacy per-project embedding model cache (now global)
 .fastembed_cache/
+
+# Wayfinder output for local-only routes (/_ui)
+/resources/js/actions/Inertia/
