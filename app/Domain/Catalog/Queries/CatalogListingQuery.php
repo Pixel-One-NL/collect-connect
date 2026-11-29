@@ -138,9 +138,11 @@ final class CatalogListingQuery
 
         if ($filters->query !== '') {
             $term = $filters->query;
-            $query->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable) => $productable->where(
-                fn (Builder $match) => $match->where('name', 'like', "%{$term}%")->orWhere('bricklink_id', 'like', "%{$term}%"),
-            ));
+            $query->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable) => match ($filters->match) {
+                'number' => $productable->where('bricklink_id', 'like', "{$term}%"),
+                'name' => $productable->where('name', 'like', "%{$term}%"),
+                default => $productable->where(fn (Builder $match) => $match->where('name', 'like', "%{$term}%")->orWhere('bricklink_id', 'like', "%{$term}%")),
+            });
         }
 
         return $query;

@@ -12,6 +12,7 @@ use App\Models\Color;
 use App\Models\PartCategory;
 use App\Models\PartCategoryGroup;
 use App\Models\Theme;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,8 +31,26 @@ class CatalogController extends Controller
         return $this->listing($request, type: 'minifig');
     }
 
-    public function search(Request $request): Response
+    /**
+     * Site search. The home hero's search modes route "kleur" to the colour's
+     * parts and "set" to the set finder; "nummer" and "naam" narrow the match.
+     */
+    public function search(Request $request): Response|RedirectResponse
     {
+        $term = trim((string) $request->query('q', ''));
+
+        if ($term !== '' && $request->query('mode') === 'set') {
+            return redirect()->route('sets.index', ['q' => $term]);
+        }
+
+        if ($term !== '' && $request->query('mode') === 'kleur') {
+            $color = Color::query()->where('name', 'like', "%{$term}%")->orderByRaw('length(name)')->first();
+
+            if ($color !== null) {
+                return redirect()->route('catalog.parts', ['colors' => [$color->id]]);
+            }
+        }
+
         return $this->listing($request, type: 'search');
     }
 

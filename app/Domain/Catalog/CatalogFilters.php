@@ -49,6 +49,7 @@ final readonly class CatalogFilters
         public ?int $yearTo = null,
         public string $sort = 'stock',
         public string $query = '',
+        public string $match = 'any',
     ) {}
 
     public static function fromRequest(Request $request, string $type): self
@@ -70,6 +71,11 @@ final readonly class CatalogFilters
             yearTo: self::year($request->query('year_to')),
             sort: array_key_exists($sort, $sorts) ? $sort : array_key_first($sorts),
             query: trim((string) $request->query('q', '')),
+            match: match ($request->query('mode')) {
+                'nummer' => 'number',
+                'naam' => 'name',
+                default => 'any',
+            },
         );
     }
 

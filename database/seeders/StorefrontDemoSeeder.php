@@ -6,6 +6,8 @@ namespace Database\Seeders;
 
 use App\Models\Article;
 use App\Models\Color;
+use App\Models\Faq;
+use App\Models\FaqCategory;
 use App\Models\Inventory;
 use App\Models\Minifig;
 use App\Models\Part;
@@ -116,6 +118,39 @@ class StorefrontDemoSeeder extends Seeder
                 ['slug' => str($title)->slug()->toString()],
                 ['title' => $title, 'content' => collect(range(1, 4))->map(fn (): string => '<p>'.fake()->paragraph().'</p>')->implode(''), 'is_published' => true, 'published_at' => now()->subDays($index * 7)],
             );
+        }
+
+        $this->seedFaqs();
+    }
+
+    /**
+     * Featured questions for the home page and the customer service hub.
+     */
+    private function seedFaqs(): void
+    {
+        $faqs = [
+            'Bestellen' => [
+                ['Zijn het originele LEGO® onderdelen?', '<p>Ja. We verkopen alleen originele, nieuwe LEGO® onderdelen en minifiguren.</p>'],
+                ['Waar vind ik het onderdeelnummer?', '<p>Het nummer staat in reliëf op het steentje, vaak aan de onderkant. Je vindt het ook achterin de bouwinstructie.</p>'],
+            ],
+            'Verzenden' => [
+                ['Hoe snel wordt mijn bestelling verzonden?', '<p>Bestellingen die op werkdagen voor de cut-off binnenkomen, versturen we dezelfde dag.</p>'],
+                ['Naar welke landen verzenden jullie?', '<p>We verzenden naar Nederland en België.</p>'],
+            ],
+            'Retouren' => [
+                ['Kan ik mijn bestelling retourneren?', '<p>Ja, binnen de bedenktijd. Neem contact op en we regelen het.</p>'],
+            ],
+        ];
+
+        foreach (array_keys($faqs) as $order => $name) {
+            $category = FaqCategory::query()->firstOrCreate(['slug' => str($name)->slug()->toString()], ['name' => $name, 'sort_order' => $order]);
+
+            foreach ($faqs[$name] as $index => [$question, $answer]) {
+                Faq::query()->firstOrCreate(
+                    ['question' => $question],
+                    ['faq_category_id' => $category->id, 'answer' => $answer, 'sort_order' => $index, 'is_featured' => true, 'is_published' => true],
+                );
+            }
         }
     }
 

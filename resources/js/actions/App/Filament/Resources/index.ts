@@ -1,6 +1,9 @@
 import Articles from './Articles'
+import FaqCategories from './FaqCategories'
+import Faqs from './Faqs'
 import Inventories from './Inventories'
 import Minifigs from './Minifigs'
+import NewsletterSubscribers from './NewsletterSubscribers'
 import Orders from './Orders'
 import Pages from './Pages'
 import PartCategoryGroups from './PartCategoryGroups'
@@ -12,8 +15,11 @@ import Users from './Users'
 
 const Resources = {
     Articles: Object.assign(Articles, Articles),
+    FaqCategories: Object.assign(FaqCategories, FaqCategories),
+    Faqs: Object.assign(Faqs, Faqs),
     Inventories: Object.assign(Inventories, Inventories),
     Minifigs: Object.assign(Minifigs, Minifigs),
+    NewsletterSubscribers: Object.assign(NewsletterSubscribers, NewsletterSubscribers),
     Orders: Object.assign(Orders, Orders),
     Pages: Object.assign(Pages, Pages),
     PartCategoryGroups: Object.assign(PartCategoryGroups, PartCategoryGroups),

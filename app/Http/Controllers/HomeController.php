@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Minifig\Queries\MinifigThemeQuery;
 use App\Domain\Product\Queries\TrendingProductsQuery;
 use App\Http\Resources\Product\ProductResource;
+use App\Models\Color;
+use App\Models\Faq;
+use App\Models\Part;
 use App\Models\PartCategory;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Response;
 
 class HomeController extends Controller
@@ -15,7 +21,11 @@ class HomeController extends Controller
     /**
      * Number of cards the homepage rows are designed for.
      */
-    private const TRENDING_LIMIT = 5;
+    private const TRENDING_LIMIT = 6;
+
+    private const COLOR_LIMIT = 16;
+
+    public const STATS_CACHE_KEY = 'home.stats';
 
     private const CATEGORY_LIMIT = 4;
 
@@ -24,7 +34,45 @@ class HomeController extends Controller
         return inertia('index', [
             'trendingProducts' => ProductResource::collection(TrendingProductsQuery::get(self::TRENDING_LIMIT)),
             'popularCategories' => $this->popularCategories(),
+            'stats' => fn (): array => $this->stats(),
+            'colors' => fn (): array => $this->colors(),
+            'faqs' => fn (): array => Faq::query()->published()->where('is_featured', true)->with('category')->orderBy('sort_order')->limit(6)->get()
+                ->map(fn (Faq $faq): array => $faq->toStorefront())->values()->all(),
+            'minifigThemes' => fn (): array => collect(MinifigThemeQuery::available())->whereNull('parent_id')->take(5)->values()->all(),
         ]);
+    }
+
+    /**
+     * Headline figures for the hero, cached for ten minutes.
+     *
+     * @return array{pieces: int, categories: int, colors: int, lowest_price: int}
+     */
+    private function stats(): array
+    {
+        return Cache::remember(self::STATS_CACHE_KEY, now()->addMinutes(10), fn (): array => [
+            'pieces' => (int) Product::query()->purchasable()->sum('stock'),
+            'categories' => PartCategory::query()->whereHas('parts.products', self::purchasable(...))->count(),
+            'colors' => Product::query()->purchasable()->where('productable_type', (new Part)->getMorphClass())->distinct()->count('color_id'),
+            'lowest_price' => (int) (Product::query()->purchasable()->where('price', '>', 0)->min('price') ?? 0),
+        ]);
+    }
+
+    /**
+     * Colours with the most parts in stock, for "Shop op kleur".
+     *
+     * @return array<int, array{id: int, name: string, hex: string, is_transparent: bool}>
+     */
+    private function colors(): array
+    {
+        return Color::query()
+            ->whereHas('products', self::purchasableParts(...))
+            ->withCount(['products' => self::purchasableParts(...)])
+            ->orderByDesc('products_count')
+            ->limit(self::COLOR_LIMIT)
+            ->get()
+            ->map(fn (Color $color): array => ['id' => $color->id, 'name' => $color->name, 'hex' => $color->hex, 'is_transparent' => (bool) $color->is_transparent])
+            ->values()
+            ->all();
     }
 
     /**
@@ -49,9 +97,27 @@ class HomeController extends Controller
             ->map(fn (PartCategory $category): array => [
                 'id' => $category->id,
                 'name' => $category->name,
-                'url' => route('catalog.parts', ['category_id' => $category->id], absolute: false),
+                'url' => route('catalog.parts', ['categories' => [$category->id]], absolute: false),
             ])
             ->values()
             ->all());
+    }
+
+    /**
+     * @param  Builder<Product>  $product
+     * @return Builder<Product>
+     */
+    private static function purchasable(Builder $product): Builder
+    {
+        return $product->purchasable();
+    }
+
+    /**
+     * @param  Builder<Product>  $product
+     * @return Builder<Product>
+     */
+    private static function purchasableParts(Builder $product): Builder
+    {
+        return $product->purchasable()->where('productable_type', (new Part)->getMorphClass());
     }
 }

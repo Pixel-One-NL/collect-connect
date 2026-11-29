@@ -25,6 +25,10 @@ Route::get('/account', fn () => redirect()->route('account.orders.index'))->midd
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/sitemaps/{type}/{page}.xml', [SitemapController::class, 'show'])->whereNumber('page')->name('sitemap.child');
 
+Route::post('/nieuwsbrief', [App\Http\Controllers\NewsletterController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('newsletter.store');
+
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/pages/{page:slug}', [PageController::class, 'show'])->name('pages.show');
