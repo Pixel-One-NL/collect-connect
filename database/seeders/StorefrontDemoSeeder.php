@@ -77,16 +77,18 @@ class StorefrontDemoSeeder extends Seeder
             }
         }
 
+        $black = Color::query()->where('name', 'Black')->firstOrFail();
+
         $minifigs = collect([
             ['sp004', 'Astronaut, Classic Space (rood)', 650], ['sp005', 'Astronaut, Classic Space (wit)', 595],
             ['cty0001', 'Politieagent, City', 395], ['cas001', 'Ridder, Black Falcon', 750], ['pi001', 'Piraat met ooglap', 825],
             ['ww001', 'Cowboy met hoed', 695],
-        ])->map(function (array $definition) use ($colors) {
+        ])->map(function (array $definition) use ($black) {
             [$number, $name, $price] = $definition;
             $minifig = Minifig::query()->firstOrCreate(['bricklink_id' => $number], ['name' => $name, 'rebrickable_id' => "fig-{$number}"]);
 
             Product::query()->firstOrCreate(
-                ['productable_type' => $minifig->getMorphClass(), 'productable_id' => $minifig->id, 'color_id' => $colors['Black']->id],
+                ['productable_type' => $minifig->getMorphClass(), 'productable_id' => $minifig->id, 'color_id' => $black->id],
                 ['stock' => random_int(0, 6), 'price' => $price, 'is_active' => true],
             );
 
@@ -96,7 +98,7 @@ class StorefrontDemoSeeder extends Seeder
         foreach ([['6928-1', 'Uranium Search Vehicle', 1984], ['6080-1', "King's Castle", 1984], ['6285-1', 'Black Seas Barracuda', 1989], ['60215-1', 'Fire Station', 2019]] as $index => [$number, $name, $year]) {
             $set = Set::query()->firstOrCreate(
                 ['set_num' => $number],
-                ['name' => $name, 'year' => $year, 'num_parts' => random_int(150, 900), 'theme_id' => $themes[$index % $themes->count()]->id],
+                ['name' => $name, 'year' => $year, 'num_parts' => random_int(150, 900), 'theme_id' => $themes->get($index % $themes->count())?->rebrickable_id],
             );
             $inventory = Inventory::query()->firstOrCreate(['rebrickable_id' => "inv-{$number}"], ['set_id' => $set->id, 'version' => 1]);
 
@@ -112,7 +114,7 @@ class StorefrontDemoSeeder extends Seeder
         foreach (['Zo vind je het onderdeelnummer op een steentje', 'Je oude set van zolder weer compleet maken', 'Plates, tiles en bricks: wat is het verschil?'] as $index => $title) {
             Article::query()->firstOrCreate(
                 ['slug' => str($title)->slug()->toString()],
-                ['title' => $title, 'content' => '<p>'.fake()->paragraphs(4, true).'</p>', 'is_published' => true, 'published_at' => now()->subDays($index * 7)],
+                ['title' => $title, 'content' => collect(range(1, 4))->map(fn (): string => '<p>'.fake()->paragraph().'</p>')->implode(''), 'is_published' => true, 'published_at' => now()->subDays($index * 7)],
             );
         }
     }

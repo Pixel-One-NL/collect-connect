@@ -1,42 +1,35 @@
 import { router, usePage } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
-import { toast } from '../lib/toast';
 
-/**
- * Provides cart state and actions for the current session cart.
- *
- * @returns {{
- *   items: Array,
- *   total: number,
- *   count: number,
- *   processing: number|null,
- *   addItem: (productId: number, quantity: number, options?: { onSuccess?: () => void }) => void,
- *   removeItem: (productId: number) => void,
- *   updateQuantity: (productId: number, quantity: number) => void,
- *   open: () => void,
- * }}
- */
+import { destroy, store, update } from '@/actions/App/Http/Controllers/CartController';
+import { toast } from '@/lib/toast';
+import type { CartItem } from '@/types';
+
+type AddOptions = { onSuccess?: () => void };
+
+/** Cart state shared by Inertia plus add / update / remove actions. */
 export function useCart() {
     const { cart } = usePage().props;
-    const [processing, setProcessing] = useState(null);
+    const [processing, setProcessing] = useState<number | null>(null);
     const [error, setError] = useState('');
 
-    const items = cart?.items ?? [];
-    const total = cart?.total ?? 0;
+    const items: CartItem[] = cart?.items ?? [];
+    const total: number = cart?.total ?? 0;
     const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
     const open = useCallback(() => {
         window.dispatchEvent(new CustomEvent('cart:open'));
     }, []);
 
-    const addItem = useCallback((productId, quantity, { onSuccess } = {}) => {
+    const addItem = useCallback((productId: number, quantity: number, { onSuccess }: AddOptions = {}) => {
         setProcessing(productId);
         setError('');
         router.post(
-            '/cart/items',
+            store.url(),
             { product_id: productId, quantity },
             {
                 preserveScroll: true,
+                preserveState: true,
                 onSuccess: () => onSuccess?.(),
                 onError: (errors) => {
                     const message = Object.values(errors).join(' ');
@@ -54,25 +47,28 @@ export function useCart() {
         );
     }, []);
 
-    const removeItem = useCallback((productId) => {
+    const removeItem = useCallback((productId: number, { onSuccess }: AddOptions = {}) => {
         setProcessing(productId);
         setError('');
-        router.delete(`/cart/items/${productId}`, {
+        router.delete(destroy.url(productId), {
             preserveScroll: true,
-            onError: errors => setError(Object.values(errors).join(' ')),
+            preserveState: true,
+            onSuccess: () => onSuccess?.(),
+            onError: (errors) => setError(Object.values(errors).join(' ')),
             onFinish: () => setProcessing(null),
         });
     }, []);
 
-    const updateQuantity = useCallback((productId, quantity) => {
+    const updateQuantity = useCallback((productId: number, quantity: number) => {
         setProcessing(productId);
         setError('');
         router.patch(
-            `/cart/items/${productId}`,
+            update.url(productId),
             { quantity },
             {
                 preserveScroll: true,
-                onError: errors => setError(Object.values(errors).join(' ')),
+                preserveState: true,
+                onError: (errors) => setError(Object.values(errors).join(' ')),
                 onFinish: () => setProcessing(null),
             },
         );

@@ -3,6 +3,7 @@ import Inventories from './Inventories'
 import Minifigs from './Minifigs'
 import Orders from './Orders'
 import Pages from './Pages'
+import PartCategoryGroups from './PartCategoryGroups'
 import Parts from './Parts'
 import StockNotifications from './StockNotifications'
 import SyncRuns from './SyncRuns'
@@ -15,6 +16,7 @@ const Resources = {
     Minifigs: Object.assign(Minifigs, Minifigs),
     Orders: Object.assign(Orders, Orders),
     Pages: Object.assign(Pages, Pages),
+    PartCategoryGroups: Object.assign(PartCategoryGroups, PartCategoryGroups),
     Parts: Object.assign(Parts, Parts),
     StockNotifications: Object.assign(StockNotifications, StockNotifications),
     SyncRuns: Object.assign(SyncRuns, SyncRuns),
