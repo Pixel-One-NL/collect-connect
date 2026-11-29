@@ -1,0 +1,48 @@
+import { Link, usePage } from '@inertiajs/react';
+import { UserIcon } from '@phosphor-icons/react/dist/csr/User';
+
+import Container from '@/components/Container';
+import HeaderSearch from '@/components/Navigation/HeaderSearch';
+import MainNav from '@/components/Navigation/MainNav';
+import MobileMenu from '@/components/Navigation/MobileMenu';
+import { buttonClasses } from '@/components/UI/Button';
+import { cn } from '@/lib/cn';
+import { account, login } from '@/routes';
+
+import CartButton from './CartButton';
+import Logo from './Logo';
+import TopBar from './TopBar';
+
+/** Sticky site header: promises bar, logo + search + account + cart, and the main nav row. */
+export default function Header({ onOpenCart }: { onOpenCart: () => void }) {
+    const { auth } = usePage().props;
+
+    return (
+        <header className="sticky top-0 z-40 bg-surface shadow-[0_1px_0_var(--color-line)]">
+            <TopBar />
+            <Container className="flex h-16 items-center gap-2 sm:gap-4">
+                <MobileMenu />
+                <Logo className="mr-auto md:mr-0" />
+                <div className="flex flex-1 justify-end md:justify-center">
+                    <HeaderSearch />
+                </div>
+                <div className="flex items-center gap-1">
+                    <Link
+                        href={auth.user ? account() : login()}
+                        aria-label={auth.user ? 'Mijn account' : 'Inloggen'}
+                        className={cn(buttonClasses({ variant: 'quiet', size: 'lg' }), 'px-2.5 sm:px-3')}
+                    >
+                        <UserIcon size={22} aria-hidden="true" />
+                        <span className="hidden lg:inline">{auth.user ? 'Account' : 'Inloggen'}</span>
+                    </Link>
+                    <CartButton onOpen={onOpenCart} />
+                </div>
+            </Container>
+            <div className="hidden border-t border-line-soft md:block">
+                <Container>
+                    <MainNav />
+                </Container>
+            </div>
+        </header>
+    );
+}

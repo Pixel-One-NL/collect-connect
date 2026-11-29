@@ -1,3 +1,4 @@
+import CheckoutLayout from '@/components/Layout/CheckoutLayout';
 import { useEffect, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import ContactSection from '../../components/Checkout/ContactSection';
@@ -142,3 +143,5 @@ export default function CheckoutPage({
         </Container>
     );
 }
+
+CheckoutPage.layout = (page) => <CheckoutLayout>{page}</CheckoutLayout>;

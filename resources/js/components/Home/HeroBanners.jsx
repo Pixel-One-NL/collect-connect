@@ -1,4 +1,4 @@
-import Container from '../Container.jsx';
+import Container from '../Container';
 import PromoBanner from './PromoBanner.jsx';
 
 /**

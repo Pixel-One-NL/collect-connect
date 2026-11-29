@@ -1,4 +1,4 @@
-import Container from '../Container.jsx';
+import Container from '../Container';
 import InlineProduct from '../Shop/Products/InlineProduct.jsx';
 import SectionHeading from '../UI/SectionHeading.jsx';
 
