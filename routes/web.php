@@ -96,3 +96,8 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::get('/orders/{order}/summary', [AccountOrderController::class, 'summary'])->name('orders.summary');
     Route::get('/orders/{order}/invoice', [AccountOrderController::class, 'invoice'])->name('orders.invoice');
 });
+
+// Component showcase for visual and keyboard checks. Local only, never registered in production.
+if (app()->isLocal()) {
+    Route::inertia('/_ui', 'dev/ui');
+}

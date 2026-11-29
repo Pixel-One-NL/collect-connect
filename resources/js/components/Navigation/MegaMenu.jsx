@@ -99,6 +99,7 @@ export default function MegaMenu({ menu, onNavigate }) {
                             {column.parentLabel && (
                                 <div className="flex items-center gap-1 mb-2">
                                     <Button
+                                        variant="quiet"
                                         iconOnly
                                         onClick={(e) => {
                                             e.stopPropagation();

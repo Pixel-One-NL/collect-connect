@@ -1,5 +1,5 @@
 import Input from '../UI/Input';
-import Select from '../UI/Select';
+import Select from '../UI/legacy/Select';
 import CheckoutSection from './CheckoutSection';
 
 /**

@@ -1,5 +1,5 @@
 import Price from '../Shop/Price';
-import RadioCard from '../UI/RadioCard';
+import RadioCard from '../UI/legacy/RadioCard';
 import CheckoutSection from './CheckoutSection';
 
 /**

@@ -11,7 +11,7 @@ export default function CartIcon({ onOpen }) {
     const { count, total } = useCart();
 
     return (
-        <Button onClick={onOpen} aria-label={`Winkelwagen, ${count} artikelen`}>
+        <Button variant="quiet" onClick={onOpen} aria-label={`Winkelwagen, ${count} artikelen`}>
             <div className="relative">
                 <ShoppingCartIcon size={24} />
 

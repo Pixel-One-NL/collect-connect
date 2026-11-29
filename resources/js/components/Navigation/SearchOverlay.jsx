@@ -260,7 +260,7 @@ export default function SearchOverlay({ isOpen, origin, onClose, menu = [] }) {
                             placeholder="Zoek op naam, onderdelen, minifiguren, lego-nummer..."
                             className="min-w-0 flex-1 text-lg bg-transparent outline-none placeholder-gray-400"
                         />
-                        <Button onClick={onClose} aria-label="Zoeken sluiten" iconOnly className="shrink-0">
+                        <Button variant="quiet" onClick={onClose} aria-label="Zoeken sluiten" iconOnly className="shrink-0">
                             <X size={24} />
                         </Button>
                     </div>
