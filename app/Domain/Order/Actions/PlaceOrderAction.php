@@ -7,6 +7,7 @@ namespace App\Domain\Order\Actions;
 use App\Domain\Payment\Contracts\PaymentGateway;
 use App\Domain\Product\Services\StockService;
 use App\Domain\Shipping\ShippingMethodResolver;
+use App\Models\NewsletterSubscriber;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -77,7 +78,8 @@ class PlaceOrderAction
                 'shipping_line2' => $data['line2'] ?? null, 'shipping_postal_code' => $data['postal_code'],
                 'shipping_city' => $data['city'], 'shipping_country_code' => $address['country_code'],
                 'shipping_address' => $address,
-                'billing_address' => $address,
+                'billing_address' => $this->billingAddress($data, $address),
+                'customer_note' => filled($data['customer_note'] ?? null) ? trim((string) $data['customer_note']) : null,
                 'shipping_cents' => $shipping['price_cents'], 'subtotal_cents' => 0, 'total_cents' => 0,
                 'shipping_method_name' => $shipping['name'], 'shipping_method_id' => $shipping['id'],
                 'payment_method' => $data['payment_method'], 'payment_status' => 'pending',
@@ -105,6 +107,9 @@ class PlaceOrderAction
         $placed = session('checkout.placed_order_ids', []);
         session(['checkout.placed_order_ids' => array_values(array_unique([...$placed, $order->id]))]);
         $this->cartService->clear();
+        if ($data['newsletter'] ?? false) {
+            NewsletterSubscriber::subscribe((string) $data['email'], 'checkout', $order->user_id);
+        }
         if (! Auth::check() && $order->user_id) {
             Auth::loginUsingId($order->user_id);
             session()->regenerate();
@@ -124,5 +129,30 @@ class PlaceOrderAction
         ])->save();
 
         return $order->refresh();
+    }
+
+    /**
+     * The billing address: the shipping address unless the shopper entered a
+     * separate one (optionally with company and VAT number).
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $shippingAddress
+     * @return array<string, mixed>
+     */
+    private function billingAddress(array $data, array $shippingAddress): array
+    {
+        if (filter_var($data['billing_same_as_shipping'] ?? true, FILTER_VALIDATE_BOOL) || ! is_array($data['billing'] ?? null)) {
+            return $shippingAddress;
+        }
+
+        $billing = collect($data['billing'])
+            ->only(['name', 'company', 'vat_number', 'line1', 'house_number', 'house_addition', 'postal_code', 'city', 'country_code'])
+            ->map(fn (mixed $value): mixed => is_string($value) ? trim($value) : $value)
+            ->all();
+        $billing['country_code'] = strtoupper((string) ($billing['country_code'] ?? $shippingAddress['country_code']));
+        $billing['vat_number'] = filled($billing['vat_number'] ?? null) ? strtoupper(str_replace(' ', '', (string) $billing['vat_number'])) : null;
+        $billing['email'] = $shippingAddress['email'] ?? null;
+
+        return $billing;
     }
 }

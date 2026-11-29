@@ -10,10 +10,13 @@ use App\Http\Requests\Checkout\StoreCheckoutRequest;
 use App\Http\Resources\Order\OrderResource;
 use App\Models\Order;
 use App\Models\ShippingMethod;
+use App\Models\User;
 use App\Services\CartService;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Response;
@@ -142,7 +145,33 @@ class CheckoutController extends Controller
 
         return inertia('checkout/confirmation', [
             'order' => OrderResource::make($order),
+            'canCreateAccount' => $order->user_id === null && ! Auth::check() && ! User::query()->where('email', $order->email)->exists(),
         ]);
+    }
+
+    /**
+     * One-click account for a guest order: the details are already known, so
+     * create the account, attach the order and mail a link to choose a password.
+     */
+    public function createAccount(Order $order): RedirectResponse
+    {
+        $this->authorizeGuestConfirmation($order);
+
+        if ($order->user_id !== null || Auth::check()) {
+            return back();
+        }
+
+        if (User::query()->where('email', $order->email)->exists()) {
+            return back()->withErrors(['email' => 'Er bestaat al een account met dit e-mailadres. Log in om je bestellingen te zien.']);
+        }
+
+        $user = User::query()->create(['name' => $order->name, 'email' => $order->email, 'password' => Str::password(32)]);
+        $order->forceFill(['user_id' => $user->id])->save();
+        Password::sendResetLink(['email' => $user->email]);
+
+        Toast::success('We hebben je een mail gestuurd om een wachtwoord te kiezen.', 'Account aangemaakt');
+
+        return back();
     }
 
     protected function authorizeGuestConfirmation(Order $order): void

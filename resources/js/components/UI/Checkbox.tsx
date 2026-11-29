@@ -1,7 +1,7 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check';
 import { MinusIcon } from '@phosphor-icons/react/dist/csr/Minus';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -32,8 +32,9 @@ export const checkboxBoxClasses =
 
 /** Checkbox with optional label and count. */
 export default function Checkbox({ label, count, className, indeterminate, ...props }: CheckboxProps) {
+    const labelId = useId();
     const box = (
-        <BaseCheckbox.Root indeterminate={indeterminate} className={checkboxBoxClasses} {...props}>
+        <BaseCheckbox.Root indeterminate={indeterminate} className={checkboxBoxClasses} aria-labelledby={label && !props['aria-label'] ? labelId : undefined} {...props}>
             <BaseCheckbox.Indicator
                 keepMounted
                 className="flex transition-[opacity,transform] duration-(--duration-fast) data-unchecked:scale-75 data-unchecked:opacity-0"
@@ -51,7 +52,7 @@ export default function Checkbox({ label, count, className, indeterminate, ...pr
     return (
         <label className={cn('flex cursor-pointer items-start gap-2.5 text-body text-ink', className)}>
             <span className="flex h-5 items-center">{box}</span>
-            <span className="min-w-0 flex-1">{label}</span>
+            <span id={labelId} className="min-w-0 flex-1">{label}</span>
             {count !== undefined && <span className="text-caption tabular-nums text-muted">{count}</span>}
         </label>
     );

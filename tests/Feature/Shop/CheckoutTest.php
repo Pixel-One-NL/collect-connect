@@ -53,6 +53,7 @@ class CheckoutTest extends TestCase
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
             'payment_method' => 'ideal',
+            'accept_terms' => true,
             'create_account' => false,
         ]);
 
@@ -92,6 +93,7 @@ class CheckoutTest extends TestCase
             'shipping_cents' => 0,
             'shipping_method_name' => 'Free hack',
             'payment_method' => 'bank',
+            'accept_terms' => true,
             'create_account' => false,
         ])->assertRedirect();
 
@@ -118,6 +120,7 @@ class CheckoutTest extends TestCase
             'total_cents' => 495,
             'shipping_method_name' => 'PostNL',
             'payment_method' => 'ideal',
+            'accept_terms' => true,
             'payment_provider' => 'manual',
         ]);
 
@@ -146,6 +149,7 @@ class CheckoutTest extends TestCase
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
             'payment_method' => 'bank',
+            'accept_terms' => true,
             'create_account' => false,
         ])->assertRedirect();
 
@@ -177,6 +181,7 @@ class CheckoutTest extends TestCase
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
             'payment_method' => 'bank',
+            'accept_terms' => true,
             'create_account' => false,
             // Spoofed line items must never affect totals.
             'items' => [
@@ -216,6 +221,7 @@ class CheckoutTest extends TestCase
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
             'payment_method' => 'ideal',
+            'accept_terms' => true,
             'create_account' => true,
             'save_address' => true,
             'password' => 'Password1!',
@@ -252,6 +258,7 @@ class CheckoutTest extends TestCase
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
             'payment_method' => 'ideal',
+            'accept_terms' => true,
             'create_account' => true,
             'save_address' => true,
             'password' => 'Password1!',
@@ -285,6 +292,7 @@ class CheckoutTest extends TestCase
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
             'payment_method' => 'ideal',
+            'accept_terms' => true,
             'create_account' => false,
         ])->assertRedirect();
 
@@ -314,6 +322,7 @@ class CheckoutTest extends TestCase
                 'country_code' => 'NL',
                 'shipping_method_id' => $this->shippingMethodId,
                 'payment_method' => 'bancontact',
+                'accept_terms' => true,
                 'create_account' => false,
             ])
             ->assertRedirect(route('checkout.show'))

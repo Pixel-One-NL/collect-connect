@@ -150,7 +150,7 @@ class CommerceLifecycleTest extends TestCase
             'billing' => ['name' => 'Billing customer', 'line1' => 'Billing street', 'postal_code' => '5678AB', 'city' => 'Utrecht', 'country_code' => 'NL']];
         $this->post('/checkout', $payload)->assertSessionHasNoErrors();
         $order = Order::query()->sole();
-        $this->assertSame('Shipping street', $order->billing_address['line1']);
+        $this->assertSame('Billing street', $order->billing_address['line1']);
         $this->assertSame('Shipping street', $order->shipping_address['line1']);
         $this->assertSame(1, $user->addresses()->count());
         $user->addresses()->sole()->update(['line1' => 'Changed saved address']);
@@ -189,7 +189,7 @@ class CommerceLifecycleTest extends TestCase
     {
         $shipping = ShippingMethod::query()->firstOrCreate(['bricqer_id' => 99], ['name' => 'Tracked delivery', 'is_active' => true, 'price_cents' => 9999, 'country_regions' => ['NL' => 'NL'], 'rate_bands' => [['shipping_code' => 'NL', 'weight_min' => 0, 'weight_max' => 1000, 'price' => '4.25']]]);
 
-        return ['name' => 'Customer', 'email' => 'customer@example.com', 'line1' => 'Shipping street', 'postal_code' => '1234AB', 'city' => 'Amsterdam', 'country_code' => 'NL', 'shipping_method_id' => $shipping->id, 'payment_method' => 'ideal'];
+        return ['name' => 'Customer', 'email' => 'customer@example.com', 'line1' => 'Shipping street', 'postal_code' => '1234AB', 'city' => 'Amsterdam', 'country_code' => 'NL', 'shipping_method_id' => $shipping->id, 'payment_method' => 'ideal', 'accept_terms' => true];
     }
 
     private function syncStock(int $stock): void

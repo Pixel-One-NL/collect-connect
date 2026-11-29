@@ -89,6 +89,7 @@ export type Order = {
     summary_url: string | null;
     payment_url: string | null;
     billing_address: Record<string, string | null> | null;
+    customer_note: string | null;
     email: string;
     name: string;
     phone: string | null;

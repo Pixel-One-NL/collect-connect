@@ -1,7 +1,7 @@
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -37,12 +37,14 @@ const dotClasses =
 
 /** A plain radio with a label. */
 export function RadioItem({ value, label, disabled, className }: { value: string; label: ReactNode; disabled?: boolean; className?: string }) {
+    const labelId = useId();
+
     return (
         <label className={cn('flex cursor-pointer items-center gap-2.5 text-body text-ink', disabled && 'cursor-not-allowed opacity-50', className)}>
-            <Radio.Root value={value} disabled={disabled} className={dotClasses}>
+            <Radio.Root value={value} disabled={disabled} aria-labelledby={labelId} className={dotClasses}>
                 <Radio.Indicator keepMounted className="size-1.5 rounded-full bg-white transition-transform duration-(--duration-fast) data-unchecked:scale-0" />
             </Radio.Root>
-            {label}
+            <span id={labelId}>{label}</span>
         </label>
     );
 }

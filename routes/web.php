@@ -66,6 +66,9 @@ Route::post('/checkout', [CheckoutController::class, 'store'])
     ->middleware('throttle:checkout')->block(30, 10)
     ->name('checkout.store');
 Route::get('/checkout/bevestiging/{order}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
+Route::post('/checkout/bevestiging/{order}/account', [CheckoutController::class, 'createAccount'])
+    ->middleware('throttle:register')
+    ->name('checkout.confirmation.account');
 
 // Local payment simulator standing in for a PSP's hosted page. Deliberately not
 // registered in production, so the route does not exist there at all.

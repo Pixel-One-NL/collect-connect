@@ -27,8 +27,20 @@ class StoreCheckoutRequest extends FormRequest
             'save_address' => ['sometimes', 'boolean'],
             'house_number' => ['nullable', 'string', 'max:16'],
             'house_addition' => ['nullable', 'string', 'max:16'],
-            'billing_same_as_shipping' => ['exclude'],
-            'billing' => ['exclude'],
+            'billing_same_as_shipping' => ['sometimes', 'boolean'],
+            'billing' => ['exclude_unless:billing_same_as_shipping,false,0', 'array'],
+            'billing.name' => ['exclude_unless:billing_same_as_shipping,false,0', 'required', 'string', 'max:255'],
+            'billing.company' => ['exclude_unless:billing_same_as_shipping,false,0', 'nullable', 'string', 'max:255'],
+            'billing.vat_number' => ['exclude_unless:billing_same_as_shipping,false,0', 'nullable', 'string', 'max:30', 'regex:/^[A-Z]{2}[A-Z0-9 ]{2,14}$/i'],
+            'billing.line1' => ['exclude_unless:billing_same_as_shipping,false,0', 'required', 'string', 'max:255'],
+            'billing.house_number' => ['exclude_unless:billing_same_as_shipping,false,0', 'nullable', 'string', 'max:16'],
+            'billing.house_addition' => ['exclude_unless:billing_same_as_shipping,false,0', 'nullable', 'string', 'max:16'],
+            'billing.postal_code' => ['exclude_unless:billing_same_as_shipping,false,0', 'required', 'string', 'max:20'],
+            'billing.city' => ['exclude_unless:billing_same_as_shipping,false,0', 'required', 'string', 'max:120'],
+            'billing.country_code' => ['exclude_unless:billing_same_as_shipping,false,0', 'required', 'string', 'size:2'],
+            'customer_note' => ['nullable', 'string', 'max:300'],
+            'newsletter' => ['sometimes', 'boolean'],
+            'accept_terms' => ['accepted'],
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -52,6 +64,18 @@ class StoreCheckoutRequest extends FormRequest
                 'confirmed',
                 Password::defaults(),
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'accept_terms.accepted' => 'Ga akkoord met de algemene voorwaarden en het privacybeleid om te bestellen.',
+            'billing.vat_number.regex' => 'Vul een btw-nummer in met landcode, bijvoorbeeld NL123456789B01.',
+            'customer_note.max' => 'Je opmerking mag maximaal 300 tekens zijn.',
         ];
     }
 }

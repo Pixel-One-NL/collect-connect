@@ -2,7 +2,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import Container from '../../components/Container';
 import Price from '../../components/Shop/Price';
 import Button from '../../components/UI/Button';
-import { statusLabel } from '../account/orderStatus';
+import { statusLabel } from '@/lib/orderStatus';
 
 const paymentLabels = { ideal: 'iDEAL', card: 'Creditcard', paypal: 'PayPal', bank: 'Bankoverschrijving', bancontact: 'Bancontact' };
 export default function SimulatePayment({ order }) {

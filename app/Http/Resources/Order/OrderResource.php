@@ -31,6 +31,7 @@ class OrderResource extends JsonResource
             'summary_url' => $request->user()?->id === $this->user_id && $this->user_id !== null ? route('account.orders.summary', $this->id) : null,
             'payment_url' => $this->canPay() && $this->payment_provider === 'testing' && ! app()->environment('production') && \Illuminate\Support\Facades\Route::has('checkout.payment.simulate') ? route('checkout.payment.simulate', $this->id) : null,
             'billing_address' => $this->billing_address,
+            'customer_note' => $this->customer_note,
             'email' => $this->email,
             'name' => $this->name,
             'phone' => $this->phone,

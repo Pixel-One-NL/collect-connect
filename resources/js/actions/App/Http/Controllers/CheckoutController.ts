@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CheckoutController::show
-* @see app/Http/Controllers/CheckoutController.php:28
+* @see app/Http/Controllers/CheckoutController.php:31
 * @route '/checkout'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::show
-* @see app/Http/Controllers/CheckoutController.php:28
+* @see app/Http/Controllers/CheckoutController.php:31
 * @route '/checkout'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::show
-* @see app/Http/Controllers/CheckoutController.php:28
+* @see app/Http/Controllers/CheckoutController.php:31
 * @route '/checkout'
 */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckoutController::show
-* @see app/Http/Controllers/CheckoutController.php:28
+* @see app/Http/Controllers/CheckoutController.php:31
 * @route '/checkout'
 */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckoutController::store
-* @see app/Http/Controllers/CheckoutController.php:70
+* @see app/Http/Controllers/CheckoutController.php:73
 * @route '/checkout'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::store
-* @see app/Http/Controllers/CheckoutController.php:70
+* @see app/Http/Controllers/CheckoutController.php:73
 * @route '/checkout'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::store
-* @see app/Http/Controllers/CheckoutController.php:70
+* @see app/Http/Controllers/CheckoutController.php:73
 * @route '/checkout'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -79,7 +79,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckoutController::confirmation
-* @see app/Http/Controllers/CheckoutController.php:137
+* @see app/Http/Controllers/CheckoutController.php:140
 * @route '/checkout/bevestiging/{order}'
 */
 export const confirmation = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ confirmation.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::confirmation
-* @see app/Http/Controllers/CheckoutController.php:137
+* @see app/Http/Controllers/CheckoutController.php:140
 * @route '/checkout/bevestiging/{order}'
 */
 confirmation.url = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ confirmation.url = (args: { order: string | number | { id: string | number } } |
 
 /**
 * @see \App\Http\Controllers\CheckoutController::confirmation
-* @see app/Http/Controllers/CheckoutController.php:137
+* @see app/Http/Controllers/CheckoutController.php:140
 * @route '/checkout/bevestiging/{order}'
 */
 confirmation.get = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -137,7 +137,7 @@ confirmation.get = (args: { order: string | number | { id: string | number } } |
 
 /**
 * @see \App\Http\Controllers\CheckoutController::confirmation
-* @see app/Http/Controllers/CheckoutController.php:137
+* @see app/Http/Controllers/CheckoutController.php:140
 * @route '/checkout/bevestiging/{order}'
 */
 confirmation.head = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -145,6 +145,64 @@ confirmation.head = (args: { order: string | number | { id: string | number } } 
     method: 'head',
 })
 
-const CheckoutController = { show, store, confirmation }
+/**
+* @see \App\Http\Controllers\CheckoutController::createAccount
+* @see app/Http/Controllers/CheckoutController.php:156
+* @route '/checkout/bevestiging/{order}/account'
+*/
+export const createAccount = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: createAccount.url(args, options),
+    method: 'post',
+})
+
+createAccount.definition = {
+    methods: ["post"],
+    url: '/checkout/bevestiging/{order}/account',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\CheckoutController::createAccount
+* @see app/Http/Controllers/CheckoutController.php:156
+* @route '/checkout/bevestiging/{order}/account'
+*/
+createAccount.url = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { order: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { order: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            order: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        order: typeof args.order === 'object'
+        ? args.order.id
+        : args.order,
+    }
+
+    return createAccount.definition.url
+            .replace('{order}', parsedArgs.order.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\CheckoutController::createAccount
+* @see app/Http/Controllers/CheckoutController.php:156
+* @route '/checkout/bevestiging/{order}/account'
+*/
+createAccount.post = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: createAccount.url(args, options),
+    method: 'post',
+})
+
+const CheckoutController = { show, store, confirmation, createAccount }
 
 export default CheckoutController

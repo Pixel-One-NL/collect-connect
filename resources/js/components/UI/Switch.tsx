@@ -1,5 +1,5 @@
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
@@ -17,6 +17,7 @@ export type SwitchProps = {
 
 /** On/off toggle, e.g. "Alleen op voorraad". */
 export default function Switch({ label, description, className, ...props }: SwitchProps) {
+    const labelId = useId();
     const control = (
         <BaseSwitch.Root
             className={cn(
@@ -24,6 +25,7 @@ export default function Switch({ label, description, className, ...props }: Swit
                 'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
                 'data-checked:bg-primary data-disabled:cursor-not-allowed data-disabled:opacity-50',
             )}
+            aria-labelledby={label && !props['aria-label'] ? labelId : undefined}
             {...props}
         >
             <BaseSwitch.Thumb className="size-4 rounded-full bg-white shadow-card transition-transform duration-(--duration-fast) data-checked:translate-x-4" />
@@ -38,7 +40,7 @@ export default function Switch({ label, description, className, ...props }: Swit
         <label className={cn('flex cursor-pointer items-start gap-3 text-body text-ink', className)}>
             <span className="flex h-5 items-center">{control}</span>
             <span className="flex flex-col">
-                <span className="font-medium">{label}</span>
+                <span id={labelId} className="font-medium">{label}</span>
                 {description && <span className="text-caption text-muted">{description}</span>}
             </span>
         </label>
