@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CatalogController::parts
-* @see app/Http/Controllers/CatalogController.php:23
+* @see app/Http/Controllers/CatalogController.php:24
 * @route '/onderdelen'
 */
 export const parts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ parts.definition = {
 
 /**
 * @see \App\Http\Controllers\CatalogController::parts
-* @see app/Http/Controllers/CatalogController.php:23
+* @see app/Http/Controllers/CatalogController.php:24
 * @route '/onderdelen'
 */
 parts.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ parts.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CatalogController::parts
-* @see app/Http/Controllers/CatalogController.php:23
+* @see app/Http/Controllers/CatalogController.php:24
 * @route '/onderdelen'
 */
 parts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ parts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\CatalogController::parts
-* @see app/Http/Controllers/CatalogController.php:23
+* @see app/Http/Controllers/CatalogController.php:24
 * @route '/onderdelen'
 */
 parts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ parts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\CatalogController::minifigs
-* @see app/Http/Controllers/CatalogController.php:28
+* @see app/Http/Controllers/CatalogController.php:29
 * @route '/minifiguren'
 */
 export const minifigs = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ minifigs.definition = {
 
 /**
 * @see \App\Http\Controllers\CatalogController::minifigs
-* @see app/Http/Controllers/CatalogController.php:28
+* @see app/Http/Controllers/CatalogController.php:29
 * @route '/minifiguren'
 */
 minifigs.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ minifigs.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CatalogController::minifigs
-* @see app/Http/Controllers/CatalogController.php:28
+* @see app/Http/Controllers/CatalogController.php:29
 * @route '/minifiguren'
 */
 minifigs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ minifigs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\CatalogController::minifigs
-* @see app/Http/Controllers/CatalogController.php:28
+* @see app/Http/Controllers/CatalogController.php:29
 * @route '/minifiguren'
 */
 minifigs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -89,7 +89,7 @@ minifigs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\CatalogController::search
-* @see app/Http/Controllers/CatalogController.php:33
+* @see app/Http/Controllers/CatalogController.php:38
 * @route '/zoeken'
 */
 export const search = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -104,7 +104,7 @@ search.definition = {
 
 /**
 * @see \App\Http\Controllers\CatalogController::search
-* @see app/Http/Controllers/CatalogController.php:33
+* @see app/Http/Controllers/CatalogController.php:38
 * @route '/zoeken'
 */
 search.url = (options?: RouteQueryOptions) => {
@@ -113,7 +113,7 @@ search.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CatalogController::search
-* @see app/Http/Controllers/CatalogController.php:33
+* @see app/Http/Controllers/CatalogController.php:38
 * @route '/zoeken'
 */
 search.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -123,7 +123,7 @@ search.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\CatalogController::search
-* @see app/Http/Controllers/CatalogController.php:33
+* @see app/Http/Controllers/CatalogController.php:38
 * @route '/zoeken'
 */
 search.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

@@ -1,6 +1,7 @@
 import Api from './Api'
 import HomeController from './HomeController'
 import SitemapController from './SitemapController'
+import NewsletterController from './NewsletterController'
 import BlogController from './BlogController'
 import PageController from './PageController'
 import CatalogController from './CatalogController'
@@ -19,6 +20,7 @@ const Controllers = {
     Api: Object.assign(Api, Api),
     HomeController: Object.assign(HomeController, HomeController),
     SitemapController: Object.assign(SitemapController, SitemapController),
+    NewsletterController: Object.assign(NewsletterController, NewsletterController),
     BlogController: Object.assign(BlogController, BlogController),
     PageController: Object.assign(PageController, PageController),
     CatalogController: Object.assign(CatalogController, CatalogController),

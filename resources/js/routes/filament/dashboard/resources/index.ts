@@ -1,6 +1,9 @@
 import articles from './articles'
+import faqCategories from './faq-categories'
+import faqs from './faqs'
 import inventories from './inventories'
 import minifigs from './minifigs'
+import newsletterSubscribers from './newsletter-subscribers'
 import orders from './orders'
 import pages from './pages'
 import partCategoryGroups from './part-category-groups'
@@ -12,8 +15,11 @@ import users from './users'
 
 const resources = {
     articles: Object.assign(articles, articles),
+    faqCategories: Object.assign(faqCategories, faqCategories),
+    faqs: Object.assign(faqs, faqs),
     inventories: Object.assign(inventories, inventories),
     minifigs: Object.assign(minifigs, minifigs),
+    newsletterSubscribers: Object.assign(newsletterSubscribers, newsletterSubscribers),
     orders: Object.assign(orders, orders),
     pages: Object.assign(pages, pages),
     partCategoryGroups: Object.assign(partCategoryGroups, partCategoryGroups),
