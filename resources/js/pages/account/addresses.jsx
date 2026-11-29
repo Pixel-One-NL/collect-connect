@@ -4,7 +4,7 @@ import Container from '../../components/Container';
 import Button from '../../components/UI/Button';
 import Input from '../../components/UI/Input';
 import AccountNavigation from './AccountNavigation';
-import CountrySelect from '../../components/UI/CountrySelect';
+import CountrySelect from '../../components/UI/legacy/CountrySelect';
 
 const empty = { name: '', company: '', email: '', phone: '', line1: '', line2: '', house_number: '', house_addition: '', postal_code: '', city: '', country_code: 'NL', is_default: false };
 const fields = [['name', 'Naam'], ['company', 'Bedrijf'], ['email', 'E-mail'], ['phone', 'Telefoon'], ['line1', 'Straat / adresregel'], ['house_number', 'Huisnummer'], ['house_addition', 'Toevoeging'], ['line2', 'Adresregel 2'], ['postal_code', 'Postcode'], ['city', 'Plaats']];

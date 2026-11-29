@@ -22,7 +22,7 @@ export default function SearchBar({onOpen}) {
             </button>
 
             {/* Mobile version - icon only */}
-            <Button aria-label="Zoeken" onClick={handleOpen} iconOnly className="sm:hidden mr-auto">
+            <Button variant="quiet" aria-label="Zoeken" onClick={handleOpen} iconOnly className="sm:hidden mr-auto">
                 <ListMagnifyingGlassIcon size={24}/>
             </Button>
         </>

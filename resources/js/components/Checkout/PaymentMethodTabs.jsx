@@ -1,4 +1,4 @@
-import RadioCard from '../UI/RadioCard';
+import RadioCard from '../UI/legacy/RadioCard';
 import CheckoutSection from './CheckoutSection';
 
 /**

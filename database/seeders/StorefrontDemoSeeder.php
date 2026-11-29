@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use App\Models\Article;
+use App\Models\Color;
+use App\Models\Inventory;
+use App\Models\Minifig;
+use App\Models\Part;
+use App\Models\PartCategory;
+use App\Models\Product;
+use App\Models\Set;
+use App\Models\Theme;
+use App\Models\TrendingProduct;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+/**
+ * Realistic storefront data for local previews (`php artisan db:seed --class=StorefrontDemoSeeder`).
+ * Never run in production: it creates catalogue rows with fake stock.
+ */
+class StorefrontDemoSeeder extends Seeder
+{
+    /** @var array<string, array{0: string, 1: bool}> */
+    private const COLORS = [
+        'Black' => ['05131D', false], 'White' => ['FFFFFF', false], 'Red' => ['C91A09', false], 'Blue' => ['0055BF', false],
+        'Yellow' => ['F2CD37', false], 'Green' => ['237841', false], 'Light Bluish Gray' => ['A0A5A9', false],
+        'Dark Bluish Gray' => ['6C6E68', false], 'Tan' => ['E4CD9E', false], 'Reddish Brown' => ['582A12', false],
+        'Orange' => ['FE8A18', false], 'Lime' => ['BBE90B', false], 'Sand Green' => ['A0BCAC', false], 'Dark Blue' => ['0A3463', false],
+        'Medium Azure' => ['36AEBF', false], 'Bright Pink' => ['E4ADC8', false], 'Sand Blue' => ['6074A1', false],
+        'Dark Green' => ['184632', false], 'Trans-Orange' => ['F08F1C', true], 'Trans-Clear' => ['FCFCFC', true],
+    ];
+
+    /** @var array<string, list<array{0: string, 1: string, 2: int}>> */
+    private const PARTS = [
+        'Plates' => [['3024', 'Plate 1 x 1', 3], ['3023', 'Plate 1 x 2', 3], ['3022', 'Plate 2 x 2', 5], ['85861', 'Plate Round 1 x 1 with Open Stud', 4], ['3020', 'Plate 2 x 4', 8]],
+        'Tiles' => [['3070b', 'Tile 1 x 1 with Groove', 3], ['3069b', 'Tile 1 x 2 with Groove', 4], ['98138', 'Tile Round 1 x 1', 4], ['3068b', 'Tile 2 x 2 with Groove', 6]],
+        'Bricks' => [['3005', 'Brick 1 x 1', 4], ['3004', 'Brick 1 x 2', 5], ['3001', 'Brick 2 x 4', 12], ['3010', 'Brick 1 x 4', 8]],
+        'Slopes' => [['54200', 'Slope 30 1 x 1 x 2/3', 5], ['3040', 'Slope 45 2 x 1', 6], ['3039', 'Slope 45 2 x 2', 8]],
+        'Technic' => [['2780', 'Technic Pin with Friction Ridges', 4], ['6558', 'Technic Pin Long with Friction', 6], ['3713', 'Technic Bush', 4]],
+        'Plants and Animals' => [['37775', 'Flame', 12], ['2423', 'Plant Leaves 4 x 3', 9]],
+    ];
+
+    public function run(): void
+    {
+        User::query()->firstOrCreate(['email' => 'test@example.com'], ['name' => 'Sanne de Vries', 'password' => bcrypt('password')]);
+
+        $colors = collect(self::COLORS)->map(fn (array $color, string $name): Color => Color::query()->firstOrCreate(
+            ['name' => $name],
+            ['hex' => $color[0], 'is_transparent' => $color[1], 'rebrickable_id' => (string) crc32($name)],
+        ));
+
+        $themes = collect(['Space', 'City', 'Castle', 'Piraten', 'Western'])->map(fn (string $name, int $index): Theme => Theme::query()->firstOrCreate(
+            ['name' => $name],
+            ['rebrickable_id' => 9000 + $index],
+        ));
+
+        $parts = collect();
+        foreach (self::PARTS as $categoryName => $definitions) {
+            $category = PartCategory::query()->firstOrCreate(['name' => $categoryName], ['rebrickable_id' => (string) crc32($categoryName)]);
+
+            foreach ($definitions as [$number, $name, $price]) {
+                $part = Part::query()->firstOrCreate(
+                    ['bricklink_id' => $number],
+                    ['name' => $name, 'rebrickable_id' => $number, 'part_category_id' => $category->id, 'weight_grams' => 0.4],
+                );
+                $parts->push($part);
+
+                foreach ($colors->random(random_int(6, 14)) as $color) {
+                    Product::query()->firstOrCreate(
+                        ['productable_type' => $part->getMorphClass(), 'productable_id' => $part->id, 'color_id' => $color->id],
+                        ['stock' => $this->stock(), 'price' => $price + random_int(0, 3), 'is_active' => true],
+                    );
+                }
+            }
+        }
+
+        $minifigs = collect([
+            ['sp004', 'Astronaut, Classic Space (rood)', 650], ['sp005', 'Astronaut, Classic Space (wit)', 595],
+            ['cty0001', 'Politieagent, City', 395], ['cas001', 'Ridder, Black Falcon', 750], ['pi001', 'Piraat met ooglap', 825],
+            ['ww001', 'Cowboy met hoed', 695],
+        ])->map(function (array $definition) use ($colors) {
+            [$number, $name, $price] = $definition;
+            $minifig = Minifig::query()->firstOrCreate(['bricklink_id' => $number], ['name' => $name, 'rebrickable_id' => "fig-{$number}"]);
+
+            Product::query()->firstOrCreate(
+                ['productable_type' => $minifig->getMorphClass(), 'productable_id' => $minifig->id, 'color_id' => $colors['Black']->id],
+                ['stock' => random_int(0, 6), 'price' => $price, 'is_active' => true],
+            );
+
+            return $minifig;
+        });
+
+        foreach ([['6928-1', 'Uranium Search Vehicle', 1984], ['6080-1', "King's Castle", 1984], ['6285-1', 'Black Seas Barracuda', 1989], ['60215-1', 'Fire Station', 2019]] as $index => [$number, $name, $year]) {
+            $set = Set::query()->firstOrCreate(
+                ['set_num' => $number],
+                ['name' => $name, 'year' => $year, 'num_parts' => random_int(150, 900), 'theme_id' => $themes[$index % $themes->count()]->id],
+            );
+            $inventory = Inventory::query()->firstOrCreate(['rebrickable_id' => "inv-{$number}"], ['set_id' => $set->id, 'version' => 1]);
+
+            foreach ($parts->random(8) as $part) {
+                $inventory->parts()->syncWithoutDetaching([$part->id => ['color_id' => $colors->random()->id, 'quantity' => random_int(1, 12), 'is_spare' => false]]);
+            }
+            $inventory->minifigs()->syncWithoutDetaching([$minifigs->random()->id => ['quantity' => 1]]);
+        }
+
+        Product::query()->inRandomOrder()->where('stock', '>', 0)->limit(6)->get()
+            ->each(fn (Product $product, int $index) => TrendingProduct::query()->firstOrCreate(['product_id' => $product->id], ['sort_order' => $index]));
+
+        foreach (['Zo vind je het onderdeelnummer op een steentje', 'Je oude set van zolder weer compleet maken', 'Plates, tiles en bricks: wat is het verschil?'] as $index => $title) {
+            Article::query()->firstOrCreate(
+                ['slug' => str($title)->slug()->toString()],
+                ['title' => $title, 'content' => '<p>'.fake()->paragraphs(4, true).'</p>', 'is_published' => true, 'published_at' => now()->subDays($index * 7)],
+            );
+        }
+    }
+
+    private function stock(): int
+    {
+        return match (random_int(1, 10)) {
+            1 => 0,
+            2 => random_int(1, 9),
+            default => random_int(20, 15000),
+        };
+    }
+}

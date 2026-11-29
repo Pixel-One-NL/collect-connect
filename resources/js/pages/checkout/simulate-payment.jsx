@@ -28,8 +28,8 @@ export default function SimulatePayment({ order }) {
                 {order.expires_at && <p className="text-sm text-gray-600">Je voorraad is gereserveerd tot {new Date(order.expires_at).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}.</p>}
                 <div className="flex flex-col gap-3">
                     <Button type="button" variant="primary" disabled={form.processing} onClick={() => submit('paid')}>Betaling laten slagen</Button>
-                    <Button type="button" className="border border-gray-200" disabled={form.processing} onClick={() => submit('failed')}>Betaling laten mislukken</Button>
-                    <Button type="button" className="text-red-700" disabled={form.processing} onClick={() => submit('cancelled')}>Bestelling annuleren</Button>
+                    <Button type="button" variant="secondary" disabled={form.processing} onClick={() => submit('failed')}>Betaling laten mislukken</Button>
+                    <Button type="button" variant="quiet" className="text-danger" disabled={form.processing} onClick={() => submit('cancelled')}>Bestelling annuleren</Button>
                 </div>
             </> : <p role="status">{order.payment_status === 'paid' ? 'Deze bestelling is al betaald.' : 'Deze bestelling kan niet meer worden betaald. Begin een nieuwe bestelling met de actuele voorraad.'}</p>}
             <Link className="block py-2 text-center underline" href={order.confirmation_url || `/checkout/bevestiging/${order.id}`}>Bestelling bekijken</Link>
