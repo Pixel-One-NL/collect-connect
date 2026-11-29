@@ -4,21 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Catalog\CatalogFilters;
+use App\Domain\Catalog\Queries\CatalogListingQuery;
 use App\Domain\Minifig\Queries\MinifigThemeQuery;
-use App\Domain\Product\Queries\ProductListingQuery;
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Color;
-use App\Models\Minifig;
-use App\Models\Part;
 use App\Models\PartCategory;
-use App\Models\Product;
+use App\Models\PartCategoryGroup;
 use App\Models\Theme;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Response;
 
 class CatalogController extends Controller
 {
+    public const PER_PAGE = 48;
+
     public function parts(Request $request): Response
     {
         return $this->listing($request, type: 'part');
@@ -31,123 +32,120 @@ class CatalogController extends Controller
 
     public function search(Request $request): Response
     {
-        $q = trim((string) $request->query('q', ''));
-        $categoryId = $request->integer('category_id') ?: null;
-        $colorId = $request->integer('color_id') ?: null;
-
-        $query = Product::query()
-            ->with(ProductListingQuery::defaultWith())
-            ->purchasable()
-            ->when($colorId, fn (Builder $builder) => $builder->where('color_id', $colorId))
-            ->when($categoryId, function (Builder $builder) use ($categoryId): void {
-                $builder->whereHasMorph(
-                    'productable',
-                    [Part::class],
-                    fn (Builder $part) => $part->where('part_category_id', $categoryId),
-                );
-            })
-            ->when($q !== '', function (Builder $builder) use ($q): void {
-                $builder->where(function (Builder $inner) use ($q): void {
-                    $inner->whereHasMorph(
-                        'productable',
-                        [Part::class, Minifig::class],
-                        function (Builder $productable) use ($q): void {
-                            $productable->where(function (Builder $match) use ($q): void {
-                                $match
-                                    ->where('name', 'like', "%{$q}%")
-                                    ->orWhere('bricklink_id', 'like', "%{$q}%");
-                            });
-                        },
-                    );
-                });
-            })
-            ->orderByDesc('stock');
-
-        return $this->respondWithListing($query, [
-            'title' => $q !== '' ? "Zoekresultaten voor “{$q}”" : 'Zoeken',
-            'type' => 'search',
-            'query' => $q,
-            'filters' => [
-                'categories' => PartCategory::query()->orderBy('name')->get(['id', 'name']),
-                'colors' => Color::query()
-                    ->where('bricklink_color_id', '!=', '0')
-                    ->orderBy('name')
-
-                    ->get(['id', 'name', 'hex']),
-            ],
-            'active' => [
-                'category_id' => $categoryId,
-                'color_id' => $colorId,
-                'q' => $q,
-            ],
-        ]);
+        return $this->listing($request, type: 'search');
     }
 
     protected function listing(Request $request, string $type): Response
     {
-        $morph = $type === 'minifig' ? Minifig::class : Part::class;
-        $categoryId = $request->integer('category_id') ?: null;
-        $colorId = $request->integer('color_id') ?: null;
-        $themeId = $type === 'minifig' ? ($request->integer('theme_id') ?: null) : null;
-        $themeName = $themeId ? Theme::query()->where('rebrickable_id', $themeId)->value('name') : null;
+        $filters = CatalogFilters::fromRequest($request, $type);
+        $catalog = new CatalogListingQuery($filters);
+        $products = $catalog->listing()->paginate(self::PER_PAGE)->withQueryString();
 
-        $query = Product::query()
-            ->with(ProductListingQuery::forType($type))
-            ->where('productable_type', (new $morph)->getMorphClass())
-            ->purchasable()
-            ->when($colorId, fn (Builder $builder) => $builder->where('color_id', $colorId))
-            ->when($categoryId && $type === 'part', function (Builder $builder) use ($categoryId): void {
-                $builder->whereHasMorph('productable', [Part::class], fn (Builder $part) => $part->where('part_category_id', $categoryId));
-            })
-            ->when($themeId, function (Builder $builder) use ($themeId): void {
-                $themeIds = MinifigThemeQuery::withDescendants($themeId);
-
-                $builder->whereHasMorph('productable', [Minifig::class], fn (Builder $minifig) => $minifig
-                    ->whereHas('inventories.set', fn (Builder $set) => $set->whereIn('theme_id', $themeIds)));
-            })
-            ->orderByDesc('stock');
-
-        return $this->respondWithListing($query, [
-            'title' => $type === 'minifig' ? ($themeName ?? 'Minifiguren') : ($categoryId ? (PartCategory::query()->whereKey($categoryId)->value('name') ?? 'Onderdelen') : 'Onderdelen'),
+        return Inertia::render('shop/catalog', [
+            'title' => $this->title($filters),
             'type' => $type,
-            'query' => null,
-            'filters' => [
-                'categories' => $type === 'part'
-                    ? PartCategory::query()->orderBy('name')->get(['id', 'name'])
-                    : [],
-                'colors' => $type === 'part'
-                    ? Color::query()
-                        ->where('bricklink_color_id', '!=', '0')
-                        ->whereIn('id', Product::query()->select('color_id')->purchasable()->where('productable_type', (new Part)->getMorphClass()))
-                        ->orderBy('name')
-
-                        ->get(['id', 'name', 'hex'])
-                    : [],
+            'query' => $type === 'search' ? $filters->query : null,
+            'total' => $products->total(),
+            'sorts' => collect($type === 'minifig' ? CatalogFilters::MINIFIG_SORTS : CatalogFilters::PART_SORTS)
+                ->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])
+                ->values(),
+            'filters' => fn (): array => [
+                'groups' => $type === 'minifig' ? [] : $this->groups(),
+                'categories' => $type === 'minifig' ? [] : $this->categories($catalog->categoryCounts(), $filters),
+                'colors' => $type === 'minifig' ? [] : $this->colors($catalog->colorCounts(), $filters),
                 'themes' => $type === 'minifig' ? MinifigThemeQuery::available() : [],
+                'priceRange' => $catalog->priceRange(),
+                'minStockOption' => CatalogFilters::MIN_STOCK_OPTION,
             ],
-            'active' => [
-                'category_id' => $categoryId,
-                'color_id' => $colorId,
-                'theme_id' => $themeId,
-                'q' => null,
-            ],
+            'active' => [...$filters->toArray(), 'count' => $filters->activeCount()],
+            'products' => Inertia::scroll(ProductResource::collection($products)),
         ]);
     }
 
-    /**
-     * Paginate a product listing query and render the catalog page shared by
-     * the search listing and the type-scoped listings.
-     *
-     * @param  Builder<Product>  $query
-     * @param  array{title: string, type: string, query: ?string, filters: array<string, mixed>, active: array<string, mixed>}  $payload
-     */
-    protected function respondWithListing(Builder $query, array $payload): Response
+    private function title(CatalogFilters $filters): string
     {
-        $products = $query->paginate(48)->withQueryString();
+        if ($filters->type === 'search') {
+            return $filters->query !== '' ? "Zoekresultaten voor “{$filters->query}”" : 'Zoeken';
+        }
 
-        return inertia('shop/catalog', [
-            ...$payload,
-            'products' => ProductResource::collection($products),
-        ]);
+        if ($filters->type === 'minifig') {
+            return count($filters->themes) === 1
+                ? (Theme::query()->where('rebrickable_id', $filters->themes[0])->value('name') ?? 'Minifiguren')
+                : 'Minifiguren';
+        }
+
+        if ($filters->group !== null) {
+            return PartCategoryGroup::query()->where('slug', $filters->group)->value('name') ?? 'Onderdelen';
+        }
+
+        return count($filters->categories) === 1
+            ? (PartCategory::query()->whereKey($filters->categories[0])->value('name') ?? 'Onderdelen')
+            : 'Onderdelen';
+    }
+
+    /**
+     * @return array<int, array{id: int, name: string, slug: string, category_ids: array<int, int>}>
+     */
+    private function groups(): array
+    {
+        return PartCategoryGroup::query()
+            ->with('categories:id,part_category_group_id')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (PartCategoryGroup $group): array => [
+                'id' => $group->id,
+                'name' => $group->name,
+                'slug' => $group->slug,
+                'category_ids' => $group->categories->pluck('id')->map(fn (mixed $id): int => (int) $id)->values()->all(),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Categories with products for the current filters, plus any the shopper selected.
+     *
+     * @param  array<int, int>  $counts
+     * @return array<int, array{id: int, name: string, group_id: int|null, count: int}>
+     */
+    private function categories(array $counts, CatalogFilters $filters): array
+    {
+        return PartCategory::query()
+            ->whereIn('id', [...array_keys($counts), ...$filters->categories])
+            ->orderBy('name')
+            ->get(['id', 'name', 'part_category_group_id'])
+            ->map(fn (PartCategory $category): array => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'group_id' => $category->part_category_group_id,
+                'count' => $counts[$category->id] ?? 0,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Colours with products for the current filters (search lists every colour).
+     *
+     * @param  array<int, int>  $counts
+     * @return array<int, array{id: int, name: string, hex: string, is_transparent: bool, count: int}>
+     */
+    private function colors(array $counts, CatalogFilters $filters): array
+    {
+        return Color::query()
+            ->when($filters->type !== 'search', fn ($query) => $query->whereIn('id', [...array_keys($counts), ...$filters->colors]))
+            ->where(fn ($query) => $query->whereNull('bricklink_color_id')->orWhere('bricklink_color_id', '!=', '0'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'hex', 'is_transparent'])
+            ->map(fn (Color $color): array => [
+                'id' => $color->id,
+                'name' => $color->name,
+                'hex' => $color->hex,
+                'is_transparent' => (bool) $color->is_transparent,
+                'count' => $counts[$color->id] ?? 0,
+            ])
+            ->values()
+            ->all();
     }
 }
