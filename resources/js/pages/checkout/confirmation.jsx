@@ -1,3 +1,4 @@
+import CheckoutLayout from '@/components/Layout/CheckoutLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import Container from '../../components/Container';
 
@@ -21,3 +22,5 @@ export default function CheckoutConfirmation({ order: orderProp }) {
         </div>
     </Container>;
 }
+
+CheckoutConfirmation.layout = (page) => <CheckoutLayout>{page}</CheckoutLayout>;

@@ -1,4 +1,4 @@
-import Container from '../Container.jsx';
+import Container from '../Container';
 import SectionHeading from '../UI/SectionHeading.jsx';
 import CategoryCard from './CategoryCard.jsx';
 

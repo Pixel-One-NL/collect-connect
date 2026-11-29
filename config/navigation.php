@@ -34,7 +34,7 @@ return [
         ],
         [
             'id' => 'blog',
-            'label' => 'Nieuws',
+            'label' => 'Blog',
             'href' => '/blog',
         ],
     ],
