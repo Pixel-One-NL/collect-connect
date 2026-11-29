@@ -13,9 +13,11 @@ use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property \Illuminate\Support\Carbon|null $published_at
+ * @property list<int>|null $product_ids
  * @property \Illuminate\Support\Carbon|null $created_at
  */
 #[UseResource(ArticleResource::class)]
@@ -32,6 +34,10 @@ class Article extends Model implements CloudflareImageable
         'meta_description',
         'is_published',
         'published_at',
+        'article_category_id',
+        'author_name',
+        'author_role',
+        'product_ids',
     ];
 
     /**
@@ -42,6 +48,7 @@ class Article extends Model implements CloudflareImageable
         return [
             'is_published' => 'boolean',
             'published_at' => 'datetime',
+            'product_ids' => 'array',
         ];
     }
 
@@ -66,6 +73,24 @@ class Article extends Model implements CloudflareImageable
     public function publicationDate(): ?CarbonInterface
     {
         return $this->published_at ?? $this->created_at;
+    }
+
+    /**
+     * @return BelongsTo<ArticleCategory, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(ArticleCategory::class, 'article_category_id');
+    }
+
+    /**
+     * Estimated reading time in minutes at 200 words per minute.
+     */
+    public function readingTime(): int
+    {
+        $words = str_word_count(strip_tags(str_replace('<', ' <', $this->content ?? '')));
+
+        return max(1, (int) ceil($words / 200));
     }
 
     public function getRouteKeyName(): string

@@ -1,3 +1,4 @@
+import ArticleCategories from './ArticleCategories'
 import Articles from './Articles'
 import FaqCategories from './FaqCategories'
 import Faqs from './Faqs'
@@ -14,6 +15,7 @@ import TrendingProducts from './TrendingProducts'
 import Users from './Users'
 
 const Resources = {
+    ArticleCategories: Object.assign(ArticleCategories, ArticleCategories),
     Articles: Object.assign(Articles, Articles),
     FaqCategories: Object.assign(FaqCategories, FaqCategories),
     Faqs: Object.assign(Faqs, Faqs),

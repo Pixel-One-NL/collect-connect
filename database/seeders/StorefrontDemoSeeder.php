@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Article;
+use App\Models\ArticleCategory;
 use App\Models\Color;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\Inventory;
 use App\Models\Minifig;
+use App\Models\Page;
 use App\Models\Part;
 use App\Models\PartCategory;
 use App\Models\Product;
@@ -113,12 +115,47 @@ class StorefrontDemoSeeder extends Seeder
         Product::query()->inRandomOrder()->where('stock', '>', 0)->limit(6)->get()
             ->each(fn (Product $product, int $index) => TrendingProduct::query()->firstOrCreate(['product_id' => $product->id], ['sort_order' => $index]));
 
-        foreach (['Zo vind je het onderdeelnummer op een steentje', 'Je oude set van zolder weer compleet maken', 'Plates, tiles en bricks: wat is het verschil?'] as $index => $title) {
-            Article::query()->firstOrCreate(
+        $categoryIds = [];
+        foreach (['Bouwtips', 'Verzamelen'] as $index => $name) {
+            $categoryIds[$name] = ArticleCategory::query()->firstOrCreate(['slug' => str($name)->slug()->toString()], ['name' => $name, 'sort_order' => $index])->id;
+        }
+
+        $featuredProducts = Product::query()->purchasable()->where('productable_type', (new Part)->getMorphClass())->orderByDesc('stock')->limit(3)->pluck('id')->all();
+
+        $articles = [
+            ['Zo vind je het onderdeelnummer op een steentje', 'Bouwtips'],
+            ['Je oude set van zolder weer compleet maken', 'Verzamelen'],
+            ['Plates, tiles en bricks: wat is het verschil?', 'Bouwtips'],
+        ];
+        foreach ($articles as $index => [$title, $category]) {
+            Article::query()->updateOrCreate(
                 ['slug' => str($title)->slug()->toString()],
-                ['title' => $title, 'content' => collect(range(1, 4))->map(fn (): string => '<p>'.fake()->paragraph().'</p>')->implode(''), 'is_published' => true, 'published_at' => now()->subDays($index * 7)],
+                [
+                    'title' => $title,
+                    'content' => '<h2>Waar begin je?</h2>'.collect(range(1, 3))->map(fn (): string => '<p>'.fake()->paragraph(6).'</p>')->implode('').'<h2>Handige tips</h2><p>'.fake()->paragraph(6).'</p>',
+                    'is_published' => true,
+                    'published_at' => now()->subDays($index * 7),
+                    'article_category_id' => $categoryIds[$category],
+                    'author_name' => 'Sanne de Vries',
+                    'author_role' => 'Bouwer bij Collect2Connect',
+                    'product_ids' => $featuredProducts,
+                ],
             );
         }
+
+        Page::query()->firstOrCreate(['slug' => 'verzending'], [
+            'title' => 'Verzending',
+            'is_published' => true,
+            'blocks' => [
+                ['type' => 'toc', 'data' => ['enabled' => true]],
+                ['type' => 'heading', 'data' => ['text' => 'Verzendkosten']],
+                ['type' => 'table', 'data' => ['caption' => 'Prijzen inclusief btw.', 'headers' => ['Land', 'Brievenbus', 'Pakket'], 'rows' => [['cells' => ['Nederland', '€ 4,95', '€ 6,95']], ['cells' => ['België', '€ 7,95', '€ 9,95']]]]],
+                ['type' => 'callout', 'data' => ['tone' => 'success', 'title' => 'Gratis verzending', 'text' => 'Vanaf € 25 verzenden we gratis binnen Nederland en België.']],
+                ['type' => 'html', 'data' => ['html' => '<h2>Levertijd</h2><p>Op werkdagen voor 16:00 besteld, is dezelfde dag verzonden.</p>']],
+                ['type' => 'faq', 'data' => ['title' => 'Vragen over verzenden', 'faq_category_id' => null]],
+                ['type' => 'cta', 'data' => ['title' => 'Nog een vraag?', 'text' => 'We helpen je graag verder.', 'button_label' => 'Neem contact op', 'button_url' => '/contact']],
+            ],
+        ]);
 
         $this->seedFaqs();
     }

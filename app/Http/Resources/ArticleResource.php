@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Article;
+use App\Support\HeadingAnchors;
 use App\Support\ImageVariant;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -18,7 +19,7 @@ class ArticleResource extends JsonResource
     private bool $withContent = false;
 
     /**
-     * Full detail for the article page: sanitized body and the large cover.
+     * Full detail for the article page: sanitized body with heading anchors, TOC and the large cover.
      */
     public function detailed(): static
     {
@@ -33,6 +34,8 @@ class ArticleResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $body = $this->withContent ? HeadingAnchors::apply(Str::sanitizeHtml($this->content ?? '')) : null;
+
         return [
             'id' => $this->id,
             'title' => $this->title,
@@ -43,7 +46,11 @@ class ArticleResource extends JsonResource
             'published_at' => $this->publicationDate()?->toIso8601String(),
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
-            'content' => $this->when($this->withContent, fn (): string => Str::sanitizeHtml($this->content ?? '')),
+            'reading_time' => $this->readingTime(),
+            'category' => $this->whenLoaded('category', fn (): ?array => $this->category ? ['name' => $this->category->name, 'slug' => $this->category->slug] : null),
+            'author' => $this->author_name ? ['name' => $this->author_name, 'role' => $this->author_role] : null,
+            'content' => $this->when($body !== null, fn (): string => $body['html'] ?? ''),
+            'toc' => $this->when($body !== null, fn (): array => $body['toc'] ?? []),
         ];
     }
 

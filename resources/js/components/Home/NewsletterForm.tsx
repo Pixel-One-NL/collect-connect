@@ -10,7 +10,7 @@ import newsletter from '@/routes/newsletter';
 type Source = 'home' | 'blog' | 'footer' | 'account';
 
 /** Newsletter sign-up with a hidden honeypot field. */
-export function NewsletterForm({ source, onDark = false }: { source: Source; onDark?: boolean }) {
+export function NewsletterForm({ source, onDark = false, stacked = false }: { source: Source; onDark?: boolean; stacked?: boolean }) {
     const form = useForm({ email: '', source, website: '' });
     const [done, setDone] = useState(false);
 
@@ -29,7 +29,7 @@ export function NewsletterForm({ source, onDark = false }: { source: Source; onD
                 event.preventDefault();
                 form.post(newsletter.store.url(), { preserveScroll: true, onSuccess: () => setDone(true) });
             }}
-            className="flex w-full max-w-md flex-col gap-2 sm:flex-row sm:items-start"
+            className={stacked ? 'flex w-full flex-col gap-2' : 'flex w-full max-w-md flex-col gap-2 sm:flex-row sm:items-start'}
         >
             <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
                 <label>
