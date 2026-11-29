@@ -164,6 +164,7 @@ class PaymentSimulationTest extends TestCase
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
             'payment_method' => 'ideal',
+            'accept_terms' => true,
             'create_account' => false,
         ];
     }

@@ -22,6 +22,7 @@ class LoginRequest extends FormRequest
             'email' => ['required', 'email'],
             'password' => ['required'],
             'remember' => ['sometimes', 'boolean'],
+            'redirect' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

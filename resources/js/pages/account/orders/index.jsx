@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import Container from '../../../components/Container';
 import Price from '../../../components/Shop/Price';
 import AccountNavigation from '../AccountNavigation';
-import { statusLabel } from '../orderStatus';
+import { statusLabel } from '@/lib/orderStatus';
 
 export default function OrdersIndex({ orders }) {
     const rows = orders?.data ?? [];

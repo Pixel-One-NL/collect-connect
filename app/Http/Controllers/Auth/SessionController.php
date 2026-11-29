@@ -33,6 +33,13 @@ class SessionController extends Controller
         $request->session()->regenerate();
         $cartService->mergeGuestCartIntoUser(Auth::id() ?? abort(401));
 
+        $redirect = (string) $request->validated('redirect', '');
+
+        // Only same-site paths (e.g. back to /checkout after the inline login).
+        if (str_starts_with($redirect, '/') && ! str_starts_with($redirect, '//')) {
+            return redirect()->to($redirect);
+        }
+
         return redirect()->intended(route('account.orders.index'));
     }
 

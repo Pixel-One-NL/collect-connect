@@ -79,7 +79,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::registerForm
-* @see app/Http/Controllers/Auth/SessionController.php:48
+* @see app/Http/Controllers/Auth/SessionController.php:55
 * @route '/register'
 */
 export const registerForm = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ registerForm.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::registerForm
-* @see app/Http/Controllers/Auth/SessionController.php:48
+* @see app/Http/Controllers/Auth/SessionController.php:55
 * @route '/register'
 */
 registerForm.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ registerForm.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::registerForm
-* @see app/Http/Controllers/Auth/SessionController.php:48
+* @see app/Http/Controllers/Auth/SessionController.php:55
 * @route '/register'
 */
 registerForm.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ registerForm.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::registerForm
-* @see app/Http/Controllers/Auth/SessionController.php:48
+* @see app/Http/Controllers/Auth/SessionController.php:55
 * @route '/register'
 */
 registerForm.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -123,7 +123,7 @@ registerForm.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::register
-* @see app/Http/Controllers/Auth/SessionController.php:53
+* @see app/Http/Controllers/Auth/SessionController.php:60
 * @route '/register'
 */
 export const register = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -138,7 +138,7 @@ register.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::register
-* @see app/Http/Controllers/Auth/SessionController.php:53
+* @see app/Http/Controllers/Auth/SessionController.php:60
 * @route '/register'
 */
 register.url = (options?: RouteQueryOptions) => {
@@ -147,7 +147,7 @@ register.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::register
-* @see app/Http/Controllers/Auth/SessionController.php:53
+* @see app/Http/Controllers/Auth/SessionController.php:60
 * @route '/register'
 */
 register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -157,7 +157,7 @@ register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::destroy
-* @see app/Http/Controllers/Auth/SessionController.php:39
+* @see app/Http/Controllers/Auth/SessionController.php:46
 * @route '/logout'
 */
 export const destroy = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::destroy
-* @see app/Http/Controllers/Auth/SessionController.php:39
+* @see app/Http/Controllers/Auth/SessionController.php:46
 * @route '/logout'
 */
 destroy.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ destroy.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\SessionController::destroy
-* @see app/Http/Controllers/Auth/SessionController.php:39
+* @see app/Http/Controllers/Auth/SessionController.php:46
 * @route '/logout'
 */
 destroy.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
