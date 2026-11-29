@@ -11,6 +11,7 @@ use App\Models\Minifig;
 use App\Models\Part;
 use App\Models\Product;
 use App\Models\Set;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
@@ -60,10 +61,44 @@ class ProductController extends Controller
             }
         })->orderByDesc('year')->paginate(12, pageName: 'sets_page')->withQueryString();
 
+        $printVariants = $product->productable instanceof Part
+            ? $this->printVariants($product->productable)
+            : collect();
+
         return inertia('shop/product', [
+            'print_variants' => ProductResource::collection($printVariants),
             'product' => ProductResource::make($product),
             'suggestions' => ProductResource::collection($suggestions),
             'related_sets' => SetResource::collection($relatedSets),
         ]);
+    }
+
+    /**
+     * Printed versions of a part ("3024pb026" for "3024"), one product per part,
+     * best stocked colour first.
+     *
+     * @return Collection<int, Product>
+     */
+    protected function printVariants(Part $part): Collection
+    {
+        $base = str($part->bricklink_id)->replaceMatches('/[a-zA-Z].*/', '')->toString();
+
+        if ($base === '') {
+            return new Collection;
+        }
+
+        return Product::query()
+            ->whereMorphedTo('productable', Part::class)
+            ->whereHas('productable', fn ($query) => $query
+                ->where('id', '!=', $part->id)
+                ->where(fn ($match) => $match->where('bricklink_id', 'like', "{$base}pb%")->orWhere('bricklink_id', 'like', "{$base}pr%")))
+            ->purchasable()
+            ->with(ProductListingQuery::forType('part'))
+            ->orderByDesc('stock')
+            ->limit(24)
+            ->get()
+            ->unique('productable_id')
+            ->take(8)
+            ->values();
     }
 }

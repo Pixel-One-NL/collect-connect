@@ -123,4 +123,20 @@ class ProductPageTest extends TestCase
                     $inactive->id => [0, 300, false],
                 ]));
     }
+
+    public function test_printed_variants_of_a_part_are_listed(): void
+    {
+        $plain = Part::factory()->create(['bricklink_id' => '3024']);
+        $printed = Part::factory()->create(['bricklink_id' => '3024pb026']);
+        $other = Part::factory()->create(['bricklink_id' => '30240']);
+        $product = Product::factory()->create(['productable_type' => $plain->getMorphClass(), 'productable_id' => $plain->id, 'stock' => 5]);
+        $printedProduct = Product::factory()->create(['productable_type' => $printed->getMorphClass(), 'productable_id' => $printed->id, 'stock' => 3]);
+        Product::factory()->create(['productable_type' => $other->getMorphClass(), 'productable_id' => $other->id, 'stock' => 3]);
+
+        $this->get(route('product.show', $product))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('print_variants.data', 1)
+                ->where('print_variants.data.0.id', $printedProduct->id));
+    }
 }

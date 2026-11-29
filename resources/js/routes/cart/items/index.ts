@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CartController::store
-* @see app/Http/Controllers/CartController.php:17
+* @see app/Http/Controllers/CartController.php:54
 * @route '/cart/items'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\CartController::store
-* @see app/Http/Controllers/CartController.php:17
+* @see app/Http/Controllers/CartController.php:54
 * @route '/cart/items'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CartController::store
-* @see app/Http/Controllers/CartController.php:17
+* @see app/Http/Controllers/CartController.php:54
 * @route '/cart/items'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -34,8 +34,42 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \App\Http\Controllers\CartController::storeMany
+* @see app/Http/Controllers/CartController.php:20
+* @route '/cart/items/batch'
+*/
+export const storeMany = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: storeMany.url(options),
+    method: 'post',
+})
+
+storeMany.definition = {
+    methods: ["post"],
+    url: '/cart/items/batch',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\CartController::storeMany
+* @see app/Http/Controllers/CartController.php:20
+* @route '/cart/items/batch'
+*/
+storeMany.url = (options?: RouteQueryOptions) => {
+    return storeMany.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\CartController::storeMany
+* @see app/Http/Controllers/CartController.php:20
+* @route '/cart/items/batch'
+*/
+storeMany.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: storeMany.url(options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\CartController::update
-* @see app/Http/Controllers/CartController.php:43
+* @see app/Http/Controllers/CartController.php:80
 * @route '/cart/items/{product}'
 */
 export const update = (args: { product: string | number | { id: string | number } } | [product: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -50,7 +84,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\CartController::update
-* @see app/Http/Controllers/CartController.php:43
+* @see app/Http/Controllers/CartController.php:80
 * @route '/cart/items/{product}'
 */
 update.url = (args: { product: string | number | { id: string | number } } | [product: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
@@ -83,7 +117,7 @@ update.url = (args: { product: string | number | { id: string | number } } | [pr
 
 /**
 * @see \App\Http\Controllers\CartController::update
-* @see app/Http/Controllers/CartController.php:43
+* @see app/Http/Controllers/CartController.php:80
 * @route '/cart/items/{product}'
 */
 update.patch = (args: { product: string | number | { id: string | number } } | [product: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -93,7 +127,7 @@ update.patch = (args: { product: string | number | { id: string | number } } | [
 
 /**
 * @see \App\Http\Controllers\CartController::destroy
-* @see app/Http/Controllers/CartController.php:54
+* @see app/Http/Controllers/CartController.php:91
 * @route '/cart/items/{product}'
 */
 export const destroy = (args: { product: string | number | { id: string | number } } | [product: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -108,7 +142,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\CartController::destroy
-* @see app/Http/Controllers/CartController.php:54
+* @see app/Http/Controllers/CartController.php:91
 * @route '/cart/items/{product}'
 */
 destroy.url = (args: { product: string | number | { id: string | number } } | [product: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
@@ -141,7 +175,7 @@ destroy.url = (args: { product: string | number | { id: string | number } } | [p
 
 /**
 * @see \App\Http\Controllers\CartController::destroy
-* @see app/Http/Controllers/CartController.php:54
+* @see app/Http/Controllers/CartController.php:91
 * @route '/cart/items/{product}'
 */
 destroy.delete = (args: { product: string | number | { id: string | number } } | [product: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -151,6 +185,7 @@ destroy.delete = (args: { product: string | number | { id: string | number } } |
 
 const items = {
     store: Object.assign(store, store),
+    storeMany: Object.assign(storeMany, storeMany),
     update: Object.assign(update, update),
     destroy: Object.assign(destroy, destroy),
 }
