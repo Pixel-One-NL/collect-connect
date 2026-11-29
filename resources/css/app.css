@@ -5,16 +5,172 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../**/*.jsx';
+@source '../**/*.ts';
+@source '../**/*.tsx';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('/fonts/InstrumentSans-Variable-latin.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
 }
 
 @theme {
-    --color-primary: #00A2FE;
-    --color-secondary: #26C6FF;
-    --color-accent: #E3F8FF;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Brand + surfaces */
+    --color-primary: #0b6fb8;
+    --color-primary-hover: #074f85;
+    --color-brand: #00a2fe;
+    --color-accent: #29c5f6;
+    --color-tint: #e6f7fe;
+    --color-tint-line: #cfe9f7;
+    --color-surface: #ffffff;
+    --color-surface-soft: #f7f9fc;
+    --color-ink: #0f1b2d;
+    --color-ink-raised: #1a2a40;
+    --color-text: #33445a;
+    --color-muted: #5b6b80;
+    --color-line: #e3e8ef;
+    --color-line-soft: #edf1f6;
+    --color-line-strong: #8392a6;
+    --color-on-dark-muted: #c9d4e2;
+    --color-on-primary-muted: #e3f3fc;
+    --color-yellow: #ffc72c;
+    --color-yellow-soft: #fff4d1;
+
+    /* Feedback */
+    --color-success: #137a3a;
+    --color-success-soft: #e8f5ec;
+    --color-warning: #9a5b00;
+    --color-warning-soft: #fff4e0;
+    --color-danger: #b42318;
+    --color-danger-soft: #fdecea;
+
+    /* Legacy aliases, removed once every component uses the tokens above */
+    --color-secondary: #26c6ff;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-xl: 16px;
+
+    --shadow-card: 0 1px 2px rgb(15 27 45 / 0.06);
+    --shadow-raised: 0 1px 2px rgb(15 27 45 / 0.04), 0 6px 16px rgb(11 111 184 / 0.08);
+    --shadow-float: 0 4px 12px rgb(15 27 45 / 0.08), 0 16px 40px rgb(11 111 184 / 0.16);
+
+    --container-site: 1320px;
+
+    /* Type scale (font-size / line-height / letter-spacing / weight) */
+    --text-display: 40px;
+    --text-display--line-height: 44px;
+    --text-display--letter-spacing: -0.5px;
+    --text-display--font-weight: 700;
+    --text-h1: 32px;
+    --text-h1--line-height: 36px;
+    --text-h1--letter-spacing: -0.4px;
+    --text-h1--font-weight: 700;
+    --text-h2: 24px;
+    --text-h2--line-height: 32px;
+    --text-h2--letter-spacing: -0.3px;
+    --text-h2--font-weight: 700;
+    --text-h3: 20px;
+    --text-h3--line-height: 28px;
+    --text-h3--letter-spacing: -0.2px;
+    --text-h3--font-weight: 600;
+    --text-h4: 16px;
+    --text-h4--line-height: 24px;
+    --text-h4--font-weight: 600;
+    --text-body-lg: 16px;
+    --text-body-lg--line-height: 24px;
+    --text-body: 14px;
+    --text-body--line-height: 20px;
+    --text-caption: 12px;
+    --text-caption--line-height: 16px;
+
+    /* Motion: one easing everywhere, three durations */
+    --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+    --default-transition-timing-function: var(--ease-in-out);
+    --default-transition-duration: 200ms;
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 280ms;
+
+    --animate-fade-in: fade-in var(--duration-base) var(--ease-in-out) both;
+    --animate-rise-in: rise-in var(--duration-base) var(--ease-in-out) both;
+    --animate-pulse-once: pulse-once 400ms var(--ease-in-out);
+
+    @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes rise-in {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse-once {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+}
+
+@utility eyebrow {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+@utility container-site {
+    width: 100%;
+    max-width: var(--container-site);
+    margin-inline: auto;
+    padding-inline: 16px;
+
+    @media (width >= 40rem) {
+        padding-inline: 24px;
+    }
+}
+
+@layer base {
+    *, ::before, ::after {
+        transition-timing-function: var(--ease-in-out);
+        animation-timing-function: var(--ease-in-out);
+    }
+
+    html {
+        color: var(--color-text);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+        /* Base UI: keeps popup backdrops covering the page on iOS Safari. */
+        position: relative;
+    }
+
+    #app {
+        /* Base UI: popups render in their own stacking context above the page. */
+        isolation: isolate;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, ::before, ::after {
+            animation-duration: 1ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 1ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
 }
 
 .border-brick-top-primary,
@@ -111,8 +267,8 @@
     to { transform: scaleX(0); }
 }
 
-.toast-enter { animation: toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.toast-leave { animation: toast-out 200ms ease-in both; }
+.toast-enter { animation: toast-in 220ms var(--ease-in-out) both; }
+.toast-leave { animation: toast-out 200ms var(--ease-in-out) both; }
 .toast-progress { animation-name: toast-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
 
 @media (prefers-reduced-motion: reduce) {

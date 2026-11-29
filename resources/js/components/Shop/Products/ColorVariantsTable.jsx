@@ -131,7 +131,7 @@ export default function ColorVariantsTable({ variants, currentId }) {
                             return (
                                 <tr
                                     key={variant.id}
-                                    className={isCurrent ? 'bg-accent/60' : 'hover:bg-gray-50'}
+                                    className={isCurrent ? 'bg-tint/60' : 'hover:bg-gray-50'}
                                     aria-current={isCurrent ? 'true' : undefined}
                                 >
                                     <td className="px-3 py-1.5">

@@ -19,11 +19,11 @@ export default function ArticleCover({ image, alt, className = '', zoomOnHover =
     const zoomClass = zoomOnHover ? 'transition duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100' : '';
 
     return (
-        <div className={`relative overflow-hidden bg-accent ${className}`}>
+        <div className={`relative overflow-hidden bg-tint ${className}`}>
             {image ? (
                 <img src={image} alt={alt} loading={loading} className={`h-full w-full object-cover ${zoomClass}`} />
             ) : (
-                <div aria-hidden="true" className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-primary via-secondary to-accent ${zoomClass}`}>
+                <div aria-hidden="true" className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-primary via-secondary to-tint ${zoomClass}`}>
                     <div className="absolute inset-0" style={studPattern} />
                     <NewspaperIcon weight="duotone" className="relative size-14 text-white/90 drop-shadow" />
                 </div>

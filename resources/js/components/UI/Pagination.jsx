@@ -18,7 +18,7 @@ function toPath(url) {
 }
 
 const baseClass = 'min-h-11 min-w-11 items-center justify-center gap-1 rounded-md border px-3 text-sm font-medium transition';
-const idleClass = 'border-gray-200 bg-white text-gray-700 hover:border-primary hover:bg-accent';
+const idleClass = 'border-gray-200 bg-white text-gray-700 hover:border-primary hover:bg-tint';
 const disabledClass = 'border-gray-100 bg-gray-50 text-gray-300 cursor-not-allowed';
 
 /**

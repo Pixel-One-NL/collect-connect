@@ -11,7 +11,7 @@ export default function BlogIndex({ articles }) {
     return (
         <>
             <Head title="Blog" />
-            <section className="border-brick-bottom-accent bg-accent">
+            <section className="border-brick-bottom-accent bg-tint">
                 <Container className="max-w-6xl py-12 lg:py-16">
                     <p className="text-sm font-semibold uppercase tracking-wide text-primary">Blog</p>
                     <h1 className="mt-2 text-3xl font-bold text-gray-900 lg:text-5xl">Nieuws, tips &amp; inspiratie</h1>

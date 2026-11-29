@@ -1,0 +1,37 @@
+import Api from './Api'
+import HomeController from './HomeController'
+import SitemapController from './SitemapController'
+import BlogController from './BlogController'
+import PageController from './PageController'
+import CatalogController from './CatalogController'
+import ProductController from './ProductController'
+import StockNotificationController from './StockNotificationController'
+import SetIndexController from './SetIndexController'
+import SetController from './SetController'
+import CartPageController from './CartPageController'
+import CartController from './CartController'
+import CheckoutController from './CheckoutController'
+import PaymentSimulationController from './PaymentSimulationController'
+import Auth from './Auth'
+import Account from './Account'
+
+const Controllers = {
+    Api: Object.assign(Api, Api),
+    HomeController: Object.assign(HomeController, HomeController),
+    SitemapController: Object.assign(SitemapController, SitemapController),
+    BlogController: Object.assign(BlogController, BlogController),
+    PageController: Object.assign(PageController, PageController),
+    CatalogController: Object.assign(CatalogController, CatalogController),
+    ProductController: Object.assign(ProductController, ProductController),
+    StockNotificationController: Object.assign(StockNotificationController, StockNotificationController),
+    SetIndexController: Object.assign(SetIndexController, SetIndexController),
+    SetController: Object.assign(SetController, SetController),
+    CartPageController: Object.assign(CartPageController, CartPageController),
+    CartController: Object.assign(CartController, CartController),
+    CheckoutController: Object.assign(CheckoutController, CheckoutController),
+    PaymentSimulationController: Object.assign(PaymentSimulationController, PaymentSimulationController),
+    Auth: Object.assign(Auth, Auth),
+    Account: Object.assign(Account, Account),
+}
+
+export default Controllers

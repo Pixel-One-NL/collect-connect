@@ -71,5 +71,8 @@ jobs:
           node-version: '24'
           cache: npm
 
+      - name: Type check frontend
+        run: npm ci --include=optional && npm run types
+
       - name: Build frontend
-        run: npm ci --include=optional && npm run build
+        run: npm run build

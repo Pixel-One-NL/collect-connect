@@ -21,7 +21,7 @@ export default function ArticleCard({ article, featured = false }) {
                 className={featured ? 'aspect-[16/9] lg:col-span-3 lg:aspect-auto lg:min-h-80' : 'aspect-[16/9]'}
             />
             <div className={`flex flex-1 flex-col gap-3 ${featured ? 'p-6 lg:col-span-2 lg:justify-center lg:p-10' : 'p-5'}`}>
-                {featured && <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">Nieuwste artikel</span>}
+                {featured && <span className="w-fit rounded-full bg-tint px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">Nieuwste artikel</span>}
                 <ArticleDate date={article.published_at} />
                 <h2 className={`font-bold text-gray-900 transition group-hover:text-primary ${featured ? 'text-2xl lg:text-3xl' : 'text-lg'}`}>
                     <Link href={article.url} className="after:absolute after:inset-0 focus-visible:outline-none">
