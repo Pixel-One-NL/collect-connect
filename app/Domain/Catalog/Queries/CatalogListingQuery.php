@@ -141,11 +141,11 @@ final class CatalogListingQuery
         }
 
         if ($filters->query !== '') {
-            $term = $filters->query;
+            $term = self::escapeLike($filters->query);
             $query->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable) => match ($filters->match) {
-                'number' => $productable->where('bricklink_id', 'like', "{$term}%"),
-                'name' => $productable->where('name', 'like', "%{$term}%"),
-                default => $productable->where(fn (Builder $match) => $match->where('name', 'like', "%{$term}%")->orWhere('bricklink_id', 'like', "%{$term}%")),
+                'number' => self::whereLike($productable, 'bricklink_id', "{$term}%"),
+                'name' => self::whereLike($productable, 'name', "%{$term}%"),
+                default => $productable->where(fn (Builder $match) => self::whereLike(self::whereLike($match, 'name', "%{$term}%"), 'bricklink_id', "%{$term}%", 'or')),
             });
         }
 
@@ -207,13 +207,49 @@ final class CatalogListingQuery
     }
 
     /**
-     * Subquery selecting a column of the product's part or minifig.
+     * Subquery selecting a column of the product's part or minifig. Listings that
+     * mix both (search, new arrivals) take the column from whichever it is.
      */
     private function productableColumn(string $column): QueryBuilder
     {
-        $table = $this->filters->type === 'minifig' ? 'minifigs' : 'parts';
+        $from = fn (string $table, string $morph): QueryBuilder => DB::table($table)
+            ->select("{$table}.{$column}")
+            ->whereColumn("{$table}.id", 'products.productable_id')
+            ->where('products.productable_type', $morph);
 
-        return DB::table($table)->select("{$table}.{$column}")->whereColumn("{$table}.id", 'products.productable_id')->limit(1);
+        $parts = $from('parts', (new Part)->getMorphClass());
+        $minifigs = $from('minifigs', (new Minifig)->getMorphClass());
+
+        return match ($this->filters->type) {
+            'minifig' => $minifigs,
+            'part' => $parts,
+            // Only the branch matching the product's type returns a row.
+            default => $parts->unionAll($minifigs),
+        };
+    }
+
+    /**
+     * Escapes LIKE wildcards so `%` and `_` typed by a shopper match literally.
+     */
+    public static function escapeLike(string $value): string
+    {
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
+    }
+
+    /**
+     * LIKE with `!` as escape character (pair with escapeLike()); works the same on MySQL and SQLite.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  'name'|'bricklink_id'  $column
+     * @return Builder<TModel>
+     */
+    private static function whereLike(Builder $query, string $column, string $pattern, string $boolean = 'and'): Builder
+    {
+        $sql = $column === 'name' ? "name like ? escape '!'" : "bricklink_id like ? escape '!'";
+
+        return $query->whereRaw($sql, [$pattern], $boolean);
     }
 
     /**

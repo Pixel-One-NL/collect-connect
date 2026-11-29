@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\SupportController::index
-* @see app/Http/Controllers/SupportController.php:21
+* @see app/Http/Controllers/SupportController.php:22
 * @route '/klantenservice'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\SupportController::index
-* @see app/Http/Controllers/SupportController.php:21
+* @see app/Http/Controllers/SupportController.php:22
 * @route '/klantenservice'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SupportController::index
-* @see app/Http/Controllers/SupportController.php:21
+* @see app/Http/Controllers/SupportController.php:22
 * @route '/klantenservice'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\SupportController::index
-* @see app/Http/Controllers/SupportController.php:21
+* @see app/Http/Controllers/SupportController.php:22
 * @route '/klantenservice'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\SupportController::track
-* @see app/Http/Controllers/SupportController.php:45
+* @see app/Http/Controllers/SupportController.php:46
 * @route '/klantenservice/bestelling-volgen'
 */
 export const track = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ track.definition = {
 
 /**
 * @see \App\Http\Controllers\SupportController::track
-* @see app/Http/Controllers/SupportController.php:45
+* @see app/Http/Controllers/SupportController.php:46
 * @route '/klantenservice/bestelling-volgen'
 */
 track.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ track.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SupportController::track
-* @see app/Http/Controllers/SupportController.php:45
+* @see app/Http/Controllers/SupportController.php:46
 * @route '/klantenservice/bestelling-volgen'
 */
 track.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

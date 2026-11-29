@@ -22,6 +22,10 @@ class SessionController extends Controller
         return inertia('auth/login');
     }
 
+    /**
+     * Log in and go back to `redirect` when it is a same-site path (e.g. /checkout
+     * after the inline login); anything else falls back to the intended page.
+     */
     public function store(LoginRequest $request, CartService $cartService): RedirectResponse
     {
         $credentials = $request->safe()->only(['email', 'password']);
@@ -35,7 +39,6 @@ class SessionController extends Controller
 
         $redirect = (string) $request->validated('redirect', '');
 
-        // Only same-site paths (e.g. back to /checkout after the inline login).
         if (str_starts_with($redirect, '/') && ! str_starts_with($redirect, '//')) {
             return redirect()->to($redirect);
         }

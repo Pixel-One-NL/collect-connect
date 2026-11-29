@@ -2,10 +2,10 @@ import { Head, InfiniteScroll, Link, router } from '@inertiajs/react';
 import { FunnelSimpleIcon } from '@phosphor-icons/react/dist/csr/FunnelSimple';
 import { GridFourIcon } from '@phosphor-icons/react/dist/csr/GridFour';
 import { ListIcon } from '@phosphor-icons/react/dist/csr/List';
-import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { useEffect, useState, type FormEvent } from 'react';
 
 import Container from '@/components/Container';
+import { SearchBox } from '@/components/Navigation/HeaderSearch';
 import ProductCard from '@/components/Shop/Products/ProductCard';
 import ProductRow from '@/components/Shop/Products/ProductRow';
 import ActiveFilterChips from '@/components/Shop/Catalog/ActiveFilterChips';
@@ -14,11 +14,10 @@ import LoadMore from '@/components/Shop/Catalog/LoadMore';
 import type { ActiveFilters, CatalogFilterOptions, CatalogType, SortOption } from '@/components/Shop/Catalog/types';
 import { useCatalogFilters } from '@/components/Shop/Catalog/useCatalogFilters';
 import Breadcrumbs from '@/components/UI/Breadcrumbs';
-import Button from '@/components/UI/Button';
+import Button, { buttonClasses } from '@/components/UI/Button';
 import Chip from '@/components/UI/Chip';
 import Drawer from '@/components/UI/Drawer';
 import EmptyState from '@/components/UI/EmptyState';
-import Input from '@/components/UI/Input';
 import Mascot from '@/components/UI/Mascot';
 import Pagination from '@/components/UI/Pagination';
 import Select from '@/components/UI/Select';
@@ -62,23 +61,20 @@ function CatalogSearch({ type, initial }: { type: CatalogType; initial: string }
     };
 
     return (
-        <form role="search" onSubmit={submit} className="mt-5 flex max-w-xl gap-2">
-            <Input
-                label={type === 'minifig' ? 'Zoek een minifiguur' : 'Zoek een onderdeel'}
-                hideLabel
-                type="search"
-                size="lg"
-                value={value}
-                onChange={(event) => setValue(event.target.value)}
-                placeholder="Nummer of naam, bv. 3024"
-                leading={<MagnifyingGlassIcon size={18} />}
-                className="flex-1"
-                inputClassName="shadow-raised"
-            />
-            <Button type="submit" size="lg">
-                Zoeken
-            </Button>
-        </form>
+        <SearchBox
+            size="lg"
+            value={value}
+            onValueChange={setValue}
+            onSubmit={submit}
+            aria-label={type === 'minifig' ? 'Zoek een minifiguur' : 'Zoek een onderdeel'}
+            placeholder="Nummer of naam, bv. 3024"
+            formClassName="mt-5 max-w-xl shadow-raised"
+            submit={
+                <button type="submit" className={cn(buttonClasses({ size: 'lg' }), '-mr-px h-[calc(100%+2px)] shrink-0 rounded-l-none')}>
+                    Zoeken
+                </button>
+            }
+        />
     );
 }
 

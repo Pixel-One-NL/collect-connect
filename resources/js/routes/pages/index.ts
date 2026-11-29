@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\PageController::show
-* @see app/Http/Controllers/PageController.php:13
+* @see app/Http/Controllers/PageController.php:15
 * @route '/pages/{page}'
 */
 export const show = (args: { page: string | number | { slug: string | number } } | [page: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\PageController::show
-* @see app/Http/Controllers/PageController.php:13
+* @see app/Http/Controllers/PageController.php:15
 * @route '/pages/{page}'
 */
 show.url = (args: { page: string | number | { slug: string | number } } | [page: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ show.url = (args: { page: string | number | { slug: string | number } } | [page:
 
 /**
 * @see \App\Http\Controllers\PageController::show
-* @see app/Http/Controllers/PageController.php:13
+* @see app/Http/Controllers/PageController.php:15
 * @route '/pages/{page}'
 */
 show.get = (args: { page: string | number | { slug: string | number } } | [page: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -59,7 +59,7 @@ show.get = (args: { page: string | number | { slug: string | number } } | [page:
 
 /**
 * @see \App\Http\Controllers\PageController::show
-* @see app/Http/Controllers/PageController.php:13
+* @see app/Http/Controllers/PageController.php:15
 * @route '/pages/{page}'
 */
 show.head = (args: { page: string | number | { slug: string | number } } | [page: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

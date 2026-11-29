@@ -1,66 +1,156 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { router, usePage } from '@inertiajs/react';
+import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { forwardRef, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 
-import Button from '@/components/UI/Button';
-import { backdropClasses } from '@/components/UI/Dialog';
-import { popupMotion } from '@/components/UI/motion';
 import { Kbd } from '@/components/UI/Primitives';
 import { cn } from '@/lib/cn';
 import { search as searchRoute } from '@/routes/catalog';
 
-import SearchResults from './SearchResults';
+import SearchPanel, { buildOptions, type SearchFilter } from './SearchPanel';
+import { useSearchResults } from './useSearchResults';
 
 const PLACEHOLDER = 'Zoek op nummer, naam, kleur of set';
 
-function submitSearch(query: string) {
-    const trimmed = query.trim();
-    if (trimmed) {
-        router.visit(searchRoute({ query: { q: trimmed } }));
-    }
-}
+type SearchBoxProps = Omit<ComponentProps<'input'>, 'size' | 'value' | 'onChange'> & {
+    value: string;
+    onValueChange: (value: string) => void;
+    size?: 'md' | 'lg';
+    loading?: boolean;
+    /** Show the "/" shortcut hint while empty and unfocused. */
+    shortcut?: boolean;
+    /** Button glued to the right edge, e.g. "Zoeken" in the hero. */
+    submit?: ReactNode;
+    onClear?: () => void;
+    formClassName?: string;
+    onSubmit: (event: FormEvent) => void;
+};
 
-/** Popular searches shown before the user types. */
-function PopularSearches({ onPick }: { onPick: (query: string) => void }) {
-    const { shop } = usePage().props;
+/**
+ * The search field from the design: 1px strong border, 6px radius, search icon,
+ * spinner while loading, clear button with a value, "/" hint when idle.
+ */
+export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function SearchBox(
+    { value, onValueChange, size = 'md', loading = false, shortcut = false, submit, onClear, formClassName, onSubmit, className, ...inputProps },
+    ref,
+) {
+    const lg = size === 'lg';
 
     return (
-        <div className="p-4">
-            <p className="eyebrow mb-2 text-muted">Vaak gezocht</p>
-            <ul className="flex flex-wrap gap-2">
-                {shop.popularSearches.map((term) => (
-                    <li key={term}>
-                        <button
-                            type="button"
-                            onClick={() => onPick(term)}
-                            className="h-8 cursor-pointer rounded-full border border-line px-3 text-body font-medium text-ink transition-colors duration-(--duration-fast) hover:border-primary hover:bg-tint"
-                        >
-                            {term}
-                        </button>
-                    </li>
-                ))}
-            </ul>
-        </div>
+        <form
+            role="search"
+            onSubmit={onSubmit}
+            className={cn(
+                'group/search flex items-center gap-2 rounded-md border border-line-strong bg-surface pl-3',
+                'transition-[border-color,box-shadow] duration-(--duration-fast) hover:border-ink',
+                'focus-within:border-primary focus-within:shadow-[0_0_0_1px_var(--color-primary)] focus-within:hover:border-primary',
+                lg ? 'h-11 pr-0' : 'h-9 pr-1',
+                formClassName,
+            )}
+        >
+            <MagnifyingGlassIcon size={18} className="shrink-0 text-muted" aria-hidden="true" />
+            <input
+                ref={ref}
+                type="search"
+                name="q"
+                value={value}
+                onChange={(event) => onValueChange(event.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                className={cn(
+                    'h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden',
+                    // 16px on phones so iOS does not zoom in on focus.
+                    lg ? 'text-body-lg' : 'text-body-lg md:text-body',
+                    className,
+                )}
+                {...inputProps}
+            />
+            {loading && <span aria-hidden="true" className="mr-1 size-4 shrink-0 animate-spin rounded-full border-2 border-line border-t-primary [animation-timing-function:linear]" />}
+            {!loading && value !== '' && (
+                <button
+                    type="button"
+                    onClick={() => {
+                        onValueChange('');
+                        onClear?.();
+                    }}
+                    aria-label="Wis zoekopdracht"
+                    className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors duration-(--duration-fast) hover:bg-surface-soft hover:text-ink"
+                >
+                    <XIcon size={16} />
+                </button>
+            )}
+            {shortcut && value === '' && <Kbd className="pointer-events-none mr-1 hidden group-focus-within/search:hidden md:inline-flex">/</Kbd>}
+            {submit}
+        </form>
     );
+});
+
+/** Search state shared by the desktop dropdown and the mobile overlay. */
+function useSearchController() {
+    const { shop } = usePage().props;
+    const [query, setQuery] = useState('');
+    const [filter, setFilter] = useState<SearchFilter>('all');
+    const [activeIndex, setActiveIndex] = useState(-1);
+    const { term, hits, loading, error, retry } = useSearchResults(query);
+    const options = useMemo(() => buildOptions(hits, filter, shop.popularSearches, term), [hits, filter, shop.popularSearches, term]);
+    const listboxId = useId();
+    const optionId = (index: number) => `${listboxId}-option-${index}`;
+
+    useEffect(() => {
+        setActiveIndex(-1);
+    }, [term, filter, hits]);
+
+    useEffect(() => setFilter('all'), [term]);
+
+    const submit = () => {
+        const option = options[activeIndex];
+        if (option?.href) {
+            router.visit(option.href);
+        } else if (option?.pick) {
+            setQuery(option.pick);
+        } else if (term !== '') {
+            router.visit(searchRoute.url({ query: { q: term } }));
+        }
+    };
+
+    const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (options.length === 0) {
+                return;
+            }
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            // Cycles through the rows and back to the field itself (-1).
+            setActiveIndex((current) => {
+                const next = current + step;
+                if (next >= options.length) {
+                    return -1;
+                }
+
+                return next < -1 ? options.length - 1 : next;
+            });
+        }
+    };
+
+    return { query, setQuery, filter, setFilter, activeIndex, setActiveIndex, term, hits, loading, error, retry, options, listboxId, optionId, submit, onKeyDown };
 }
 
 /**
  * Header search. Desktop: inline field with a results panel underneath and a `/`
- * shortcut. Mobile: an icon that opens a full-screen search dialog.
+ * shortcut. Phones: a field-shaped button that opens a full-screen search.
  */
 export default function HeaderSearch() {
-    const [query, setQuery] = useState('');
+    const search = useSearchController();
     const [open, setOpen] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
-    const panelId = useId();
 
     // `/` focuses the search from anywhere that isn't a text field.
     useEffect(() => {
-        const onKey = (event: KeyboardEvent) => {
+        const onKey = (event: globalThis.KeyboardEvent) => {
             const target = event.target as HTMLElement;
             const typing = target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
             if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) {
@@ -76,12 +166,12 @@ export default function HeaderSearch() {
         return () => window.removeEventListener('keydown', onKey);
     }, []);
 
-    // Other components (e.g. home hero) can open the search with a prefilled query.
+    // Other components can open the search with a prefilled query.
     useEffect(() => {
         const onOpen = (event: Event) => {
             const detail = (event as CustomEvent<{ query?: string }>).detail;
             if (detail?.query) {
-                setQuery(detail.query);
+                search.setQuery(detail.query);
             }
             if (window.matchMedia('(min-width: 768px)').matches) {
                 inputRef.current?.focus();
@@ -92,6 +182,7 @@ export default function HeaderSearch() {
         };
         window.addEventListener('search:open', onOpen);
         return () => window.removeEventListener('search:open', onOpen);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Close on navigation and on outside clicks.
@@ -119,106 +210,117 @@ export default function HeaderSearch() {
 
     const onSubmit = (event: FormEvent) => {
         event.preventDefault();
-        submitSearch(query);
+        search.submit();
     };
 
+    const comboboxProps = (expanded: boolean) => ({
+        role: 'combobox' as const,
+        'aria-expanded': expanded,
+        'aria-controls': search.listboxId,
+        'aria-autocomplete': 'list' as const,
+        'aria-activedescendant': search.activeIndex >= 0 ? search.optionId(search.activeIndex) : undefined,
+        'aria-label': 'Zoek in alle onderdelen, minifiguren en sets',
+        placeholder: PLACEHOLDER,
+    });
+
     const pick = (term: string) => {
-        setQuery(term);
+        search.setQuery(term);
         inputRef.current?.focus();
     };
 
-    const panel = query.trim() ? <SearchResults query={query} /> : <PopularSearches onPick={pick} />;
+    const panelProps = {
+        listboxId: search.listboxId,
+        optionId: search.optionId,
+        term: search.term,
+        hits: search.hits,
+        options: search.options,
+        activeIndex: search.activeIndex,
+        filter: search.filter,
+        loading: search.loading,
+        error: search.error,
+        onRetry: search.retry,
+        onFilter: search.setFilter,
+        onPick: pick,
+        onHover: search.setActiveIndex,
+    };
+
+    const hasPanelContent = search.term !== '' || search.options.length > 0;
 
     return (
         <>
             {/* Desktop */}
-            <div ref={rootRef} className="relative hidden w-full max-w-xl md:block">
-                <form role="search" onSubmit={onSubmit} className="relative flex items-center">
-                    <MagnifyingGlassIcon size={18} className="pointer-events-none absolute left-3 text-muted" aria-hidden="true" />
-                    <input
-                        ref={inputRef}
-                        type="search"
-                        name="q"
-                        value={query}
-                        onChange={(event) => {
-                            setQuery(event.target.value);
-                            setOpen(true);
-                        }}
-                        onFocus={() => setOpen(true)}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Escape') {
-                                setOpen(false);
-                                inputRef.current?.blur();
-                            }
-                        }}
-                        placeholder={PLACEHOLDER}
-                        aria-label="Zoek in alle onderdelen, minifiguren en sets"
-                        aria-expanded={open}
-                        aria-controls={panelId}
-                        autoComplete="off"
-                        spellCheck={false}
-                        className={cn(
-                            'h-11 w-full rounded-lg border border-line bg-surface-soft pl-10 pr-10 text-body text-ink placeholder:text-muted',
-                            'transition-[border-color,box-shadow,background-color] duration-(--duration-fast) outline-none',
-                            'hover:border-line-strong focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20',
-                            '[&::-webkit-search-cancel-button]:hidden',
-                        )}
+            <div ref={rootRef} className="relative hidden w-full max-w-[720px] min-w-0 md:block">
+                <SearchBox
+                    ref={inputRef}
+                    value={search.query}
+                    onValueChange={(value) => {
+                        search.setQuery(value);
+                        setOpen(true);
+                    }}
+                    onSubmit={onSubmit}
+                    onClear={() => inputRef.current?.focus()}
+                    loading={search.loading}
+                    shortcut
+                    onFocus={() => setOpen(true)}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                            setOpen(false);
+                            inputRef.current?.blur();
+                            return;
+                        }
+                        setOpen(true);
+                        search.onKeyDown(event);
+                    }}
+                    {...comboboxProps(open && hasPanelContent)}
+                />
+                {open && hasPanelContent && (
+                    <SearchPanel
+                        {...panelProps}
+                        className="absolute left-0 top-full z-30 mt-1 max-h-[min(72vh,600px)] w-[max(100%,560px)] max-w-[calc(100vw-32px)] animate-rise-in rounded-lg border border-line shadow-float"
                     />
-                    {query ? (
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setQuery('');
-                                inputRef.current?.focus();
-                            }}
-                            aria-label="Wis zoekopdracht"
-                            className="absolute right-2 flex size-7 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-line-soft hover:text-ink"
-                        >
-                            <XIcon size={14} />
-                        </button>
-                    ) : (
-                        <Kbd className="pointer-events-none absolute right-3">/</Kbd>
-                    )}
-                </form>
-                {open && (
-                    <div
-                        id={panelId}
-                        className={cn(
-                            'absolute left-0 right-0 top-full z-40 mt-2 max-h-[min(70vh,40rem)] overflow-y-auto rounded-xl border border-line bg-surface shadow-float lg:-right-24',
-                            'animate-rise-in',
-                        )}
-                    >
-                        {panel}
-                    </div>
                 )}
             </div>
 
-            {/* Mobile */}
+            {/* Phones */}
             <BaseDialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
-                <BaseDialog.Trigger render={<Button variant="quiet" size="lg" iconOnly aria-label="Zoeken" className="md:hidden" />}>
-                    <MagnifyingGlassIcon size={22} />
+                <BaseDialog.Trigger
+                    render={
+                        <button
+                            type="button"
+                            className="flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-left text-body text-muted transition-colors duration-(--duration-fast) hover:border-ink md:hidden"
+                        />
+                    }
+                >
+                    <MagnifyingGlassIcon size={18} aria-hidden="true" />
+                    <span className="truncate">{search.query || PLACEHOLDER}</span>
                 </BaseDialog.Trigger>
                 <BaseDialog.Portal>
-                    <BaseDialog.Backdrop className={backdropClasses} />
-                    <BaseDialog.Popup className={cn('fixed inset-0 z-50 flex flex-col bg-surface outline-none', popupMotion)}>
+                    <BaseDialog.Popup className="fixed inset-0 z-50 flex flex-col bg-surface px-4 pt-2 outline-none transition-opacity duration-(--duration-base) data-ending-style:opacity-0 data-starting-style:opacity-0">
                         <BaseDialog.Title className="sr-only">Zoeken</BaseDialog.Title>
-                        <form role="search" onSubmit={onSubmit} className="flex items-center gap-2 border-b border-line p-3">
-                            <MagnifyingGlassIcon size={18} className="ml-1 shrink-0 text-muted" aria-hidden="true" />
-                            <input
-                                type="search"
-                                value={query}
-                                onChange={(event) => setQuery(event.target.value)}
-                                placeholder={PLACEHOLDER}
-                                aria-label="Zoek in alle onderdelen, minifiguren en sets"
-                                autoComplete="off"
-                                autoFocus
-                                className="h-11 min-w-0 flex-1 bg-transparent text-body-lg text-ink outline-none placeholder:text-muted"
-                            />
-                            <BaseDialog.Close render={<Button variant="quiet" iconOnly aria-label="Zoeken sluiten" />}>
-                                <XIcon size={20} />
+                        <div className="flex items-center gap-1">
+                            <BaseDialog.Close
+                                render={
+                                    <button
+                                        type="button"
+                                        aria-label="Terug"
+                                        className="-ml-2 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink hover:bg-surface-soft"
+                                    />
+                                }
+                            >
+                                <ArrowLeftIcon size={20} />
                             </BaseDialog.Close>
-                        </form>
-                        <div className="min-h-0 flex-1 overflow-y-auto">{query.trim() ? <SearchResults query={query} /> : <PopularSearches onPick={setQuery} />}</div>
+                            <SearchBox
+                                value={search.query}
+                                onValueChange={search.setQuery}
+                                onSubmit={onSubmit}
+                                loading={search.loading}
+                                autoFocus
+                                onKeyDown={search.onKeyDown}
+                                formClassName="flex-1"
+                                {...comboboxProps(hasPanelContent)}
+                            />
+                        </div>
+                        <SearchPanel {...panelProps} onPick={search.setQuery} className="-mx-4 mt-2 min-h-0 flex-1 border-t border-line" />
                     </BaseDialog.Popup>
                 </BaseDialog.Portal>
             </BaseDialog.Root>

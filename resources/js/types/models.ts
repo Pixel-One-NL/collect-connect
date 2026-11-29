@@ -139,7 +139,11 @@ export type Article = {
     published_at: string | null;
     meta_title: string | null;
     meta_description: string | null;
+    reading_time: number;
+    category?: { name: string; slug: string } | null;
+    author: { name: string; role: string | null } | null;
     content?: string;
+    toc?: { id: string; text: string; level: number }[];
 };
 
 /** A cart line as built by App\Services\CartService::getItems(). */

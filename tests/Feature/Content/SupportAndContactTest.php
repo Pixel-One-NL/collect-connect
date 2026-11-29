@@ -8,6 +8,7 @@ use App\Mail\ContactMessageMail;
 use App\Models\Color;
 use App\Models\Faq;
 use App\Models\FaqCategory;
+use App\Models\Minifig;
 use App\Models\Order;
 use App\Models\Part;
 use App\Models\Product;
@@ -48,6 +49,29 @@ class SupportAndContactTest extends TestCase
             ->where('sorts.0.value', 'newest')
             ->where('products.data.0.id', $newest->id)
             ->where('products.data.1.id', $older->id));
+    }
+
+    public function test_new_arrivals_sort_parts_and_minifigs_together_by_name(): void
+    {
+        $bravo = Product::factory()->for(Minifig::factory()->state(['name' => 'Bravo']), 'productable')->create(['stock' => 5]);
+        $alpha = Product::factory()->for(Part::factory()->state(['name' => 'Alpha']), 'productable')->create(['stock' => 5]);
+        $charlie = Product::factory()->for(Part::factory()->state(['name' => 'Charlie']), 'productable')->create(['stock' => 5]);
+
+        $this->get(route('catalog.new', ['sort' => 'name']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('products.data.0.id', $alpha->id)
+            ->where('products.data.1.id', $bravo->id)
+            ->where('products.data.2.id', $charlie->id));
+    }
+
+    public function test_search_treats_like_wildcards_literally(): void
+    {
+        Product::factory()->for(Part::factory()->state(['bricklink_id' => '3001']), 'productable')->create(['stock' => 5]);
+        $literal = Product::factory()->for(Part::factory()->state(['bricklink_id' => '30_1']), 'productable')->create(['stock' => 5]);
+
+        $this->get(route('catalog.search', ['q' => '30_1', 'mode' => 'nummer']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('total', 1)
+            ->where('products.data.0.id', $literal->id));
+        $this->get(route('catalog.search', ['q' => '%', 'mode' => 'naam']))->assertInertia(fn (AssertableInertia $page) => $page->where('total', 0));
     }
 
     public function test_support_page_groups_published_faqs_by_category(): void
@@ -112,8 +136,19 @@ class SupportAndContactTest extends TestCase
         ])->assertRedirect()->assertInertiaFlash('toast.title', 'Bericht verstuurd');
 
         Mail::assertSent(ContactMessageMail::class, fn (ContactMessageMail $mail): bool => $mail->hasTo('service@example.test')
+            && str_contains($mail->render(), 'Mijn pakket is nog niet binnen.')
             && $mail->hasReplyTo('sanne@example.com')
             && $mail->data['order_number'] === 'C2C-1');
+    }
+
+    public function test_contact_message_keeps_line_breaks_and_is_not_parsed_as_markdown(): void
+    {
+        $html = (new ContactMessageMail(['name' => 'Sanne', 'email' => 's@example.com', 'subject' => 'anders', 'order_number' => null, 'message' => "Regel een\n\n# Geen kop\n[klik](https://evil.test) <b>x</b>"], 'Iets anders'))->render();
+
+        $this->assertStringContainsString('Regel een<br>', $html);
+        $this->assertStringContainsString('# Geen kop', $html);
+        $this->assertStringNotContainsString('href="https://evil.test"', $html);
+        $this->assertStringContainsString('&lt;b&gt;x&lt;/b&gt;', $html);
     }
 
     public function test_contact_form_validates_and_blocks_bots(): void

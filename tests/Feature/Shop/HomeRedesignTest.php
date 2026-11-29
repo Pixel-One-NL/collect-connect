@@ -6,6 +6,7 @@ namespace Tests\Feature\Shop;
 
 use App\Filament\Resources\Faqs\Pages\CreateFaq;
 use App\Filament\Resources\NewsletterSubscribers\Pages\ListNewsletterSubscribers;
+use App\Filament\Resources\NewsletterSubscribers\Tables\NewsletterSubscribersTable;
 use App\Http\Controllers\HomeController;
 use App\Models\Color;
 use App\Models\Faq;
@@ -83,6 +84,13 @@ class HomeRedesignTest extends TestCase
         $this->post(route('newsletter.store'), ['email' => 'bot@example.com', 'website' => 'spam'])->assertSessionHasErrors('website');
         $this->post(route('newsletter.store'), ['email' => 'nope'])->assertSessionHasErrors('email');
         $this->assertSame(0, NewsletterSubscriber::query()->count());
+    }
+
+    public function test_subscriber_export_neutralises_spreadsheet_formulas(): void
+    {
+        $this->assertSame("'=HYPERLINK(1)@a.nl", NewsletterSubscribersTable::csvSafe('=HYPERLINK(1)@a.nl'));
+        $this->assertSame("'+31@a.nl", NewsletterSubscribersTable::csvSafe('+31@a.nl'));
+        $this->assertSame('fan@example.com', NewsletterSubscribersTable::csvSafe('fan@example.com'));
     }
 
     public function test_admin_manages_faqs_and_sees_subscribers(): void

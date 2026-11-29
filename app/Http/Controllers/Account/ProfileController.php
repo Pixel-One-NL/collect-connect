@@ -12,6 +12,7 @@ use App\Models\StockNotification;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Response;
 
@@ -35,10 +36,19 @@ class ProfileController extends Controller
     {
         $user = $request->user() ?? abort(401);
         $user->fill($request->validated());
-        if ($user->isDirty('email')) {
+        $previousEmail = $user->isDirty('email') ? (string) $user->getOriginal('email') : null;
+        if ($previousEmail !== null) {
             $user->email_verified_at = null;
         }
-        $user->save();
+
+        DB::transaction(function () use ($user, $previousEmail): void {
+            $user->save();
+
+            if ($previousEmail !== null) {
+                NewsletterSubscriber::changeEmail($previousEmail, $user->email);
+                $this->moveStockNotifications($previousEmail, $user->email);
+            }
+        });
 
         Toast::success('Je gegevens zijn opgeslagen.', 'Opgeslagen');
 
@@ -56,5 +66,17 @@ class ProfileController extends Controller
         Toast::success('Je wachtwoord is gewijzigd.', 'Opgeslagen');
 
         return back();
+    }
+
+    /**
+     * Pending "back in stock" requests follow the customer's new address.
+     */
+    private function moveStockNotifications(string $from, string $to): void
+    {
+        $pending = StockNotification::query()->where('email', $from)->whereNull('notified_at');
+        $alreadyAtNew = StockNotification::query()->where('email', $to)->pluck('product_id');
+
+        (clone $pending)->whereIn('product_id', $alreadyAtNew)->delete();
+        $pending->update(['email' => $to]);
     }
 }

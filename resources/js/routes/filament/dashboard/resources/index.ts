@@ -1,3 +1,4 @@
+import articleCategories from './article-categories'
 import articles from './articles'
 import faqCategories from './faq-categories'
 import faqs from './faqs'
@@ -14,6 +15,7 @@ import trendingProducts from './trending-products'
 import users from './users'
 
 const resources = {
+    articleCategories: Object.assign(articleCategories, articleCategories),
     articles: Object.assign(articles, articles),
     faqCategories: Object.assign(faqCategories, faqCategories),
     faqs: Object.assign(faqs, faqs),
