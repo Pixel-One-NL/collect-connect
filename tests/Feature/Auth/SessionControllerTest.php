@@ -25,7 +25,7 @@ class SessionControllerTest extends TestCase
         $this->post('/login', [
             'email' => 'user@example.com',
             'password' => 'password',
-        ])->assertRedirect(route('account.orders.index'));
+        ])->assertRedirect(route('account'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotSame($previous, session()->getId());
@@ -56,7 +56,7 @@ class SessionControllerTest extends TestCase
             'email' => 'new@example.com',
             'password' => 'Password1!',
             'password_confirmation' => 'Password1!',
-        ])->assertRedirect(route('account.orders.index'));
+        ])->assertRedirect(route('account'));
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas(User::class, [

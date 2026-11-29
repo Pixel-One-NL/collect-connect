@@ -9,6 +9,7 @@ use App\Http\Requests\Account\SaveAddressRequest;
 use App\Models\Address;
 use App\Models\ShippingMethod;
 use App\Models\User;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,9 @@ class AddressController extends Controller
             $user->addresses()->updateOrCreate($identity, ['is_default' => $isDefault]);
         });
 
-        return back()->with('status', 'Adres opgeslagen.');
+        Toast::success('Je adres is opgeslagen.', 'Opgeslagen');
+
+        return back();
     }
 
     public function update(SaveAddressRequest $request, Address $address): RedirectResponse
@@ -54,7 +57,9 @@ class AddressController extends Controller
             $address->update([...$request->validated(), 'email' => $request->validated('email') ?: $user->email, 'is_default' => $isDefault]);
         });
 
-        return back()->with('status', 'Adres bijgewerkt.');
+        Toast::success('Je adres is bijgewerkt.', 'Opgeslagen');
+
+        return back();
     }
 
     public function destroy(Request $request, Address $address): RedirectResponse
@@ -68,6 +73,20 @@ class AddressController extends Controller
             }
         });
 
-        return back()->with('status', 'Adres verwijderd.');
+        return back();
+    }
+
+    public function makeDefault(Request $request, Address $address): RedirectResponse
+    {
+        Gate::authorize('update', $address);
+        DB::transaction(function () use ($request, $address): void {
+            $user = User::query()->lockForUpdate()->findOrFail(($request->user() ?? abort(401))->id);
+            $user->addresses()->update(['is_default' => false]);
+            $address->update(['is_default' => true]);
+        });
+
+        Toast::success('Dit is nu je standaardadres.', 'Standaardadres');
+
+        return back();
     }
 }

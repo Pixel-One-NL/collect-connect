@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Account\AddressController::index
-* @see app/Http/Controllers/Account/AddressController.php:20
+* @see app/Http/Controllers/Account/AddressController.php:21
 * @route '/account/addresses'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::index
-* @see app/Http/Controllers/Account/AddressController.php:20
+* @see app/Http/Controllers/Account/AddressController.php:21
 * @route '/account/addresses'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::index
-* @see app/Http/Controllers/Account/AddressController.php:20
+* @see app/Http/Controllers/Account/AddressController.php:21
 * @route '/account/addresses'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::index
-* @see app/Http/Controllers/Account/AddressController.php:20
+* @see app/Http/Controllers/Account/AddressController.php:21
 * @route '/account/addresses'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::store
-* @see app/Http/Controllers/Account/AddressController.php:28
+* @see app/Http/Controllers/Account/AddressController.php:29
 * @route '/account/addresses'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::store
-* @see app/Http/Controllers/Account/AddressController.php:28
+* @see app/Http/Controllers/Account/AddressController.php:29
 * @route '/account/addresses'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::store
-* @see app/Http/Controllers/Account/AddressController.php:28
+* @see app/Http/Controllers/Account/AddressController.php:29
 * @route '/account/addresses'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -79,7 +79,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::update
-* @see app/Http/Controllers/Account/AddressController.php:45
+* @see app/Http/Controllers/Account/AddressController.php:48
 * @route '/account/addresses/{address}'
 */
 export const update = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -94,7 +94,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::update
-* @see app/Http/Controllers/Account/AddressController.php:45
+* @see app/Http/Controllers/Account/AddressController.php:48
 * @route '/account/addresses/{address}'
 */
 update.url = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ update.url = (args: { address: string | number | { id: string | number } } | [ad
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::update
-* @see app/Http/Controllers/Account/AddressController.php:45
+* @see app/Http/Controllers/Account/AddressController.php:48
 * @route '/account/addresses/{address}'
 */
 update.patch = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -137,7 +137,7 @@ update.patch = (args: { address: string | number | { id: string | number } } | [
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::destroy
-* @see app/Http/Controllers/Account/AddressController.php:60
+* @see app/Http/Controllers/Account/AddressController.php:65
 * @route '/account/addresses/{address}'
 */
 export const destroy = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -152,7 +152,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::destroy
-* @see app/Http/Controllers/Account/AddressController.php:60
+* @see app/Http/Controllers/Account/AddressController.php:65
 * @route '/account/addresses/{address}'
 */
 destroy.url = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
@@ -185,7 +185,7 @@ destroy.url = (args: { address: string | number | { id: string | number } } | [a
 
 /**
 * @see \App\Http\Controllers\Account\AddressController::destroy
-* @see app/Http/Controllers/Account/AddressController.php:60
+* @see app/Http/Controllers/Account/AddressController.php:65
 * @route '/account/addresses/{address}'
 */
 destroy.delete = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -193,6 +193,64 @@ destroy.delete = (args: { address: string | number | { id: string | number } } |
     method: 'delete',
 })
 
-const AddressController = { index, store, update, destroy }
+/**
+* @see \App\Http\Controllers\Account\AddressController::makeDefault
+* @see app/Http/Controllers/Account/AddressController.php:79
+* @route '/account/addresses/{address}/default'
+*/
+export const makeDefault = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+    url: makeDefault.url(args, options),
+    method: 'patch',
+})
+
+makeDefault.definition = {
+    methods: ["patch"],
+    url: '/account/addresses/{address}/default',
+} satisfies RouteDefinition<["patch"]>
+
+/**
+* @see \App\Http\Controllers\Account\AddressController::makeDefault
+* @see app/Http/Controllers/Account/AddressController.php:79
+* @route '/account/addresses/{address}/default'
+*/
+makeDefault.url = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { address: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { address: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            address: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        address: typeof args.address === 'object'
+        ? args.address.id
+        : args.address,
+    }
+
+    return makeDefault.definition.url
+            .replace('{address}', parsedArgs.address.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Account\AddressController::makeDefault
+* @see app/Http/Controllers/Account/AddressController.php:79
+* @route '/account/addresses/{address}/default'
+*/
+makeDefault.patch = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+    url: makeDefault.url(args, options),
+    method: 'patch',
+})
+
+const AddressController = { index, store, update, destroy, makeDefault }
 
 export default AddressController

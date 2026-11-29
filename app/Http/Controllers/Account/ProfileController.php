@@ -7,6 +7,9 @@ namespace App\Http\Controllers\Account;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\UpdatePasswordRequest;
 use App\Http\Requests\Account\UpdateProfileRequest;
+use App\Models\NewsletterSubscriber;
+use App\Models\StockNotification;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -16,7 +19,16 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): Response
     {
-        return inertia('account/profile', ['profile' => ($request->user() ?? abort(401))->only(['name', 'email'])]);
+        $user = $request->user() ?? abort(401);
+
+        return inertia('account/profile', [
+            'profile' => $user->only(['name', 'email']),
+            'preferences' => [
+                'newsletter' => NewsletterSubscriber::isSubscribed($user->email),
+                'restock_mail' => (bool) $user->restock_mail_opt_in,
+            ],
+            'pendingStockNotifications' => StockNotification::query()->where('email', $user->email)->whereNull('notified_at')->count(),
+        ]);
     }
 
     public function update(UpdateProfileRequest $request): RedirectResponse
@@ -28,7 +40,9 @@ class ProfileController extends Controller
         }
         $user->save();
 
-        return back()->with('status', 'Accountgegevens opgeslagen.');
+        Toast::success('Je gegevens zijn opgeslagen.', 'Opgeslagen');
+
+        return back();
     }
 
     public function password(UpdatePasswordRequest $request): RedirectResponse
@@ -39,6 +53,8 @@ class ProfileController extends Controller
         ])->save();
         $request->session()->regenerate();
 
-        return back()->with('status', 'Wachtwoord gewijzigd.');
+        Toast::success('Je wachtwoord is gewijzigd.', 'Opgeslagen');
+
+        return back();
     }
 }

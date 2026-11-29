@@ -91,7 +91,7 @@ class CheckoutExtrasTest extends TestCase
 
         $this->post('/login', ['email' => $user->email, 'password' => 'secret-password', 'redirect' => '/checkout'])->assertRedirect('/checkout');
         $this->post(route('logout'));
-        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password', 'redirect' => '//evil.test'])->assertRedirect(route('account.orders.index'));
+        $this->post('/login', ['email' => $user->email, 'password' => 'secret-password', 'redirect' => '//evil.test'])->assertRedirect(route('account'));
     }
 
     public function test_a_guest_can_create_an_account_from_the_confirmation_page(): void

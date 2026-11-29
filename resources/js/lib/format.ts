@@ -15,3 +15,16 @@ export function formatEuros(euros: number): string {
 export function formatNumber(value: number): string {
     return number.format(value);
 }
+
+const date = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+const regions = new Intl.DisplayNames(['nl'], { type: 'region' });
+
+/** Formats an ISO date as "29 november 2026". */
+export function formatDate(value: string | null | undefined): string {
+    return value ? date.format(new Date(value)) : '';
+}
+
+/** Dutch country name for an ISO code, e.g. "BE" → "België". */
+export function countryName(code: string | null | undefined): string {
+    return code ? (regions.of(code) ?? code) : '';
+}

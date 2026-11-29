@@ -6,6 +6,7 @@ namespace App\Domain\Bricqer\Jobs;
 
 use App\Mail\StockBackInStockMail;
 use App\Models\StockNotification;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -41,6 +42,7 @@ class DispatchStockNotificationsJob implements ShouldQueue
         StockNotification::query()
             ->whereIn('product_id', $this->productIds)
             ->whereNull('notified_at')
+            ->whereNotIn('email', User::query()->where('restock_mail_opt_in', false)->select('email'))
             ->with('product.productable')
             ->each(function (StockNotification $notification): void {
                 Cache::lock('stock-notification:'.$notification->id, 120)->block(5, function () use ($notification): void {

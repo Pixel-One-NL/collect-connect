@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Account\ProfileController::edit
-* @see app/Http/Controllers/Account/ProfileController.php:17
+* @see app/Http/Controllers/Account/ProfileController.php:20
 * @route '/account/profile'
 */
 export const edit = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::edit
-* @see app/Http/Controllers/Account/ProfileController.php:17
+* @see app/Http/Controllers/Account/ProfileController.php:20
 * @route '/account/profile'
 */
 edit.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ edit.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::edit
-* @see app/Http/Controllers/Account/ProfileController.php:17
+* @see app/Http/Controllers/Account/ProfileController.php:20
 * @route '/account/profile'
 */
 edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::edit
-* @see app/Http/Controllers/Account/ProfileController.php:17
+* @see app/Http/Controllers/Account/ProfileController.php:20
 * @route '/account/profile'
 */
 edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::update
-* @see app/Http/Controllers/Account/ProfileController.php:22
+* @see app/Http/Controllers/Account/ProfileController.php:34
 * @route '/account/profile'
 */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -60,7 +60,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::update
-* @see app/Http/Controllers/Account/ProfileController.php:22
+* @see app/Http/Controllers/Account/ProfileController.php:34
 * @route '/account/profile'
 */
 update.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::update
-* @see app/Http/Controllers/Account/ProfileController.php:22
+* @see app/Http/Controllers/Account/ProfileController.php:34
 * @route '/account/profile'
 */
 update.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -79,7 +79,7 @@ update.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::password
-* @see app/Http/Controllers/Account/ProfileController.php:34
+* @see app/Http/Controllers/Account/ProfileController.php:48
 * @route '/account/password'
 */
 export const password = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -94,7 +94,7 @@ password.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::password
-* @see app/Http/Controllers/Account/ProfileController.php:34
+* @see app/Http/Controllers/Account/ProfileController.php:48
 * @route '/account/password'
 */
 password.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ password.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Account\ProfileController::password
-* @see app/Http/Controllers/Account/ProfileController.php:34
+* @see app/Http/Controllers/Account/ProfileController.php:48
 * @route '/account/password'
 */
 password.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({

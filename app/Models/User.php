@@ -17,7 +17,7 @@ class User extends Authenticatable implements FilamentUser
     use HasFactory, Notifiable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['is_admin' => false];
+    protected $attributes = ['is_admin' => false, 'restock_mail_opt_in' => true];
 
     public function canAccessPanel(Panel $panel): bool
     {
@@ -68,6 +68,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'restock_mail_opt_in' => 'boolean',
         ];
     }
 }

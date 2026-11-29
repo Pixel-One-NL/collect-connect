@@ -40,7 +40,7 @@ class SessionController extends Controller
             return redirect()->to($redirect);
         }
 
-        return redirect()->intended(route('account.orders.index'));
+        return redirect()->intended(route('account'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -71,6 +71,6 @@ class SessionController extends Controller
         $request->session()->regenerate();
         $cartService->mergeGuestCartIntoUser($user->id);
 
-        return redirect()->route('account.orders.index');
+        return redirect()->route('account');
     }
 }

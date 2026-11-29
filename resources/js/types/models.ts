@@ -111,6 +111,23 @@ export type Order = {
     items?: OrderItem[];
 };
 
+/** Mirrors the App\Models\Address attributes. */
+export type Address = {
+    id: number;
+    name: string;
+    company: string | null;
+    email: string;
+    phone: string | null;
+    line1: string;
+    line2: string | null;
+    house_number: string | null;
+    house_addition: string | null;
+    postal_code: string;
+    city: string;
+    country_code: string;
+    is_default: boolean;
+};
+
 /** Mirrors App\Http\Resources\ArticleResource. */
 export type Article = {
     id: number;
