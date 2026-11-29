@@ -28,6 +28,15 @@ final readonly class CatalogFilters
         'name' => 'Naam A–Z',
     ];
 
+    /** "Nieuw binnen" lists the newest products first. */
+    public const NEW_SORTS = [
+        'newest' => 'Nieuwste eerst',
+        ...self::PART_SORTS,
+    ];
+
+    /** How many days a product counts as "nieuw binnen". */
+    public const NEW_DAYS = 30;
+
     public const MIN_STOCK_OPTION = 100;
 
     /**
@@ -52,9 +61,21 @@ final readonly class CatalogFilters
         public string $match = 'any',
     ) {}
 
+    /**
+     * @return non-empty-array<string, string>
+     */
+    public static function sortsFor(string $type): array
+    {
+        return match ($type) {
+            'minifig' => self::MINIFIG_SORTS,
+            'new' => self::NEW_SORTS,
+            default => self::PART_SORTS,
+        };
+    }
+
     public static function fromRequest(Request $request, string $type): self
     {
-        $sorts = $type === 'minifig' ? self::MINIFIG_SORTS : self::PART_SORTS;
+        $sorts = self::sortsFor($type);
         $sort = (string) $request->query('sort', '');
 
         return new self(

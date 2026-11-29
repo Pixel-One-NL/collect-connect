@@ -20,7 +20,11 @@ use App\Http\Controllers\StockNotificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-Route::redirect('/contact', '/pages/contact')->name('contact');
+Route::get('/contact', [App\Http\Controllers\ContactController::class, 'create'])->name('contact');
+Route::post('/contact', [App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+Route::get('/klantenservice', [App\Http\Controllers\SupportController::class, 'index'])->name('support.index');
+Route::post('/klantenservice/bestelling-volgen', [App\Http\Controllers\SupportController::class, 'track'])->middleware('throttle:10,1')->name('support.track');
+Route::get('/kleuren', [App\Http\Controllers\ColorController::class, 'index'])->name('colors.index');
 Route::get('/account', App\Http\Controllers\Account\OverviewController::class)->middleware('auth')->name('account');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/sitemaps/{type}/{page}.xml', [SitemapController::class, 'show'])->whereNumber('page')->name('sitemap.child');
@@ -36,6 +40,7 @@ Route::get('/pages/{page:slug}', [PageController::class, 'show'])->name('pages.s
 Route::get('/onderdelen', [CatalogController::class, 'parts'])->name('catalog.parts');
 Route::get('/minifiguren', [CatalogController::class, 'minifigs'])->name('catalog.minifigs');
 Route::get('/zoeken', [CatalogController::class, 'search'])->name('catalog.search');
+Route::get('/nieuw', [CatalogController::class, 'newArrivals'])->name('catalog.new');
 
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('product.show');
 Route::post('/products/{product}/stock-notifications', [StockNotificationController::class, 'store'])

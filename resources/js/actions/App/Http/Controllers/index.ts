@@ -1,5 +1,8 @@
 import Api from './Api'
 import HomeController from './HomeController'
+import ContactController from './ContactController'
+import SupportController from './SupportController'
+import ColorController from './ColorController'
 import Account from './Account'
 import SitemapController from './SitemapController'
 import NewsletterController from './NewsletterController'
@@ -19,6 +22,9 @@ import Auth from './Auth'
 const Controllers = {
     Api: Object.assign(Api, Api),
     HomeController: Object.assign(HomeController, HomeController),
+    ContactController: Object.assign(ContactController, ContactController),
+    SupportController: Object.assign(SupportController, SupportController),
+    ColorController: Object.assign(ColorController, ColorController),
     Account: Object.assign(Account, Account),
     SitemapController: Object.assign(SitemapController, SitemapController),
     NewsletterController: Object.assign(NewsletterController, NewsletterController),

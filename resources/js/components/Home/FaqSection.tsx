@@ -1,5 +1,5 @@
 import Container from '@/components/Container';
-import Accordion from '@/components/UI/Accordion';
+import FaqList from '@/components/Content/FaqList';
 import Button from '@/components/UI/Button';
 import Mascot from '@/components/UI/Mascot';
 import { contact } from '@/routes';
@@ -26,14 +26,7 @@ export default function FaqSection({ faqs }: { faqs: HomeFaq[] }) {
                     </Button>
                     <Mascot name="ontdekker" width={200} height={200} decorative className="mt-4 hidden w-40 lg:block" />
                 </div>
-                <Accordion
-                    multiple={false}
-                    items={faqs.map((faq) => ({
-                        value: String(faq.id),
-                        title: faq.question,
-                        content: <div className="text-body text-text [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-2 [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: faq.answer }} />,
-                    }))}
-                />
+                <FaqList faqs={faqs} />
             </Container>
         </section>
     );

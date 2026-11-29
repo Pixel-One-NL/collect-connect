@@ -32,6 +32,14 @@ class CatalogController extends Controller
     }
 
     /**
+     * "Nieuw binnen": products added in the last CatalogFilters::NEW_DAYS days.
+     */
+    public function newArrivals(Request $request): Response
+    {
+        return $this->listing($request, type: 'new');
+    }
+
+    /**
      * Site search. The home hero's search modes route "kleur" to the colour's
      * parts and "set" to the set finder; "nummer" and "naam" narrow the match.
      */
@@ -65,7 +73,7 @@ class CatalogController extends Controller
             'type' => $type,
             'query' => $type === 'search' ? $filters->query : null,
             'total' => $products->total(),
-            'sorts' => collect($type === 'minifig' ? CatalogFilters::MINIFIG_SORTS : CatalogFilters::PART_SORTS)
+            'sorts' => collect(CatalogFilters::sortsFor($type))
                 ->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])
                 ->values(),
             'filters' => fn (): array => [
@@ -85,6 +93,10 @@ class CatalogController extends Controller
     {
         if ($filters->type === 'search') {
             return $filters->query !== '' ? "Zoekresultaten voor “{$filters->query}”" : 'Zoeken';
+        }
+
+        if ($filters->type === 'new') {
+            return 'Nieuw binnen';
         }
 
         if ($filters->type === 'minifig') {

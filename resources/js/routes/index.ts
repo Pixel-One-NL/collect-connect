@@ -44,8 +44,8 @@ home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\ContactController::contact
+* @see app/Http/Controllers/ContactController.php:26
 * @route '/contact'
 */
 export const contact = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -54,13 +54,13 @@ export const contact = (options?: RouteQueryOptions): RouteDefinition<'get'> => 
 })
 
 contact.definition = {
-    methods: ["get","head","post","put","patch","delete","options"],
+    methods: ["get","head"],
     url: '/contact',
-} satisfies RouteDefinition<["get","head","post","put","patch","delete","options"]>
+} satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\ContactController::contact
+* @see app/Http/Controllers/ContactController.php:26
 * @route '/contact'
 */
 contact.url = (options?: RouteQueryOptions) => {
@@ -68,8 +68,8 @@ contact.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\ContactController::contact
+* @see app/Http/Controllers/ContactController.php:26
 * @route '/contact'
 */
 contact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -78,63 +78,13 @@ contact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 
 /**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see \App\Http\Controllers\ContactController::contact
+* @see app/Http/Controllers/ContactController.php:26
 * @route '/contact'
 */
 contact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: contact.url(options),
     method: 'head',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/contact'
-*/
-contact.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: contact.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/contact'
-*/
-contact.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
-    url: contact.url(options),
-    method: 'put',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/contact'
-*/
-contact.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
-    url: contact.url(options),
-    method: 'patch',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/contact'
-*/
-contact.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
-    url: contact.url(options),
-    method: 'delete',
-})
-
-/**
-* @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
-* @route '/contact'
-*/
-contact.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
-    url: contact.url(options),
-    method: 'options',
 })
 
 /**

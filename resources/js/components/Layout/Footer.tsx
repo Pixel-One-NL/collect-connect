@@ -11,7 +11,9 @@ import { StudDivider } from '@/components/UI/Primitives';
 import { contact } from '@/routes';
 import blog from '@/routes/blog';
 import catalog from '@/routes/catalog';
+import colors from '@/routes/colors';
 import pages from '@/routes/pages';
+import support from '@/routes/support';
 import sets from '@/routes/sets';
 
 import Logo from './Logo';
@@ -26,12 +28,15 @@ function useColumns(): { title: string; links: FooterLink[] }[] {
                 { label: 'Onderdelen', href: catalog.parts().url },
                 { label: 'Minifiguren', href: catalog.minifigs().url },
                 { label: 'Sets', href: sets.index().url },
+                { label: 'Kleuren', href: colors.index().url },
+                { label: 'Nieuw binnen', href: catalog.new().url },
                 { label: 'Blog', href: blog.index().url },
             ],
         },
         {
             title: 'Service',
             links: [
+                { label: 'Klantenservice', href: support.index().url },
                 { label: 'Verzending', href: pages.show('verzending').url },
                 { label: 'Retourneren', href: pages.show('retourneren').url },
                 { label: 'Contact', href: contact().url },

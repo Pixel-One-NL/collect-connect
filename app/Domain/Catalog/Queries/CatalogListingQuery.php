@@ -30,7 +30,7 @@ final class CatalogListingQuery
      */
     public function listing(): Builder
     {
-        $type = $this->filters->type === 'search' ? 'part' : $this->filters->type;
+        $type = in_array($this->filters->type, ['search', 'new'], true) ? 'part' : $this->filters->type;
 
         return $this->sort($this->filtered()->with(ProductListingQuery::forType($type)));
     }
@@ -99,6 +99,10 @@ final class CatalogListingQuery
         $filters->inStock
             ? $query->purchasable()
             : $query->where('products.is_active', true);
+
+        if ($filters->type === 'new') {
+            $query->where('products.created_at', '>=', now()->subDays(CatalogFilters::NEW_DAYS));
+        }
 
         if ($filters->minStock !== null) {
             $query->where('products.stock', '>=', $filters->minStock);
@@ -192,6 +196,7 @@ final class CatalogListingQuery
     private function sort(Builder $query): Builder
     {
         return match ($this->filters->sort) {
+            'newest' => $query->orderByDesc('products.created_at')->orderByDesc('products.id'),
             'price_asc' => $query->orderBy('products.price')->orderByDesc('products.stock'),
             'price_desc' => $query->orderByDesc('products.price')->orderByDesc('products.stock'),
             'number' => $query->orderBy($this->productableColumn('bricklink_id'))->orderBy('products.id'),

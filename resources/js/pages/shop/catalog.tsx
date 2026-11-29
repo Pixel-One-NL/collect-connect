@@ -48,6 +48,7 @@ const copy: Record<CatalogType, { noun: string; lead: string; crumb: string }> =
     part: { noun: 'onderdelen', crumb: 'Onderdelen', lead: 'Losse LEGO® onderdelen per stuk. Filter op categorie, kleur en voorraad en bestel precies wat je mist.' },
     minifig: { noun: 'minifiguren', crumb: 'Minifiguren', lead: 'Complete minifiguren voor je collectie of om zelf een figuur samen te stellen.' },
     search: { noun: 'resultaten', crumb: 'Zoeken', lead: 'Zoek op onderdeelnummer, naam of kleur.' },
+    new: { noun: 'nieuwe artikelen', crumb: 'Nieuw binnen', lead: 'Onderdelen en minifiguren die de afgelopen 30 dagen zijn binnengekomen.' },
 };
 
 function CatalogSearch({ type, initial }: { type: CatalogType; initial: string }) {
@@ -110,14 +111,14 @@ export default function Catalog({ title, type, query, total, sorts, filters, act
             <section className="bg-tint">
                 <Container className="flex items-end gap-6 pb-8 pt-4">
                     <div className="min-w-0 flex-1">
-                        <Breadcrumbs items={[{ label: 'Home', href: home().url }, { label: text.crumb, href: type === 'search' ? undefined : catalog[type === 'minifig' ? 'minifigs' : 'parts']().url }, ...(title !== text.crumb ? [{ label: title }] : [])]} />
+                        <Breadcrumbs items={[{ label: 'Home', href: home().url }, { label: text.crumb, href: type === 'search' || type === 'new' ? undefined : catalog[type === 'minifig' ? 'minifigs' : 'parts']().url }, ...(title !== text.crumb ? [{ label: title }] : [])]} />
                         <h1 className="mt-4 text-h1 text-ink max-sm:text-h2">
                             {title} <span className="font-medium text-muted tabular-nums">{formatNumber(total)}</span>
                         </h1>
                         <p className="mt-2 max-w-2xl text-body-lg text-text">{text.lead}</p>
-                        {type !== 'minifig' && <CatalogSearch type={type} initial={query ?? ''} />}
+                        {(type === 'part' || type === 'search') && <CatalogSearch type={type} initial={query ?? ''} />}
                     </div>
-                    <Mascot name={type === 'minifig' ? 'astronaut' : 'monteur'} width={160} height={160} priority className="-mb-8 hidden w-36 shrink-0 md:block lg:w-40" />
+                    <Mascot name={type === 'minifig' ? 'astronaut' : type === 'new' ? 'raket' : 'monteur'} width={160} height={160} priority className="-mb-8 hidden w-36 shrink-0 md:block lg:w-40" />
                 </Container>
             </section>
 

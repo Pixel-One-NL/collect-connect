@@ -17,10 +17,9 @@ class AccountManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_account_entry_redirects_guests_and_customers_and_contact_uses_cms_route(): void
+    public function test_account_entry_redirects_guests_and_shows_customers_their_overview(): void
     {
         $this->get('/account')->assertRedirect(route('login'));
-        $this->get('/contact')->assertRedirect('/pages/contact');
         $this->actingAs(User::factory()->create())->get('/account')->assertOk()->assertInertia(fn ($page) => $page->component('account/index'));
         $this->post('/logout')->assertRedirect('/');
         $this->assertGuest();
