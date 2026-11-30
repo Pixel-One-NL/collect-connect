@@ -142,6 +142,11 @@ class ProductResource extends JsonResource
             $attrs[] = ['label' => 'Rebrickable', 'value' => (string) $part->rebrickable_id];
         }
 
+        // Only the product page loads elements; listings skip this row.
+        if ($part?->relationLoaded('elements') && ($elementIds = $this->resource->elementIds()) !== []) {
+            $attrs[] = ['label' => 'Element-ID', 'value' => implode(', ', $elementIds)];
+        }
+
         if ($part?->partCategory) {
             $attrs[] = ['label' => 'Categorie', 'value' => (string) $part->partCategory->name];
         }

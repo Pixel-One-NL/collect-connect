@@ -71,6 +71,27 @@ class Product extends Model implements Cartable
         return $this->belongsTo(Color::class);
     }
 
+    /**
+     * LEGO element IDs for this product's part in this product's color.
+     * Uses the part's loaded elements when present.
+     *
+     * @return list<string>
+     */
+    public function elementIds(): array
+    {
+        $productable = $this->productable;
+
+        if (! $productable instanceof Part) {
+            return [];
+        }
+
+        return array_values($productable->elements
+            ->where('color_id', $this->color_id)
+            ->map(fn (Element $element): string => (string) $element->element_id)
+            ->sort()
+            ->all());
+    }
+
     public function getPrice(): float
     {
         return $this->price / 100;
@@ -104,6 +125,7 @@ class Product extends Model implements Cartable
             'color_name' => (string) ($this->color->name ?? ''),
             'category_id' => (int) ($categoryId ?? 0),
             'category_name' => (string) $categoryName,
+            'element_ids' => $this->elementIds(),
         ];
     }
 
@@ -126,7 +148,7 @@ class Product extends Model implements Cartable
         return [
             'color',
             'productable' => fn (MorphTo $morphTo) => $morphTo->morphWith([
-                Part::class => ['partCategory'],
+                Part::class => ['partCategory', 'elements'],
             ]),
         ];
     }

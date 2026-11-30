@@ -23,7 +23,7 @@ import type { HomeStats } from './types';
 type SearchMode = 'nummer' | 'naam' | 'kleur' | 'set';
 
 const MODES: { value: SearchMode; label: string; placeholder: string }[] = [
-    { value: 'nummer', label: 'Onderdeelnummer', placeholder: 'Bijv. 3001 of 3024' },
+    { value: 'nummer', label: 'Onderdeelnummer', placeholder: 'Bijv. 3001 of element-ID 300121' },
     { value: 'naam', label: 'Naam', placeholder: 'Bijv. brick 2 x 4' },
     { value: 'kleur', label: 'Kleur', placeholder: 'Bijv. sand green' },
     { value: 'set', label: 'Setnummer', placeholder: 'Bijv. 6080' },

@@ -8,6 +8,7 @@ use App\Domain\Image\Jobs\ImportImageJob;
 use App\Domain\Rebrickable\Contracts\RebrickableDownloader;
 use App\Domain\Rebrickable\Jobs\ImportRebrickableEntityJob;
 use App\Domain\Rebrickable\Services\Imports\ColorImportService;
+use App\Domain\Rebrickable\Services\Imports\ElementImportService;
 use App\Domain\Rebrickable\Services\Imports\InventoryImportService;
 use App\Domain\Rebrickable\Services\Imports\InventoryMinifigImportService;
 use App\Domain\Rebrickable\Services\Imports\InventoryPartImportService;
@@ -18,6 +19,7 @@ use App\Domain\Rebrickable\Services\Imports\PartImportService;
 use App\Domain\Rebrickable\Services\Imports\SetImportService;
 use App\Domain\Rebrickable\Services\Imports\ThemeImportService;
 use App\Models\Color;
+use App\Models\Element;
 use App\Models\Inventory;
 use App\Models\Part;
 use App\Models\PartCategory;
@@ -57,7 +59,7 @@ class RebrickableImportTest extends TestCase
     {
         Bus::fake();
         $this->artisan('rebrickable:import-entity')->assertSuccessful();
-        Bus::assertChained(array_map(fn (string $service) => $service === ThemeImportService::class ? (new ImportRebrickableEntityJob($service))->onQueue('imports') : new ImportRebrickableEntityJob($service), [ThemeImportService::class, PartCategoryImportService::class, ColorImportService::class, PartImportService::class, MinifigImportService::class, SetImportService::class, InventoryImportService::class, InventoryPartImportService::class, InventoryMinifigImportService::class, InventorySetImportService::class]));
+        Bus::assertChained(array_map(fn (string $service) => $service === ThemeImportService::class ? (new ImportRebrickableEntityJob($service))->onQueue('imports') : new ImportRebrickableEntityJob($service), [ThemeImportService::class, PartCategoryImportService::class, ColorImportService::class, PartImportService::class, ElementImportService::class, MinifigImportService::class, SetImportService::class, InventoryImportService::class, InventoryPartImportService::class, InventoryMinifigImportService::class, InventorySetImportService::class]));
         $this->artisan('rebrickable:import-entity', ['--entity' => 'invalid'])->assertFailed();
     }
 
@@ -77,6 +79,46 @@ class RebrickableImportTest extends TestCase
         $this->data([['id' => 9999, 'set_num' => '123-1', 'version' => 2]]);
         app(InventoryImportService::class)->import();
         $this->assertSame(2, $set->latestInventory->version);
+    }
+
+    public function test_elements_import_skips_unknown_parts_and_removes_dropped_elements(): void
+    {
+        $part = Part::factory()->create(['rebrickable_id' => '3001']);
+        $color = Color::factory()->create(['rebrickable_id' => '4']);
+        $stale = Element::factory()->create(['element_id' => '999999']);
+        $this->data([
+            ['element_id' => '300121', 'part_num' => '3001', 'color_id' => '4', 'design_id' => '3001'],
+            ['element_id' => '4211389', 'part_num' => '3001', 'color_id' => '4', 'design_id' => ''],
+            ['element_id' => '123456', 'part_num' => 'unknown', 'color_id' => '4', 'design_id' => ''],
+        ]);
+
+        $service = app(ElementImportService::class);
+        $service->import();
+
+        $this->assertDatabaseHas('elements', ['element_id' => '300121', 'part_id' => $part->id, 'color_id' => $color->id, 'design_id' => '3001']);
+        $this->assertDatabaseHas('elements', ['element_id' => '4211389', 'design_id' => null]);
+        $this->assertDatabaseMissing('elements', ['element_id' => '123456']);
+        $this->assertModelMissing($stale);
+        $this->assertSame(1, $service->skippedCount);
+
+        $id = Element::where('element_id', '300121')->value('id');
+        $this->data([['element_id' => '300121', 'part_num' => '3001', 'color_id' => '4', 'design_id' => '3001']]);
+        app(ElementImportService::class)->import();
+        $this->assertSame($id, Element::sole()->id);
+    }
+
+    public function test_failed_elements_import_keeps_existing_elements(): void
+    {
+        $element = Element::factory()->create();
+        $this->data([], true);
+
+        try {
+            app(ElementImportService::class)->import();
+            $this->fail('Import should fail.');
+        } catch (RuntimeException) {
+        }
+
+        $this->assertModelExists($element);
     }
 
     public function test_relationship_refresh_resolves_ids_and_removes_only_successfully_replaced_rows(): void

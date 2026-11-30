@@ -43,7 +43,7 @@ class ImportRebrickableEntityJob implements ShouldQueue
         try {
             $service = app($this->importService);
             $service->import();
-            $run->update(['status' => 'success', 'finished_at' => now(), 'stats' => ['entity' => class_basename($this->importService), 'processed' => $service->processedCount]]);
+            $run->update(['status' => 'success', 'finished_at' => now(), 'stats' => ['entity' => class_basename($this->importService), 'processed' => $service->processedCount, 'skipped' => $service->skippedCount]]);
         } catch (Throwable $exception) {
             $run->update(['status' => 'failed', 'finished_at' => now(), 'error' => $exception->getMessage()]);
             throw $exception;

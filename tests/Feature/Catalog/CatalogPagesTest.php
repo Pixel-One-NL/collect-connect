@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Catalog;
 
 use App\Models\Color;
+use App\Models\Element;
 use App\Models\Inventory;
 use App\Models\Minifig;
 use App\Models\Part;
@@ -92,6 +93,32 @@ class CatalogPagesTest extends TestCase
                 ->component('shop/catalog')
                 ->has('products.data', 1)
                 ->where('products.data.0.id', $matchProduct->id));
+    }
+
+    public function test_catalog_search_matches_an_exact_element_id_in_its_color_only(): void
+    {
+        $part = Part::factory()->create(['bricklink_id' => '3001']);
+        [$red, $blue] = Color::factory()->count(2)->create();
+        $redProduct = Product::factory()->create(['productable_type' => $part->getMorphClass(), 'productable_id' => $part->id, 'color_id' => $red->id, 'stock' => 5]);
+        Product::factory()->create(['productable_type' => $part->getMorphClass(), 'productable_id' => $part->id, 'color_id' => $blue->id, 'stock' => 5]);
+        Element::factory()->create(['element_id' => '300121', 'part_id' => $part->id, 'color_id' => $red->id]);
+        Element::factory()->create(['element_id' => '300123', 'part_id' => $part->id, 'color_id' => $blue->id]);
+
+        foreach (['any' => null, 'number' => 'nummer'] as $mode) {
+            $this->get(route('catalog.search', array_filter(['q' => '300121', 'mode' => $mode])))
+                ->assertOk()
+                ->assertInertia(fn ($page) => $page
+                    ->has('products.data', 1)
+                    ->where('products.data.0.id', $redProduct->id));
+        }
+
+        $this->get(route('catalog.search', ['q' => '30012']))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->has('products.data', 0));
+
+        $this->get(route('catalog.search', ['q' => '300121', 'mode' => 'naam']))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->has('products.data', 0));
     }
 
     public function test_set_uses_latest_inventory_and_exact_color_and_preserves_unavailable_parts(): void

@@ -7,6 +7,7 @@ namespace App\Domain\Rebrickable\Commands;
 use App\Domain\Rebrickable\Contracts\ImportsRebrickableEntity;
 use App\Domain\Rebrickable\Jobs\ImportRebrickableEntityJob;
 use App\Domain\Rebrickable\Services\Imports\ColorImportService;
+use App\Domain\Rebrickable\Services\Imports\ElementImportService;
 use App\Domain\Rebrickable\Services\Imports\InventoryImportService;
 use App\Domain\Rebrickable\Services\Imports\InventoryMinifigImportService;
 use App\Domain\Rebrickable\Services\Imports\InventoryPartImportService;
@@ -31,6 +32,7 @@ class ImportRebrickableEntityCommand extends Command
         PartCategoryImportService::class => 'part_categories',
         ColorImportService::class => 'colors',
         PartImportService::class => 'parts',
+        ElementImportService::class => 'elements',
         MinifigImportService::class => 'minifigs',
         SetImportService::class => 'sets',
         InventoryImportService::class => 'inventories',

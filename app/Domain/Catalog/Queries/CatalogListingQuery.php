@@ -153,11 +153,20 @@ final class CatalogListingQuery
 
         if ($filters->query !== '') {
             $term = self::escapeLike($filters->query);
-            $query->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable) => match ($filters->match) {
-                'number' => self::whereLike($productable, 'bricklink_id', "{$term}%"),
-                'name' => self::whereLike($productable, 'name', "%{$term}%"),
-                default => $productable->where(fn (Builder $match) => self::whereLike(self::whereLike($match, 'name', "%{$term}%"), 'bricklink_id', "%{$term}%", 'or')),
-            });
+            $query->where(fn (Builder $search) => $search
+                ->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable) => match ($filters->match) {
+                    'number' => self::whereLike($productable, 'bricklink_id', "{$term}%"),
+                    'name' => self::whereLike($productable, 'name', "%{$term}%"),
+                    default => $productable->where(fn (Builder $match) => self::whereLike(self::whereLike($match, 'name', "%{$term}%"), 'bricklink_id', "%{$term}%", 'or')),
+                })
+                // A LEGO element ID is one part in one color, so it matches that color's product only.
+                ->when($filters->match !== 'name', fn (Builder $builder) => $builder->orWhereExists(fn (QueryBuilder $element) => $element
+                    ->selectRaw('1')
+                    ->from('elements')
+                    ->whereColumn('elements.part_id', 'products.productable_id')
+                    ->whereColumn('elements.color_id', 'products.color_id')
+                    ->where('products.productable_type', (new Part)->getMorphClass())
+                    ->where('elements.element_id', $filters->query))));
         }
 
         return $query;

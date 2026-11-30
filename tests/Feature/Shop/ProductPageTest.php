@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Shop;
 
 use App\Models\Color;
+use App\Models\Element;
 use App\Models\Minifig;
 use App\Models\Part;
 use App\Models\PartCategory;
@@ -39,6 +40,21 @@ class ProductPageTest extends TestCase
                 ->where('product.data.id', $product->id)
                 ->where('product.data.title', 'Brick 2x4')
                 ->where('product.data.type', 'part'));
+    }
+
+    public function test_a_part_product_page_lists_its_element_ids(): void
+    {
+        $part = Part::factory()->create();
+        $color = Color::factory()->create();
+        $product = Product::factory()->create(['productable_type' => $part->getMorphClass(), 'productable_id' => $part->id, 'color_id' => $color->id, 'stock' => 5]);
+        Element::factory()->create(['element_id' => '300121', 'part_id' => $part->id, 'color_id' => $color->id]);
+        Element::factory()->create(['element_id' => '4211389', 'part_id' => $part->id, 'color_id' => $color->id]);
+        Element::factory()->create(['element_id' => '300123', 'part_id' => $part->id]);
+
+        $this->get(route('product.show', $product))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('product.data.attributes', fn ($attributes) => collect($attributes)->contains(['label' => 'Element-ID', 'value' => '300121, 4211389'])));
     }
 
     public function test_it_shows_a_minifig_product_page_without_part_colors_relationship_error(): void

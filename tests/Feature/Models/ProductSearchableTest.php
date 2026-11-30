@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Models;
 
 use App\Models\Color;
+use App\Models\Element;
 use App\Models\Minifig;
 use App\Models\Part;
 use App\Models\PartCategory;
@@ -67,6 +68,18 @@ class ProductSearchableTest extends TestCase
         $this->assertSame('Bricks', $document['category_name']);
         $this->assertSame('Brick 2x4', $document['name']);
         $this->assertSame('3001', $document['bricklink_id']);
+    }
+
+    public function test_to_searchable_array_includes_element_ids_for_the_product_color(): void
+    {
+        $part = Part::factory()->create();
+        [$red, $blue] = Color::factory()->count(2)->create();
+        $product = Product::factory()->create(['productable_type' => $part->getMorphClass(), 'productable_id' => $part->id, 'color_id' => $red->id]);
+        Element::factory()->create(['element_id' => '4211389', 'part_id' => $part->id, 'color_id' => $red->id]);
+        Element::factory()->create(['element_id' => '300121', 'part_id' => $part->id, 'color_id' => $red->id]);
+        Element::factory()->create(['element_id' => '300123', 'part_id' => $part->id, 'color_id' => $blue->id]);
+
+        $this->assertSame(['300121', '4211389'], $product->toSearchableArray()['element_ids']);
     }
 
     public function test_make_all_searchable_using_eager_loads_part_category_only_for_parts(): void
