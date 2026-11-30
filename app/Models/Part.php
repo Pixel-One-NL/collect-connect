@@ -96,6 +96,16 @@ class Part extends Model
     }
 
     /**
+     * LEGO element IDs for this part, one or more per color.
+     *
+     * @return HasMany<Element, $this>
+     */
+    public function elements(): HasMany
+    {
+        return $this->hasMany(Element::class);
+    }
+
+    /**
      * @return MorphOne<Product, $this>
      */
     public function product(): MorphOne

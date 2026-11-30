@@ -23,6 +23,11 @@ abstract class BaseImportService implements ImportsRebrickableEntity
 
     public int $processedCount = 0;
 
+    /**
+     * Rows dropped because a referenced part, color or other record is unknown.
+     */
+    public int $skippedCount = 0;
+
     protected RebrickableMapper $mapper;
 
     protected ?RelationshipImportStaging $staging = null;
@@ -43,6 +48,7 @@ abstract class BaseImportService implements ImportsRebrickableEntity
     private function importDataset(string $table): void
     {
         $this->processedCount = 0;
+        $this->skippedCount = 0;
         $this->staging = $this->isRelationship()
             ? new RelationshipImportStaging($table, array_values($this->mapper->getMapping()), (string) Str::uuid())
             : null;
@@ -75,6 +81,15 @@ abstract class BaseImportService implements ImportsRebrickableEntity
         }
     }
 
+    /**
+     * Whether rows that reference an unknown record are skipped instead of
+     * failing the whole import.
+     */
+    protected function allowsMissingLookups(): bool
+    {
+        return false;
+    }
+
     protected function isRelationship(): bool
     {
         return str_contains($this->getModel(), '\\Pivots\\');
@@ -102,11 +117,19 @@ abstract class BaseImportService implements ImportsRebrickableEntity
                 $externalId = $row[$field];
                 $row[$field] = $ids[$externalId] ?? null;
                 // Inventories also describe minifigure inventories with no owning set.
-                if ($row[$field] === null && ! ($this->getModel() === Inventory::class && $field === 'set_id')) {
+                if ($row[$field] === null && ! $this->allowsMissingLookups() && ! ($this->getModel() === Inventory::class && $field === 'set_id')) {
                     throw new RuntimeException("Unknown {$field}: {$externalId}");
                 }
             }
             unset($row);
+        }
+        if ($this->allowsMissingLookups()) {
+            $resolved = array_values(array_filter($rows, fn (array $row): bool => ! in_array(null, array_intersect_key($row, $lookups), true)));
+            $this->skippedCount += count($rows) - count($resolved);
+            $rows = $resolved;
+            if ($rows === []) {
+                return;
+            }
         }
         if (! $this->isRelationship()) {
             $this->getModel()::upsert($rows, $uniqueKey);

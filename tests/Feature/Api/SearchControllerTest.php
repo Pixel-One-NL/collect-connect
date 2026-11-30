@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api;
 
 use App\Models\Color;
+use App\Models\Element;
 use App\Models\Minifig;
 use App\Models\Part;
 use App\Models\Pivots\PartColor;
@@ -40,6 +41,18 @@ class SearchControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data.products')
             ->assertJsonPath('data.products.0.title', 'Blue Plate 1x2');
+    }
+
+    public function test_it_searches_products_by_element_id(): void
+    {
+        $part = $this->partWithColors('Red Brick 2x4', '3001', [['color' => 'Red', 'price' => 150, 'stock' => 10]]);
+        $this->partWithColors('Blue Plate 1x2', '3023', [['color' => 'Blue', 'price' => 99, 'stock' => 4]]);
+        Element::factory()->create(['element_id' => '300121', 'part_id' => $part->id, 'color_id' => $part->products()->value('color_id')]);
+
+        $this->getJson('/api/search?q=300121')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.products')
+            ->assertJsonPath('data.products.0.title', 'Red Brick 2x4');
     }
 
     public function test_it_groups_color_variants_of_a_part_into_one_result(): void
