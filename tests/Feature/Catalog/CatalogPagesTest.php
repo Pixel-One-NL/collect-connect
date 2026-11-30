@@ -121,6 +121,47 @@ class CatalogPagesTest extends TestCase
             ->assertInertia(fn ($page) => $page->has('products.data', 0));
     }
 
+    public function test_element_id_matches_a_product_on_a_part_sharing_its_bricklink_number(): void
+    {
+        // Rebrickable 3001 and 3556 are both BrickLink 3001; Bricqer linked the products to 3556.
+        $elementPart = Part::factory()->create(['rebrickable_id' => '3001', 'bricklink_id' => '3001']);
+        $productPart = Part::factory()->create(['rebrickable_id' => '3556', 'bricklink_id' => '3001']);
+        $lookalike = Part::factory()->create(['rebrickable_id' => '6373312x', 'bricklink_id' => '6373312x']);
+        [$yellow, $red] = Color::factory()->count(2)->create();
+        $yellowProduct = Product::factory()->create(['productable_type' => $productPart->getMorphClass(), 'productable_id' => $productPart->id, 'color_id' => $yellow->id, 'stock' => 5]);
+        Product::factory()->create(['productable_type' => $productPart->getMorphClass(), 'productable_id' => $productPart->id, 'color_id' => $red->id, 'stock' => 5]);
+        Product::factory()->create(['productable_type' => $lookalike->getMorphClass(), 'productable_id' => $lookalike->id, 'color_id' => $yellow->id, 'stock' => 5]);
+        Element::factory()->create(['element_id' => '6373312', 'part_id' => $elementPart->id, 'color_id' => $yellow->id]);
+
+        // The element ID wins over number matches like "6373312x".
+        $this->get(route('catalog.search', ['q' => '6373312', 'mode' => 'nummer']))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('products.data', 1)
+                ->where('products.data.0.id', $yellowProduct->id));
+    }
+
+    public function test_catalog_search_matches_every_number_a_part_is_known_by(): void
+    {
+        $sibling = Part::factory()->create(['rebrickable_id' => '3001a', 'bricklink_id' => '3001']);
+        $part = Part::factory()->create(['rebrickable_id' => '3556', 'bricklink_id' => '3001']);
+        $other = Part::factory()->create(['rebrickable_id' => '3023', 'bricklink_id' => '3023']);
+        $color = Color::factory()->create();
+        $product = Product::factory()->create(['productable_type' => $part->getMorphClass(), 'productable_id' => $part->id, 'color_id' => $color->id, 'stock' => 5]);
+        Product::factory()->create(['productable_type' => $other->getMorphClass(), 'productable_id' => $other->id, 'color_id' => $color->id, 'stock' => 5]);
+        Element::factory()->create(['part_id' => $sibling->id, 'design_id' => '98765']);
+
+        foreach (['3001', '3556', '3001a', '98765'] as $number) {
+            foreach ([null, 'nummer'] as $mode) {
+                $this->get(route('catalog.search', array_filter(['q' => $number, 'mode' => $mode])))
+                    ->assertOk()
+                    ->assertInertia(fn ($page) => $page
+                        ->has('products.data', 1)
+                        ->where('products.data.0.id', $product->id));
+            }
+        }
+    }
+
     public function test_set_uses_latest_inventory_and_exact_color_and_preserves_unavailable_parts(): void
     {
         $set = Set::factory()->create();

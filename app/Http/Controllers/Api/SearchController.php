@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\Catalog\Queries\ElementMatchQuery;
 use App\Domain\Product\Queries\ProductListingQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Minifig\MinifigSearchResource;
@@ -42,18 +43,14 @@ class SearchController extends Controller
         }
 
         $partMorph = (new Part)->getMorphClass();
-        $builder = Product::search($query);
+        $elements = ElementMatchQuery::find($query);
 
-        // Typesense/Meilisearch/Algolia can filter on the indexed `type` field.
-        // Collection/database engines apply where() as SQL against products and
-        // have no `type` column, so they fall through to the PHP filter below.
-        if (! in_array(config('scout.driver'), ['collection', 'database', 'null'], true)) {
-            $builder->where('type', 'part');
-        }
+        // An exact element ID is the strictest match: that part in that color only.
+        $products = $elements->isNotEmpty()
+            ? ElementMatchQuery::constrain(Product::query(), $elements)->take(100)->get()
+            : $this->searchProducts($query);
 
-        $products = $builder
-            ->take(100)
-            ->get()
+        $products = $products
             ->filter(fn (Product $product): bool => $product->productable_type === $partMorph && $product->stock > 0)
             ->values()
             ->load(ProductListingQuery::forType('part'))
@@ -91,6 +88,25 @@ class SearchController extends Controller
                     ->all(),
             ],
         ]);
+    }
+
+    /**
+     * Part products from the search index.
+     *
+     * @return EloquentCollection<int, Product>
+     */
+    private function searchProducts(string $query): EloquentCollection
+    {
+        $builder = Product::search($query);
+
+        // Typesense/Meilisearch/Algolia can filter on the indexed `type` field.
+        // Collection/database engines apply where() as SQL against products and
+        // have no `type` column, so they fall through to the PHP filter below.
+        if (! in_array(config('scout.driver'), ['collection', 'database', 'null'], true)) {
+            $builder->where('type', 'part');
+        }
+
+        return $builder->take(100)->get();
     }
 
     /**

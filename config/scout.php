@@ -246,12 +246,17 @@ return [
                             'type' => 'string[]',
                             'optional' => true,
                         ],
+                        [
+                            'name' => 'part_numbers',
+                            'type' => 'string[]',
+                            'optional' => true,
+                        ],
                     ],
                 ],
                 'search-parameters' => [
-                    'query_by' => 'name,bricklink_id,color_name,category_name,element_ids',
-                    // Element IDs match exactly: a typo would land on another color.
-                    'num_typos' => '2,2,2,2,0',
+                    'query_by' => 'name,bricklink_id,color_name,category_name,element_ids,part_numbers',
+                    // Element IDs and part numbers match exactly: a typo would land on another part or color.
+                    'num_typos' => '2,2,2,2,0,0',
                 ],
             ],
             App\Models\Set::class => [

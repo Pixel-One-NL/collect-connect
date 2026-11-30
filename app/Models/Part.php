@@ -106,6 +106,17 @@ class Part extends Model
     }
 
     /**
+     * Parts sharing this part's BrickLink number, this part included.
+     * Rebrickable splits some BrickLink parts (3001 and 3556 are both BrickLink 3001).
+     *
+     * @return HasMany<Part, $this>
+     */
+    public function bricklinkSiblings(): HasMany
+    {
+        return $this->hasMany(Part::class, 'bricklink_id', 'bricklink_id');
+    }
+
+    /**
      * @return MorphOne<Product, $this>
      */
     public function product(): MorphOne

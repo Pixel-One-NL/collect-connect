@@ -82,6 +82,21 @@ class ProductSearchableTest extends TestCase
         $this->assertSame(['300121', '4211389'], $product->toSearchableArray()['element_ids']);
     }
 
+    public function test_to_searchable_array_includes_numbers_of_parts_sharing_the_bricklink_number(): void
+    {
+        $part = Part::factory()->create(['rebrickable_id' => '3556', 'bricklink_id' => '3001']);
+        $sibling = Part::factory()->create(['rebrickable_id' => '3001', 'bricklink_id' => '3001']);
+        $color = Color::factory()->create();
+        $product = Product::factory()->create(['productable_type' => $part->getMorphClass(), 'productable_id' => $part->id, 'color_id' => $color->id]);
+        Element::factory()->create(['element_id' => '6373312', 'part_id' => $sibling->id, 'color_id' => $color->id, 'design_id' => '3001']);
+        Element::factory()->create(['element_id' => '300121', 'part_id' => $sibling->id, 'design_id' => '98765']);
+
+        $document = $product->toSearchableArray();
+
+        $this->assertSame(['6373312'], $document['element_ids']);
+        $this->assertSame(['3001', '3556', '98765'], $document['part_numbers']);
+    }
+
     public function test_make_all_searchable_using_eager_loads_part_category_only_for_parts(): void
     {
         $category = PartCategory::factory()->create(['name' => 'Plates']);

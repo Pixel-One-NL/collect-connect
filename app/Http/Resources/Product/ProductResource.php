@@ -143,7 +143,7 @@ class ProductResource extends JsonResource
         }
 
         // Only the product page loads elements; listings skip this row.
-        if ($part?->relationLoaded('elements') && ($elementIds = $this->resource->elementIds()) !== []) {
+        if ($part?->relationLoaded('bricklinkSiblings') && ($elementIds = $this->resource->elementIds()) !== []) {
             $attrs[] = ['label' => 'Element-ID', 'value' => implode(', ', $elementIds)];
         }
 

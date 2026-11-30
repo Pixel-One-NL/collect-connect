@@ -55,6 +55,34 @@ class SearchControllerTest extends TestCase
             ->assertJsonPath('data.products.0.title', 'Red Brick 2x4');
     }
 
+    public function test_element_id_finds_a_product_on_a_part_sharing_its_bricklink_number(): void
+    {
+        $productPart = $this->partWithColors('Brick 2 x 4', '3001', [['color' => 'Bright Light Yellow', 'price' => 10, 'stock' => 3], ['color' => 'Red', 'price' => 10, 'stock' => 3]]);
+        $elementPart = Part::factory()->create(['rebrickable_id' => '3001', 'bricklink_id' => '3001']);
+        $yellowProduct = $productPart->products()->whereHas('color', fn ($color) => $color->where('name', 'Bright Light Yellow'))->firstOrFail();
+        Element::factory()->create(['element_id' => '6373312', 'part_id' => $elementPart->id, 'color_id' => $yellowProduct->color_id]);
+
+        $this->getJson('/api/search?q=6373312')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.products')
+            ->assertJsonPath('data.products.0.title', 'Brick 2 x 4')
+            ->assertJsonPath('data.products.0.id', $yellowProduct->id);
+    }
+
+    public function test_it_searches_products_by_sibling_rebrickable_number_and_design_id(): void
+    {
+        $this->partWithColors('Brick 2 x 4', '3001', [['color' => 'Red', 'price' => 10, 'stock' => 3]]);
+        $sibling = Part::factory()->create(['rebrickable_id' => '3001a', 'bricklink_id' => '3001']);
+        Element::factory()->create(['part_id' => $sibling->id, 'design_id' => '98765']);
+
+        foreach (['3001a', '98765'] as $number) {
+            $this->getJson("/api/search?q={$number}")
+                ->assertOk()
+                ->assertJsonCount(1, 'data.products')
+                ->assertJsonPath('data.products.0.title', 'Brick 2 x 4');
+        }
+    }
+
     public function test_it_groups_color_variants_of_a_part_into_one_result(): void
     {
         $this->partWithColors('Red Brick 2x4', '3001', [

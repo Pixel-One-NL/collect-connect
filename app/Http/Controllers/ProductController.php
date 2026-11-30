@@ -24,7 +24,7 @@ class ProductController extends Controller
         $suggestions = collect();
 
         if ($product->productable instanceof Part) {
-            $product->productable->load('elements');
+            $product->productable->load(['elements', 'bricklinkSiblings.elements']);
 
             $bricklinkId = str($product->productable->bricklink_id)
                 ->replaceMatches('/[a-zA-Z].*/', '')

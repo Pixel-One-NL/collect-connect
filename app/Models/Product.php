@@ -72,24 +72,59 @@ class Product extends Model implements Cartable
     }
 
     /**
-     * LEGO element IDs for this product's part in this product's color.
-     * Uses the part's loaded elements when present.
+     * LEGO element IDs for this product's color, across every part sharing its
+     * BrickLink number.
      *
      * @return list<string>
      */
     public function elementIds(): array
     {
+        return array_values($this->bricklinkParts()
+            ->flatMap(fn (Part $part) => $part->elements)
+            ->where('color_id', $this->color_id)
+            ->map(fn (Element $element): string => (string) $element->element_id)
+            ->unique()
+            ->sort()
+            ->all());
+    }
+
+    /**
+     * Other numbers this part is known by: Rebrickable numbers of every part
+     * sharing its BrickLink number, and LEGO design IDs.
+     *
+     * @return list<string>
+     */
+    public function partNumbers(): array
+    {
+        $parts = $this->bricklinkParts();
+
+        return array_values($parts->pluck('rebrickable_id')
+            ->merge($parts->flatMap(fn (Part $part) => $part->elements)->pluck('design_id'))
+            ->filter(fn (mixed $number): bool => $number !== null && $number !== '')
+            ->map(fn (mixed $number): string => (string) $number)
+            ->unique()
+            ->sort()
+            ->all());
+    }
+
+    /**
+     * The product's part plus the parts sharing its BrickLink number.
+     *
+     * @return \Illuminate\Support\Collection<int, Part>
+     */
+    private function bricklinkParts(): \Illuminate\Support\Collection
+    {
         $productable = $this->productable;
 
         if (! $productable instanceof Part) {
-            return [];
+            return collect();
         }
 
-        return array_values($productable->elements
-            ->where('color_id', $this->color_id)
-            ->map(fn (Element $element): string => (string) $element->element_id)
-            ->sort()
-            ->all());
+        $siblings = $productable->bricklink_id !== null && $productable->bricklink_id !== ''
+            ? $productable->bricklinkSiblings
+            : collect();
+
+        return collect([$productable])->merge($siblings)->unique('id')->values();
     }
 
     public function getPrice(): float
@@ -126,6 +161,7 @@ class Product extends Model implements Cartable
             'category_id' => (int) ($categoryId ?? 0),
             'category_name' => (string) $categoryName,
             'element_ids' => $this->elementIds(),
+            'part_numbers' => $this->partNumbers(),
         ];
     }
 
@@ -148,7 +184,7 @@ class Product extends Model implements Cartable
         return [
             'color',
             'productable' => fn (MorphTo $morphTo) => $morphTo->morphWith([
-                Part::class => ['partCategory', 'elements'],
+                Part::class => ['partCategory', 'elements', 'bricklinkSiblings.elements'],
             ]),
         ];
     }

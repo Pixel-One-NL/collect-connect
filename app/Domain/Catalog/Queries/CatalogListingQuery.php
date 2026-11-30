@@ -152,21 +152,19 @@ final class CatalogListingQuery
         }
 
         if ($filters->query !== '') {
+            $elements = $filters->match === 'name' ? null : ElementMatchQuery::find($filters->query);
+
+            // An exact element ID is the strictest match: that part in that color only.
+            if ($elements !== null && $elements->isNotEmpty()) {
+                return ElementMatchQuery::constrain($query, $elements);
+            }
+
             $term = self::escapeLike($filters->query);
-            $query->where(fn (Builder $search) => $search
-                ->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable) => match ($filters->match) {
-                    'number' => self::whereLike($productable, 'bricklink_id', "{$term}%"),
-                    'name' => self::whereLike($productable, 'name', "%{$term}%"),
-                    default => $productable->where(fn (Builder $match) => self::whereLike(self::whereLike($match, 'name', "%{$term}%"), 'bricklink_id', "%{$term}%", 'or')),
-                })
-                // A LEGO element ID is one part in one color, so it matches that color's product only.
-                ->when($filters->match !== 'name', fn (Builder $builder) => $builder->orWhereExists(fn (QueryBuilder $element) => $element
-                    ->selectRaw('1')
-                    ->from('elements')
-                    ->whereColumn('elements.part_id', 'products.productable_id')
-                    ->whereColumn('elements.color_id', 'products.color_id')
-                    ->where('products.productable_type', (new Part)->getMorphClass())
-                    ->where('elements.element_id', $filters->query))));
+            $query->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable, string $type) => match ($filters->match) {
+                'number' => self::wherePartNumber($productable, $type, $filters->query, "{$term}%"),
+                'name' => self::whereLike($productable, 'name', "%{$term}%"),
+                default => $productable->where(fn (Builder $match) => self::wherePartNumber(self::whereLike($match, 'name', "%{$term}%"), $type, $filters->query, "%{$term}%", 'or')),
+            });
         }
 
         return $query;
@@ -249,6 +247,39 @@ final class CatalogListingQuery
     }
 
     /**
+     * Matches any number a part is known by: its BrickLink number, its own or a
+     * sibling's Rebrickable number (parts sharing the BrickLink number), or a
+     * LEGO design ID.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $productable
+     * @return Builder<TModel>
+     */
+    private static function wherePartNumber(Builder $productable, string $type, string $search, string $bricklinkPattern, string $boolean = 'and'): Builder
+    {
+        $term = self::escapeLike($search);
+
+        return $productable->where(function (Builder $numbers) use ($type, $search, $term, $bricklinkPattern): void {
+            self::whereLike($numbers, 'bricklink_id', $bricklinkPattern);
+            self::whereLike($numbers, 'rebrickable_id', "{$term}%", 'or');
+
+            if ($type === (new Part)->getMorphClass() || $type === Part::class) {
+                $numbers
+                    ->orWhereIn('bricklink_id', Part::query()
+                        ->select('bricklink_id')
+                        ->whereNotNull('bricklink_id')
+                        ->whereRaw("rebrickable_id like ? escape '!'", ["{$term}%"]))
+                    ->orWhereIn('bricklink_id', Part::query()
+                        ->select('parts.bricklink_id')
+                        ->join('elements', 'elements.part_id', '=', 'parts.id')
+                        ->whereNotNull('parts.bricklink_id')
+                        ->where('elements.design_id', $search));
+            }
+        }, boolean: $boolean);
+    }
+
+    /**
      * Escapes LIKE wildcards so `%` and `_` typed by a shopper match literally.
      */
     public static function escapeLike(string $value): string
@@ -262,12 +293,16 @@ final class CatalogListingQuery
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
      * @param  Builder<TModel>  $query
-     * @param  'name'|'bricklink_id'  $column
+     * @param  'name'|'bricklink_id'|'rebrickable_id'  $column
      * @return Builder<TModel>
      */
     private static function whereLike(Builder $query, string $column, string $pattern, string $boolean = 'and'): Builder
     {
-        $sql = $column === 'name' ? "name like ? escape '!'" : "bricklink_id like ? escape '!'";
+        $sql = match ($column) {
+            'name' => "name like ? escape '!'",
+            'bricklink_id' => "bricklink_id like ? escape '!'",
+            'rebrickable_id' => "rebrickable_id like ? escape '!'",
+        };
 
         return $query->whereRaw($sql, [$pattern], $boolean);
     }
