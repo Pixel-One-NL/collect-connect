@@ -14,13 +14,13 @@ export default function BasicParts({ products, categories }: { products: Product
     }
 
     return (
-        <section aria-labelledby="basic-parts-title" className="py-14">
+        <section aria-labelledby="basic-parts-title" className="border-y border-line-soft bg-surface-soft py-14">
             <Container>
                 <SectionHeading
                     id="basic-parts-title"
-                    eyebrow="Veel besteld"
-                    title="Basisonderdelen"
-                    lead="De steentjes die in elke bak horen, direct in je mandje."
+                    eyebrow="Direct leverbaar"
+                    title="Basisonderdelen, ruim op voorraad"
+                    lead="Kies je aantal en zet ze direct in je mandje."
                     href={catalog.parts.url()}
                     linkLabel="Alle onderdelen"
                 />
@@ -33,9 +33,10 @@ export default function BasicParts({ products, categories }: { products: Product
                         ))}
                     </ul>
                 )}
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+                {/* Phones: a swipeable rail. From `xl`: one row of five. */}
+                <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 xl:grid-cols-5 xl:[&>*:nth-child(n+6)]:hidden">
                     {products.map((product) => (
-                        <ProductCard key={product.id} product={product} defaultQuantity={10} />
+                        <ProductCard key={product.id} product={product} defaultQuantity={10} className="w-44 shrink-0 snap-start sm:w-auto" />
                     ))}
                 </div>
             </Container>

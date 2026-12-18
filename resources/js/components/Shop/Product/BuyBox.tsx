@@ -1,42 +1,81 @@
+import { usePage } from '@inertiajs/react';
+import { ArrowUUpLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
+import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check';
 import { InfoIcon } from '@phosphor-icons/react/dist/csr/Info';
 import { ShoppingCartIcon } from '@phosphor-icons/react/dist/csr/ShoppingCart';
-import { forwardRef, useEffect, useState } from 'react';
+import { TruckIcon } from '@phosphor-icons/react/dist/csr/Truck';
+import { forwardRef, type ReactNode } from 'react';
 
 import Button from '@/components/UI/Button';
 import NumberField from '@/components/UI/NumberField';
 import Price from '@/components/UI/Price';
 import StockLabel from '@/components/UI/StockLabel';
-import ToggleGroup from '@/components/UI/ToggleGroup';
 import { useCart } from '@/hooks/useCart';
-import { formatNumber } from '@/lib/format';
+import { cn } from '@/lib/cn';
+import { formatCents, formatNumber } from '@/lib/format';
 import type { Product } from '@/types';
 
+import ColorPicker from './ColorPicker';
 import NotifyForm from './NotifyForm';
 
 const PRESETS = [10, 25, 50, 100];
 
-/** Price, stock, quantity (presets + stepper, capped at stock) and add to cart. */
-const BuyBox = forwardRef<HTMLDivElement, { product: Product }>(function BuyBox({ product }, ref) {
+/** Quantity a product page starts with: parts are bought by the handful. */
+export function defaultQuantity(product: Product): number {
+    return product.type === 'part' ? Math.max(1, Math.min(10, product.stock)) : 1;
+}
+
+/** Shop promises under the buy button; only the configured ones show. */
+function TrustList() {
+    const { shop } = usePage().props;
+    const items: { icon: ReactNode; text: string }[] = [
+        { icon: <CheckIcon size={18} />, text: 'Echte voorraad: wat je ziet, ligt klaar' },
+        { icon: <TruckIcon size={18} />, text: shop.sameDayCutoff ? `Vóór ${shop.sameDayCutoff} besteld, vandaag verzonden` : 'Snel verzonden' },
+        ...(shop.freeShippingFrom ? [{ icon: <CheckIcon size={18} />, text: `Gratis verzending vanaf ${formatCents(shop.freeShippingFrom)}` }] : []),
+        ...(shop.returnDays ? [{ icon: <ArrowUUpLeftIcon size={18} />, text: `${shop.returnDays} dagen retourrecht` }] : []),
+    ];
+
+    return (
+        <ul className="flex flex-col gap-2 border-t border-line pt-4 text-body text-text">
+            {items.map((item) => (
+                <li key={item.text} className="flex items-center gap-2.5">
+                    <span className="flex text-primary" aria-hidden="true">
+                        {item.icon}
+                    </span>
+                    {item.text}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+type BuyBoxProps = {
+    product: Product;
+    quantity: number | null;
+    onQuantityChange: (quantity: number | null) => void;
+};
+
+/** One card: colour choice, price and stock, quantity (presets + stepper, capped at stock), add to cart and promises. */
+const BuyBox = forwardRef<HTMLDivElement, BuyBoxProps>(function BuyBox({ product, quantity, onQuantityChange }, ref) {
     const { addItem, processing } = useCart();
     const isPart = product.type === 'part';
-    const [quantity, setQuantity] = useState<number | null>(1);
     const label = product.color ? `${product.title} in ${product.color.name}` : product.title;
     const soldOut = !product.purchasable || product.stock < 1;
-
-    // Reset when another colour is chosen.
-    useEffect(() => setQuantity(1), [product.id]);
+    const hasColors = isPart && product.sibling_colors.length > 1;
 
     const atMax = quantity !== null && quantity >= product.stock;
     const presets = PRESETS.filter((preset) => preset <= product.stock);
 
     return (
-        <div ref={ref} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 shadow-raised">
-            <div className="flex flex-wrap items-end justify-between gap-2">
+        <div ref={ref} className="flex flex-col gap-4 rounded-xl border-line sm:border sm:p-5">
+            {hasColors && <ColorPicker product={product} />}
+
+            <div className={cn('flex flex-wrap items-end justify-between gap-3', hasColors && 'border-t border-line pt-4')}>
                 <div>
-                    <Price cents={product.price} size="lg" />
-                    <p className="text-caption text-muted">{isPart ? 'per stuk, incl. btw' : 'incl. btw'}</p>
+                    <Price cents={product.price} size="xl" className="block" />
+                    <p className="text-body text-muted">{isPart ? 'per stuk, incl. btw' : 'incl. btw'}</p>
                 </div>
-                <StockLabel stock={product.stock} />
+                <StockLabel stock={product.stock} size="md" />
             </div>
 
             {soldOut ? (
@@ -49,35 +88,47 @@ const BuyBox = forwardRef<HTMLDivElement, { product: Product }>(function BuyBox(
                             addItem(product.id, quantity);
                         }
                     }}
-                    className="flex flex-col gap-3"
+                    className="flex flex-col gap-2.5"
                 >
                     {isPart && presets.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-caption font-semibold text-muted">Snel kiezen</span>
-                            <ToggleGroup
-                                aria-label="Snel een aantal kiezen"
-                                size="sm"
-                                value={quantity !== null && presets.includes(quantity) ? [String(quantity)] : []}
-                                onValueChange={(next) => next[0] && setQuantity(Number(next[0]))}
-                                options={presets.map((preset) => ({ value: String(preset), label: String(preset) }))}
-                            />
+                            <span className="text-body text-muted max-sm:sr-only">Snel kiezen:</span>
+                            <div role="group" aria-label="Snel een aantal kiezen" className="flex gap-1.5 max-sm:grid max-sm:w-full max-sm:grid-cols-4">
+                                {presets.map((preset) => (
+                                    <button
+                                        key={preset}
+                                        type="button"
+                                        aria-pressed={quantity === preset}
+                                        onClick={() => onQuantityChange(preset)}
+                                        className={cn(
+                                            'h-9 min-w-12 cursor-pointer rounded-md border border-line bg-surface px-2 text-body font-semibold tabular-nums text-ink max-sm:h-11',
+                                            'transition-colors duration-(--duration-fast) hover:border-line-strong aria-pressed:border-primary aria-pressed:bg-tint aria-pressed:text-primary',
+                                        )}
+                                    >
+                                        {preset}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     )}
-                    <div className="flex gap-2">
-                        <NumberField value={quantity} onValueChange={setQuantity} min={1} max={product.stock} size="lg" aria-label={`Aantal ${label}`} className="w-36" />
-                        <Button type="submit" size="lg" loading={processing === product.id} className="flex-1">
+                    <div className="flex flex-wrap gap-2.5">
+                        <NumberField value={quantity} onValueChange={onQuantityChange} min={1} max={product.stock} size="lg" aria-label={`Aantal ${label}`} className="w-full sm:w-40" />
+                        <Button type="submit" size="lg" loading={processing === product.id} className="min-w-52 flex-1">
                             <ShoppingCartIcon size={18} />
                             In mandje
+                            {quantity ? <span className="tabular-nums">· {formatCents(product.price * quantity)}</span> : null}
                         </Button>
                     </div>
                     {atMax && (
-                        <p className="flex items-center gap-1.5 text-caption text-warning" role="status">
+                        <p className="flex items-center gap-1.5 text-body text-warning" role="status">
                             <InfoIcon size={14} aria-hidden="true" />
-                            Maximaal {formatNumber(product.stock)}: meer hebben we nu niet op voorraad.
+                            Je hebt het maximum gekozen: er zijn er {formatNumber(product.stock)} op voorraad.
                         </p>
                     )}
                 </form>
             )}
+
+            <TrustList />
         </div>
     );
 });

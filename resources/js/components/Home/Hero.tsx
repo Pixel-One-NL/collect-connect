@@ -1,15 +1,13 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { CubeIcon } from '@phosphor-icons/react/dist/csr/Cube';
 import { PaletteIcon } from '@phosphor-icons/react/dist/csr/Palette';
-import { QuestionIcon } from '@phosphor-icons/react/dist/csr/Question';
 import { StackIcon } from '@phosphor-icons/react/dist/csr/Stack';
 import { TagIcon } from '@phosphor-icons/react/dist/csr/Tag';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import Container from '@/components/Container';
 import { SearchBox } from '@/components/Navigation/HeaderSearch';
 import { buttonClasses } from '@/components/UI/Button';
-import Chip from '@/components/UI/Chip';
 import Mascot from '@/components/UI/Mascot';
 import Popover from '@/components/UI/Popover';
 import Stats from '@/components/UI/Stats';
@@ -29,34 +27,47 @@ const MODES: { value: SearchMode; label: string; placeholder: string }[] = [
     { value: 'set', label: 'Setnummer', placeholder: 'Bijv. 6080' },
 ];
 
-const QUESTIONS = ['dat ene steentje?', 'die blauwe 2x4?', 'een minifiguur?', 'dat laatste stuk?'];
+const QUESTIONS = ['Mis je een steentje?', 'Zoek je een set?', 'Zoek je een minifiguur?', 'Zoek je een kleur?', 'Zoek je Technic-delen?', 'Zoek je een cadeau?'];
 
-const ROTATE_MS = 3000;
+const ROTATE_MS = 3600;
 
-/** Cycles through phrases; stops on the first one when the visitor prefers reduced motion. */
-function useRotatingPhrase(phrases: string[], paused: boolean): number {
-    const [index, setIndex] = useState(0);
+/**
+ * Cycles through phrases and remembers the one that just left, so it can slide out.
+ * Does not advance on its own when the visitor prefers reduced motion.
+ */
+function useRotatingPhrase(count: number, paused: boolean): { current: number; previous: number | null; show: (index: number) => void } {
+    const [current, setCurrent] = useState(0);
+    const previous = useRef<number | null>(null);
+
+    const show = (index: number) =>
+        setCurrent((active) => {
+            if (index !== active) {
+                previous.current = active;
+            }
+
+            return index;
+        });
 
     useEffect(() => {
         if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             return;
         }
 
-        const timer = window.setInterval(() => setIndex((current) => (current + 1) % phrases.length), ROTATE_MS);
+        const timer = window.setTimeout(() => show((current + 1) % count), ROTATE_MS);
 
-        return () => window.clearInterval(timer);
-    }, [paused, phrases.length]);
+        return () => window.clearTimeout(timer);
+    }, [paused, current, count]);
 
-    return index;
+    return { current, previous: previous.current, show };
 }
 
-/** Home hero: rotating question, search with modes, popular searches, mascot and stock figures. */
+/** Home hero: rotating question, search card with modes, mascot and stock figures. */
 export default function Hero({ stats }: { stats: HomeStats }) {
     const { shop } = usePage().props;
     const [mode, setMode] = useState<SearchMode>('nummer');
     const [query, setQuery] = useState('');
     const [paused, setPaused] = useState(false);
-    const phrase = useRotatingPhrase(QUESTIONS, paused);
+    const phrase = useRotatingPhrase(QUESTIONS.length, paused);
     const active = MODES.find((item) => item.value === mode) ?? MODES[0];
 
     const submit = (event: FormEvent) => {
@@ -68,42 +79,57 @@ export default function Hero({ stats }: { stats: HomeStats }) {
     };
 
     return (
-        <section aria-labelledby="hero-title" className="relative bg-tint pb-10 lg:pb-20">
-            <Container className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 pt-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:pt-14">
+        <section aria-labelledby="hero-title" className="bg-tint">
+            <Container className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-12 gap-y-6 py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-14">
                 <div className="max-w-2xl">
-                    <p className="eyebrow mb-2 text-primary">Losse LEGO® onderdelen en minifiguren</p>
-                    <h1
-                        id="hero-title"
-                        className="text-display text-ink"
-                        onMouseEnter={() => setPaused(true)}
-                        onMouseLeave={() => setPaused(false)}
-                    >
-                        Op zoek naar{' '}
-                        <span className="relative inline-grid text-primary" aria-live="off">
+                    <p className="eyebrow mb-2 text-primary">Losse LEGO® onderdelen, per stuk</p>
+                    <h1 id="hero-title" className="text-h2 text-ink min-[400px]:text-h1 sm:text-display" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+                        <span className="grid overflow-hidden text-primary">
                             {QUESTIONS.map((question, index) => (
                                 <span
                                     key={question}
-                                    aria-hidden={index !== phrase}
-                                    className={
-                                        'col-start-1 row-start-1 transition-[opacity,transform] duration-(--duration-slow) ' +
-                                        (index === phrase ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0')
-                                    }
+                                    aria-hidden={index !== phrase.current}
+                                    className={cn(
+                                        'col-start-1 row-start-1',
+                                        index === phrase.current && 'translate-y-0 opacity-100 transition-[opacity,transform] duration-700',
+                                        index !== phrase.current && index === phrase.previous && '-translate-y-3/4 opacity-0 transition-[opacity,transform] duration-500',
+                                        index !== phrase.current && index !== phrase.previous && 'translate-y-3/4 opacity-0',
+                                    )}
                                 >
                                     {question}
                                 </span>
                             ))}
                         </span>
+                        <span className="block">Grote kans dat wij ’m hebben.</span>
                     </h1>
-                    <p className="mt-3 text-body-lg text-text">Zoek op nummer, naam, kleur of set en bestel precies de steentjes die je mist.</p>
 
-                    <div onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} className="mt-6 flex flex-col gap-3">
+                    <div role="group" aria-label="Kies een kopregel" className="mt-2 -ml-2 flex">
+                        {QUESTIONS.map((question, index) => (
+                            <button
+                                key={question}
+                                type="button"
+                                aria-pressed={index === phrase.current}
+                                aria-label={question}
+                                onClick={() => phrase.show(index)}
+                                className="group flex size-7 cursor-pointer items-center justify-center"
+                            >
+                                <span className="block h-2 w-2 rounded-full bg-primary/25 transition-[width,background-color] duration-(--duration-base) group-hover:bg-primary/60 group-aria-pressed:w-5 group-aria-pressed:bg-primary" />
+                            </button>
+                        ))}
+                    </div>
+
+                    <p className="mt-3 max-w-xl text-body-lg text-text">
+                        Zoek op onderdeelnummer, naam, kleur of set en bestel precies wat je nodig hebt. Je ziet direct prijs en voorraad.
+                    </p>
+
+                    <div onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} className="mt-6 flex max-w-xl flex-col gap-3 rounded-xl bg-surface p-4 shadow-float">
                         <Tabs
                             look="pill"
                             aria-label="Zoeken op"
                             items={MODES.map(({ value, label }) => ({ value, label }))}
                             value={mode}
                             onValueChange={setMode}
-                            listClassName="max-w-full overflow-x-auto"
+                            listClassName="max-w-full overflow-x-auto bg-surface-soft shadow-none"
                         />
                         <SearchBox
                             size="lg"
@@ -112,46 +138,49 @@ export default function Hero({ stats }: { stats: HomeStats }) {
                             onSubmit={submit}
                             aria-label={`Zoek op ${active.label.toLowerCase()}`}
                             placeholder={active.placeholder}
-                            formClassName="shadow-raised"
                             submit={
                                 <button type="submit" className={cn(buttonClasses({ size: 'lg' }), '-mr-px h-[calc(100%+2px)] shrink-0 rounded-l-none')}>
                                     Zoeken
                                 </button>
                             }
                         />
+                        {shop.popularSearches.length > 0 && (
+                            <p className="text-body text-muted">
+                                Vaak gezocht:{' '}
+                                {shop.popularSearches.map((term, index) => (
+                                    <span key={term}>
+                                        {index > 0 && ', '}
+                                        <Link href={catalog.search.url({ query: { q: term } })} className="text-text underline decoration-line-strong underline-offset-2 hover:text-primary">
+                                            {term}
+                                        </Link>
+                                    </span>
+                                ))}
+                            </p>
+                        )}
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
-                        {shop.popularSearches.length > 0 && <span className="text-caption font-semibold text-muted">Populair:</span>}
-                        {shop.popularSearches.map((term) => (
-                            <Chip key={term} href={catalog.search.url({ query: { q: term } })}>
-                                {term}
-                            </Chip>
-                        ))}
-                        <Popover
-                            title="Waar vind ik het onderdeelnummer?"
-                            trigger={
-                                <button type="button" className="inline-flex items-center gap-1 text-caption font-semibold text-primary hover:text-primary-hover">
-                                    <QuestionIcon size={16} aria-hidden="true" />
-                                    Waar vind ik het nummer?
-                                </button>
-                            }
-                        >
-                            Het nummer staat in reliëf op het steentje zelf, vaak aan de onderkant. Je vindt het ook in de bouwinstructie van je set, achterin bij het onderdelenoverzicht.
-                        </Popover>
-                    </div>
+                    <Popover
+                        title="Waar vind ik het onderdeelnummer?"
+                        trigger={
+                            <button type="button" className="mt-4 cursor-pointer text-body font-medium text-primary underline-offset-4 hover:text-primary-hover hover:underline">
+                                Waar vind ik het onderdeelnummer?
+                            </button>
+                        }
+                    >
+                        Het nummer staat in reliëf op het steentje zelf, vaak aan de onderkant. Je vindt het ook in de bouwinstructie van je set, achterin bij het onderdelenoverzicht.
+                    </Popover>
                 </div>
 
-                <Mascot name="duiker" width={320} height={320} priority decorative className="mx-auto hidden w-64 lg:block xl:w-80" />
+                <Mascot name="duiker" width={656} height={720} priority decorative className="mx-auto -my-4 hidden w-80 lg:block xl:w-[28rem]" />
             </Container>
 
-            <Container className="mt-8 lg:absolute lg:inset-x-0 lg:-bottom-10 lg:mt-0">
+            <Container className="pb-10 lg:pb-14">
                 <Stats
                     items={[
-                        { icon: <CubeIcon size={20} aria-hidden="true" />, label: 'onderdelen op voorraad', value: formatNumber(stats.pieces) },
-                        { icon: <StackIcon size={20} aria-hidden="true" />, label: 'categorieën', value: formatNumber(stats.categories) },
-                        { icon: <PaletteIcon size={20} aria-hidden="true" />, label: 'kleuren', value: formatNumber(stats.colors) },
-                        { icon: <TagIcon size={20} aria-hidden="true" />, label: 'per stuk', value: `vanaf ${formatCents(stats.lowest_price)}` },
+                        { icon: <CubeIcon size={24} aria-hidden="true" />, label: 'onderdelen op voorraad', value: formatNumber(stats.pieces) },
+                        { icon: <StackIcon size={24} aria-hidden="true" />, label: 'categorieën', value: formatNumber(stats.categories) },
+                        { icon: <PaletteIcon size={24} aria-hidden="true" />, label: 'kleuren', value: formatNumber(stats.colors) },
+                        { icon: <TagIcon size={24} aria-hidden="true" />, label: 'laagste prijs per stuk', value: formatCents(stats.lowest_price) },
                     ]}
                 />
             </Container>

@@ -2,14 +2,13 @@ import { ShoppingCartIcon } from '@phosphor-icons/react/dist/csr/ShoppingCart';
 import { useEffect, useState, type RefObject } from 'react';
 
 import Button from '@/components/UI/Button';
-import Price from '@/components/UI/Price';
-import StockLabel from '@/components/UI/StockLabel';
 import { useCart } from '@/hooks/useCart';
 import { cn } from '@/lib/cn';
+import { formatCents } from '@/lib/format';
 import type { Product } from '@/types';
 
-/** Mobile-only bar that slides up once the buy box scrolls out of view. */
-export default function StickyBuyBar({ product, target }: { product: Product; target: RefObject<HTMLElement | null> }) {
+/** Mobile-only bar that slides up once the buy box scrolls out of view. Adds the quantity chosen in the buy box. */
+export default function StickyBuyBar({ product, quantity, target }: { product: Product; quantity: number; target: RefObject<HTMLElement | null> }) {
     const { addItem, processing } = useCart();
     const [visible, setVisible] = useState(false);
 
@@ -35,11 +34,11 @@ export default function StickyBuyBar({ product, target }: { product: Product; ta
                 visible ? 'translate-y-0' : 'translate-y-full',
             )}
         >
-            <div className="min-w-0 flex-1">
-                <Price cents={product.price} />
-                <StockLabel stock={product.stock} short className="block" />
+            <div className="min-w-0 tabular-nums">
+                <p className="text-caption text-muted">{soldOut ? 'Uitverkocht' : `${quantity} × ${formatCents(product.price)}`}</p>
+                <p className="text-h3 font-bold text-ink">{formatCents(product.price * quantity)}</p>
             </div>
-            <Button size="lg" disabled={soldOut} loading={processing === product.id} onClick={() => addItem(product.id, 1)}>
+            <Button size="lg" disabled={soldOut} loading={processing === product.id} onClick={() => addItem(product.id, quantity)} className="flex-1">
                 <ShoppingCartIcon size={18} />
                 In mandje
             </Button>

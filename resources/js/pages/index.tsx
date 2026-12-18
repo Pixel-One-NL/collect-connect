@@ -3,7 +3,6 @@ import { Head } from '@inertiajs/react';
 import BasicParts from '@/components/Home/BasicParts';
 import FaqSection from '@/components/Home/FaqSection';
 import Hero from '@/components/Home/Hero';
-import NewsletterSection from '@/components/Home/NewsletterForm';
 import Promos from '@/components/Home/Promos';
 import SearchRoutes from '@/components/Home/SearchRoutes';
 import SeoSection from '@/components/Home/SeoSection';
@@ -21,12 +20,11 @@ export default function Home({ trendingProducts, popularCategories, stats, color
             <Hero stats={stats} />
             <SearchRoutes />
             <BasicParts products={products} categories={popularCategories} />
+            <ShopByColor colors={colors} />
             <SetCompleteBand />
             <Promos themes={minifigThemes} />
-            <ShopByColor colors={colors} />
             <UspBand />
             <FaqSection faqs={faqs} />
-            <NewsletterSection />
             <SeoSection />
         </>
     );

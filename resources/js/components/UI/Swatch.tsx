@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 
 type SwatchColor = { hex: string; name?: string; is_transparent?: boolean } | null | undefined;
 
-function swatchStyle(color: SwatchColor): CSSProperties {
+export function swatchStyle(color: SwatchColor): CSSProperties {
     const hex = color?.hex ? `#${color.hex.replace('#', '')}` : '#e3e8ef';
     const transparent = color?.is_transparent || color?.name?.toLowerCase().startsWith('trans');
 

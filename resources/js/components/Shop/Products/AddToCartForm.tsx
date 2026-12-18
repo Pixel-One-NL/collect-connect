@@ -18,10 +18,12 @@ export type AddToCartFormProps = {
     /** Show only the cart icon on the button. */
     compact?: boolean;
     className?: string;
+    /** Classes for the quantity field, e.g. to hide it on phones. */
+    fieldClassName?: string;
 };
 
 /** Quantity + "In mandje" button. Shows a short ✓ state after a successful add. */
-export default function AddToCartForm({ productId, stock, purchasable, name, defaultQuantity = 1, size = 'md', compact = false, className }: AddToCartFormProps) {
+export default function AddToCartForm({ productId, stock, purchasable, name, defaultQuantity = 1, size = 'md', compact = false, className, fieldClassName }: AddToCartFormProps) {
     const { addItem, processing } = useCart();
     const [quantity, setQuantity] = useState<number | null>(Math.min(defaultQuantity, Math.max(stock, 1)));
     const [added, setAdded] = useState(false);
@@ -55,7 +57,7 @@ export default function AddToCartForm({ productId, stock, purchasable, name, def
                 size={size}
                 hideButtons={size === 'sm'}
                 aria-label={`Aantal ${name}`}
-                className={size === 'sm' ? 'w-16' : 'w-28'}
+                className={cn(size === 'sm' ? 'w-14' : 'w-28', fieldClassName)}
             />
             <Button
                 type="submit"

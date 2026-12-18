@@ -1,7 +1,6 @@
 import Container from '@/components/Container';
 import FaqList from '@/components/Content/FaqList';
-import Button from '@/components/UI/Button';
-import Mascot from '@/components/UI/Mascot';
+import { LinkArrow } from '@/components/UI/SectionHeading';
 import { contact } from '@/routes';
 
 import type { HomeFaq } from './types';
@@ -13,20 +12,17 @@ export default function FaqSection({ faqs }: { faqs: HomeFaq[] }) {
     }
 
     return (
-        <section aria-labelledby="faq-title" className="py-14">
-            <Container className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-                <div className="flex flex-col items-start gap-3">
-                    <p className="eyebrow text-primary">Vragen</p>
+        <section id="veelgestelde-vragen" aria-labelledby="faq-title" className="scroll-mt-24 pt-14 pb-10">
+            <Container className="grid items-start gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr]">
+                <div className="flex flex-col items-start">
+                    <p className="eyebrow mb-1 text-primary">Vragen</p>
                     <h2 id="faq-title" className="text-h2 text-ink">
                         Veelgestelde vragen
                     </h2>
-                    <p className="text-body-lg text-text">Staat je vraag er niet tussen? We helpen je graag verder.</p>
-                    <Button as="link" href={contact.url()} variant="secondary">
-                        Neem contact op
-                    </Button>
-                    <Mascot name="ontdekker" width={200} height={200} decorative className="mt-4 hidden w-40 lg:block" />
+                    <p className="mt-1 mb-4 text-body-lg text-muted">Staat je vraag er niet bij? We helpen je graag verder.</p>
+                    <LinkArrow href={contact.url()}>Neem contact op</LinkArrow>
                 </div>
-                <FaqList faqs={faqs} />
+                <FaqList faqs={faqs} defaultOpenFirst />
             </Container>
         </section>
     );

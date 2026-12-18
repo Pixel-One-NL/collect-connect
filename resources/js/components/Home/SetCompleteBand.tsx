@@ -1,4 +1,4 @@
-import { router, usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 
 import Container from '@/components/Container';
@@ -8,9 +8,8 @@ import Mascot from '@/components/UI/Mascot';
 import Steps from '@/components/UI/Steps';
 import sets from '@/routes/sets';
 
-/** Yellow band: find your set and complete it. */
+/** Yellow band: find your set and complete it. The mascot stands on the band's bottom edge. */
 export default function SetCompleteBand() {
-    const { shop } = usePage().props;
     const [query, setQuery] = useState('');
 
     const submit = (event: FormEvent) => {
@@ -19,38 +18,40 @@ export default function SetCompleteBand() {
     };
 
     return (
-        <section aria-labelledby="set-complete-title" className="bg-yellow py-14">
-            <Container className="grid items-center gap-10 lg:grid-cols-[1fr_1fr_auto]">
+        <section id="set-compleet" aria-labelledby="set-complete-title" className="scroll-mt-24 overflow-hidden bg-yellow py-14">
+            <Container className="grid items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1fr)]">
                 <div>
-                    <p className="eyebrow mb-1 text-ink">Set compleet maken</p>
-                    <h2 id="set-complete-title" className="text-h2 text-ink">
-                        Mist er iets in je set?
+                    <p className="eyebrow mb-2 text-ink">Set compleet maken</p>
+                    <h2 id="set-complete-title" className="text-h2 text-ink sm:text-h1">
+                        Oude set van zolder gehaald? Maak ’m weer compleet.
                     </h2>
-                    <p className="mt-2 text-body-lg text-ink/80">Zoek je set op en zie direct welke onderdelen en minifiguren we op voorraad hebben.</p>
-                    <form role="search" onSubmit={submit} className="mt-5 flex gap-2">
+                    <p className="mt-3 text-body-lg text-ink/80">Vul je setnummer in en zie meteen welke onderdelen en minifiguren uit die set wij op voorraad hebben.</p>
+                    <form role="search" onSubmit={submit} className="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row">
                         <Input
                             type="search"
-                            label="Setnummer of naam"
+                            label="Setnummer of setnaam"
                             hideLabel
                             size="lg"
-                            placeholder="Setnummer of naam, bijv. 6080"
+                            placeholder="Setnummer of naam, bijv. 10497"
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
                             className="flex-1"
+                            inputClassName="border-transparent"
                         />
                         <Button type="submit" size="lg" variant="dark">
                             Zoek set
                         </Button>
                     </form>
                 </div>
+                <Mascot name="monteur" width={548} height={561} decorative className="order-first mx-auto w-36 lg:order-none lg:-mb-14 lg:w-64 lg:self-end" />
                 <Steps
+                    look="card"
                     items={[
-                        { title: 'Zoek je set', text: 'Op nummer of naam.' },
-                        { title: 'Kies wat je mist', text: 'Alle onderdelen op voorraad op een rij.' },
-                        { title: 'Bouwen maar', text: shop.sameDayCutoff ? `Vóór ${shop.sameDayCutoff} besteld, vandaag verzonden.` : 'Wij pakken je bestelling snel in.' },
+                        { title: 'Zoek je set', text: 'Het setnummer staat op de doos en in het bouwboekje.' },
+                        { title: 'Bekijk wat er bij hoort', text: 'Per onderdeel zie je kleur, prijs en voorraad.' },
+                        { title: 'Bestel alleen wat je mist', text: 'Geen hele set nodig: je betaalt per steentje.' },
                     ]}
                 />
-                <Mascot name="monteur" width={220} height={220} decorative className="hidden w-48 lg:block" />
             </Container>
         </section>
     );
