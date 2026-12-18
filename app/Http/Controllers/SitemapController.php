@@ -70,7 +70,7 @@ class SitemapController extends Controller
         return match ($type) {
             'products' => Product::query()->select('id'),
             'categories' => PartCategory::query()->select('id'),
-            'sets' => Set::query()->select('id'),
+            'sets' => Set::query()->withContents()->select('id'),
             'pages' => Page::query()->published()->select('id', 'slug'),
             'articles' => Article::query()->published()->select('id', 'slug'),
             default => throw new InvalidArgumentException('Unknown sitemap type.'),

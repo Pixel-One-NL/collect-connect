@@ -69,6 +69,8 @@ class SearchController extends Controller
             ->values();
 
         $sets = Set::search($query)
+            // Also guards against stale index entries for sets without contents.
+            ->query(fn ($sets) => $sets->withContents())
             ->take(20)
             ->get();
 

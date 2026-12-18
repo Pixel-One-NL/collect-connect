@@ -8,6 +8,7 @@ use App\Models\Concerns\HasCloudflareImage;
 use App\Models\Contracts\CloudflareImageable;
 use App\Models\Pivots\InventorySet;
 use Database\Factories\SetFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -45,6 +46,28 @@ class Set extends Model implements CloudflareImageable
         return $this->hasOne(Inventory::class)->ofMany(['version' => 'max', 'id' => 'max']);
     }
 
+    /**
+     * The inventory shown on the set page: the newest version that lists something,
+     * since Rebrickable sometimes publishes an empty newer version.
+     */
+    public function contentInventory(): ?Inventory
+    {
+        return $this->inventories()->withContents()->orderByDesc('version')->orderByDesc('id')->first()
+            ?? $this->latestInventory;
+    }
+
+    /**
+     * Sets with parts, minifigs or sub-sets. Rebrickable also lists books, key chains
+     * and other gear as "sets" without any contents; those are not shown in the shop.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeWithContents(Builder $query): Builder
+    {
+        return $query->whereHas('inventories', fn (Builder $inventory) => $inventory->withContents());
+    }
+
     /** @return HasMany<Inventory, $this> */
     public function inventories(): HasMany
     {
@@ -61,6 +84,14 @@ class Set extends Model implements CloudflareImageable
         return $this
             ->belongsToMany(Inventory::class, 'inventory_sets')
             ->using(InventorySet::class);
+    }
+
+    /**
+     * Keeps sets without contents out of the search index.
+     */
+    public function shouldBeSearchable(): bool
+    {
+        return $this->inventories()->withContents()->exists();
     }
 
     /**

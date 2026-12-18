@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Models\Pivots\InventoryMinifig;
 use App\Models\Pivots\InventoryPart;
 use App\Models\Pivots\InventorySet;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,24 @@ class Inventory extends Model
         'set_id',
         'version',
     ];
+
+    /**
+     * Inventories that list at least one part, minifig or sub-set.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeWithContents(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query): void {
+            foreach (['inventory_parts', 'inventory_minifigs', 'inventory_sets'] as $index => $table) {
+                $query->whereExists(
+                    fn ($contents) => $contents->selectRaw('1')->from($table)->whereColumn("{$table}.inventory_id", 'inventories.id'),
+                    $index === 0 ? 'and' : 'or',
+                );
+            }
+        });
+    }
 
     /**
      * @return BelongsTo<Set, $this>

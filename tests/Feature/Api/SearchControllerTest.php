@@ -6,6 +6,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\Color;
 use App\Models\Element;
+use App\Models\Inventory;
 use App\Models\Minifig;
 use App\Models\Part;
 use App\Models\Pivots\PartColor;
@@ -238,7 +239,9 @@ class SearchControllerTest extends TestCase
             'stock' => 2,
             'price' => 400,
         ]);
-        Set::factory()->create(['name' => 'Red Castle', 'set_num' => '375-1']);
+        $set = Set::factory()->create(['name' => 'Red Castle', 'set_num' => '375-1']);
+        Inventory::factory()->create(['set_id' => $set->id])->minifigs()->attach($minifig, ['quantity' => 1]);
+        Set::factory()->create(['name' => 'Red key chain', 'set_num' => '850000-1']);
 
         $this->getJson('/api/search?q=red')
             ->assertOk()

@@ -22,10 +22,11 @@ class SetController extends Controller
 {
     public function show(Request $request, Set $set): Response
     {
-        $set->load(['theme', 'latestInventory']);
+        $set->load('theme');
+        $inventory = $set->contentInventory();
         $categoryId = $request->integer('category_id') ?: null;
         $colorId = $request->integer('color_id') ?: null;
-        $inventoryId = $set->latestInventory?->id;
+        $inventoryId = $inventory?->id;
         $parts = InventoryPart::query()->where('inventory_id', $inventoryId)
             ->with(['part.partColors', 'color'])
             ->when($colorId, fn ($query) => $query->where('color_id', $colorId))
@@ -62,6 +63,7 @@ class SetController extends Controller
             'theme' => $set->theme?->name,
             'parts' => [...$parts->toArray(), 'data' => $partItems],
             'minifigs' => [...$minifigs->toArray(), 'data' => $minifigItems],
+            'subsets' => SetResource::collection($inventory?->sets()->orderBy('set_num')->get() ?? []),
             'in_stock_parts' => $items->filter(fn (array $item): bool => $item['stock'] > 0)->values(),
             'out_of_stock_parts' => $items->filter(fn (array $item): bool => $item['stock'] <= 0)->values(),
             'filters' => [

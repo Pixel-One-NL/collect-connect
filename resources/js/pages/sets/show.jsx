@@ -2,6 +2,7 @@ import Pagination from '../../components/UI/Pagination';
 import { router } from '@inertiajs/react';
 import Container from '../../components/Container';
 import SingleInlineProduct from '../../components/Shop/Products/SingleInlineProduct.jsx';
+import SetCard from '../../components/Shop/Sets/SetCard';
 
 /**
  * @param {Object} props
@@ -9,7 +10,7 @@ import SingleInlineProduct from '../../components/Shop/Products/SingleInlineProd
  * @param {Array} props.in_stock_parts
  * @param {Array} props.out_of_stock_parts
  */
-export default function SetPage({ set: { data: set }, in_stock_parts, out_of_stock_parts, filters, active, theme, parts, minifigs }) {
+export default function SetPage({ set: { data: set }, in_stock_parts, out_of_stock_parts, filters, active, theme, parts, minifigs, subsets }) {
     function updateFilter(key, value) {
         router.get(set.url, { ...active, [key]: value || undefined }, { preserveState: true, preserveScroll: true });
     }
@@ -58,6 +59,12 @@ export default function SetPage({ set: { data: set }, in_stock_parts, out_of_sto
                 </label>)}
             </div>
             {(active?.category_id || active?.color_id) && <button onClick={() => router.get(set.url)} className="min-h-11 text-primary underline">Filters wissen</button>}
+            {subsets?.data?.length > 0 && <section className="mt-10">
+                <h2 className="text-xl font-semibold">Sets in deze bundel <span className="text-base font-normal text-gray-600">({subsets.data.length})</span></h2>
+                <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] gap-3">
+                    {subsets.data.map((subset) => <SetCard key={subset.id} set={subset} compact />)}
+                </div>
+            </section>}
             {[["Onderdelen", parts], ["Minifiguren", minifigs]].map(([label, listing]) => <section key={label} className="mt-10">
                 <h2 className="text-xl font-semibold">{label} <span className="text-base font-normal text-gray-600">({listing?.total ?? 0})</span></h2>
                 {!listing?.data?.length && <p className="mt-4 text-gray-600">Geen {label.toLowerCase()} gevonden voor deze selectie.</p>}
