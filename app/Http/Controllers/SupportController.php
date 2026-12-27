@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Content\Placeholders;
 use App\Http\Requests\TrackOrderRequest;
 use App\Models\Faq;
 use App\Models\FaqCategory;
@@ -33,7 +34,7 @@ class SupportController extends Controller
                     'name' => $category->name,
                     'slug' => $category->slug,
                     'description' => $category->description,
-                    'faqs' => $category->faqs->where('is_published', true)->map(fn (Faq $faq): array => $faq->toStorefront())->values()->all(),
+                    'faqs' => $category->faqs->where('is_published', true)->map(Placeholders::faq(...))->values()->all(),
                 ])
                 ->values()
                 ->all(),

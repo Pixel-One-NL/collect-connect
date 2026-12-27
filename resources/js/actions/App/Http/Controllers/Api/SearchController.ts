@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\SearchController::__invoke
-* @see app/Http/Controllers/Api/SearchController.php:31
+* @see app/Http/Controllers/Api/SearchController.php:34
 * @route '/api/search'
 */
 const SearchController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SearchController.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\SearchController::__invoke
-* @see app/Http/Controllers/Api/SearchController.php:31
+* @see app/Http/Controllers/Api/SearchController.php:34
 * @route '/api/search'
 */
 SearchController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SearchController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\SearchController::__invoke
-* @see app/Http/Controllers/Api/SearchController.php:31
+* @see app/Http/Controllers/Api/SearchController.php:34
 * @route '/api/search'
 */
 SearchController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SearchController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Api\SearchController::__invoke
-* @see app/Http/Controllers/Api/SearchController.php:31
+* @see app/Http/Controllers/Api/SearchController.php:34
 * @route '/api/search'
 */
 SearchController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

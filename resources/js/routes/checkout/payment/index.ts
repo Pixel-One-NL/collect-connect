@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import simulateF8fcc6 from './simulate'
 /**
 * @see \App\Http\Controllers\PaymentSimulationController::simulate
-* @see app/Http/Controllers/PaymentSimulationController.php:22
+* @see app/Http/Controllers/PaymentSimulationController.php:24
 * @route '/checkout/betaling/{order}'
 */
 export const simulate = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ simulate.definition = {
 
 /**
 * @see \App\Http\Controllers\PaymentSimulationController::simulate
-* @see app/Http/Controllers/PaymentSimulationController.php:22
+* @see app/Http/Controllers/PaymentSimulationController.php:24
 * @route '/checkout/betaling/{order}'
 */
 simulate.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -50,7 +50,7 @@ simulate.url = (args: { order: number | { id: number } } | [order: number | { id
 
 /**
 * @see \App\Http\Controllers\PaymentSimulationController::simulate
-* @see app/Http/Controllers/PaymentSimulationController.php:22
+* @see app/Http/Controllers/PaymentSimulationController.php:24
 * @route '/checkout/betaling/{order}'
 */
 simulate.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ simulate.get = (args: { order: number | { id: number } } | [order: number | { id
 
 /**
 * @see \App\Http\Controllers\PaymentSimulationController::simulate
-* @see app/Http/Controllers/PaymentSimulationController.php:22
+* @see app/Http/Controllers/PaymentSimulationController.php:24
 * @route '/checkout/betaling/{order}'
 */
 simulate.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

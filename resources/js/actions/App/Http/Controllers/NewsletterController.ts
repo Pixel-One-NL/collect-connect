@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\NewsletterController::store
-* @see app/Http/Controllers/NewsletterController.php:17
+* @see app/Http/Controllers/NewsletterController.php:23
 * @route '/nieuwsbrief'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::store
-* @see app/Http/Controllers/NewsletterController.php:17
+* @see app/Http/Controllers/NewsletterController.php:23
 * @route '/nieuwsbrief'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::store
-* @see app/Http/Controllers/NewsletterController.php:17
+* @see app/Http/Controllers/NewsletterController.php:23
 * @route '/nieuwsbrief'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\NewsletterController::unsubscribe
-* @see app/Http/Controllers/NewsletterController.php:36
+* @see app/Http/Controllers/NewsletterController.php:42
 * @route '/nieuwsbrief/afmelden'
 */
 export const unsubscribe = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -50,7 +50,7 @@ unsubscribe.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::unsubscribe
-* @see app/Http/Controllers/NewsletterController.php:36
+* @see app/Http/Controllers/NewsletterController.php:42
 * @route '/nieuwsbrief/afmelden'
 */
 unsubscribe.url = (options?: RouteQueryOptions) => {
@@ -59,7 +59,7 @@ unsubscribe.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::unsubscribe
-* @see app/Http/Controllers/NewsletterController.php:36
+* @see app/Http/Controllers/NewsletterController.php:42
 * @route '/nieuwsbrief/afmelden'
 */
 unsubscribe.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -69,7 +69,7 @@ unsubscribe.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\NewsletterController::unsubscribe
-* @see app/Http/Controllers/NewsletterController.php:36
+* @see app/Http/Controllers/NewsletterController.php:42
 * @route '/nieuwsbrief/afmelden'
 */
 unsubscribe.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -79,7 +79,7 @@ unsubscribe.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\NewsletterController::requestUnsubscribe
-* @see app/Http/Controllers/NewsletterController.php:41
+* @see app/Http/Controllers/NewsletterController.php:50
 * @route '/nieuwsbrief/afmelden'
 */
 export const requestUnsubscribe = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ requestUnsubscribe.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::requestUnsubscribe
-* @see app/Http/Controllers/NewsletterController.php:41
+* @see app/Http/Controllers/NewsletterController.php:50
 * @route '/nieuwsbrief/afmelden'
 */
 requestUnsubscribe.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ requestUnsubscribe.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::requestUnsubscribe
-* @see app/Http/Controllers/NewsletterController.php:41
+* @see app/Http/Controllers/NewsletterController.php:50
 * @route '/nieuwsbrief/afmelden'
 */
 requestUnsubscribe.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ requestUnsubscribe.post = (options?: RouteQueryOptions): RouteDefinition<'post'>
 
 /**
 * @see \App\Http\Controllers\NewsletterController::confirmUnsubscribe
-* @see app/Http/Controllers/NewsletterController.php:46
+* @see app/Http/Controllers/NewsletterController.php:69
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 export const confirmUnsubscribe = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -128,7 +128,7 @@ confirmUnsubscribe.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::confirmUnsubscribe
-* @see app/Http/Controllers/NewsletterController.php:46
+* @see app/Http/Controllers/NewsletterController.php:69
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 confirmUnsubscribe.url = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -161,7 +161,7 @@ confirmUnsubscribe.url = (args: { subscriber: number | { id: number } } | [subsc
 
 /**
 * @see \App\Http\Controllers\NewsletterController::confirmUnsubscribe
-* @see app/Http/Controllers/NewsletterController.php:46
+* @see app/Http/Controllers/NewsletterController.php:69
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 confirmUnsubscribe.get = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -171,7 +171,7 @@ confirmUnsubscribe.get = (args: { subscriber: number | { id: number } } | [subsc
 
 /**
 * @see \App\Http\Controllers\NewsletterController::confirmUnsubscribe
-* @see app/Http/Controllers/NewsletterController.php:46
+* @see app/Http/Controllers/NewsletterController.php:69
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 confirmUnsubscribe.head = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -181,7 +181,7 @@ confirmUnsubscribe.head = (args: { subscriber: number | { id: number } } | [subs
 
 /**
 * @see \App\Http\Controllers\NewsletterController::destroy
-* @see app/Http/Controllers/NewsletterController.php:51
+* @see app/Http/Controllers/NewsletterController.php:78
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 export const destroy = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::destroy
-* @see app/Http/Controllers/NewsletterController.php:51
+* @see app/Http/Controllers/NewsletterController.php:78
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 destroy.url = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -229,7 +229,7 @@ destroy.url = (args: { subscriber: number | { id: number } } | [subscriber: numb
 
 /**
 * @see \App\Http\Controllers\NewsletterController::destroy
-* @see app/Http/Controllers/NewsletterController.php:51
+* @see app/Http/Controllers/NewsletterController.php:78
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 destroy.post = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

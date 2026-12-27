@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
 import { useState } from 'react';
 
@@ -24,6 +24,8 @@ type Props = {
 const MESSAGE_MAX = 3000;
 
 export default function Contact({ subjects, subject, prefill }: Props) {
+    const { shop } = usePage().props;
+    const hasOtherOptions = Boolean(shop.contact.email || shop.contact.phone);
     const [sent, setSent] = useState(false);
     const form = useForm({ ...prefill, subject: subject ?? '', order_number: '', message: '', privacy: false, website: '' });
     const asksForOrder = form.data.subject === 'bestelling' || form.data.subject === 'retour';
@@ -142,12 +144,14 @@ export default function Contact({ subjects, subject, prefill }: Props) {
                         </form>
                     )}
                 </Card>
-                <aside className="flex flex-col gap-4">
-                    <Card padded className="flex flex-col gap-4">
-                        <h2 className="text-h3 text-ink">Andere manieren</h2>
-                        <ContactOptions withForm={false} />
-                    </Card>
-                </aside>
+                {hasOtherOptions && (
+                    <aside className="flex flex-col gap-4">
+                        <Card padded className="flex flex-col gap-4">
+                            <h2 className="text-h3 text-ink">Andere manieren</h2>
+                            <ContactOptions withForm={false} />
+                        </Card>
+                    </aside>
+                )}
             </Container>
         </>
     );

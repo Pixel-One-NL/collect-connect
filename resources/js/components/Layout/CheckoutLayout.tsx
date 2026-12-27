@@ -10,6 +10,7 @@ import { TooltipProvider } from '@/components/UI/Tooltip';
 import { contact } from '@/routes';
 import pages from '@/routes/pages';
 
+import { WithdrawalLink } from './Footer';
 import Logo from './Logo';
 
 /** Distraction-free shell for checkout and order confirmation. */
@@ -49,16 +50,20 @@ export default function CheckoutLayout({ children }: { children: ReactNode }) {
                                 © {new Date().getFullYear()} {shop.name}
                                 {shop.company.coc_number && ` · KvK ${shop.company.coc_number}`}
                             </span>
-                            <span className="flex gap-4">
+                            <span className="flex flex-wrap gap-x-4 gap-y-2">
                                 <Link href={pages.show('algemene-voorwaarden')} className="hover:text-primary">
                                     Algemene voorwaarden
                                 </Link>
                                 <Link href={pages.show('privacy')} className="hover:text-primary">
                                     Privacy
                                 </Link>
+                                <Link href={pages.show('cookies')} className="hover:text-primary">
+                                    Cookies
+                                </Link>
                                 <Link href={contact()} className="hover:text-primary">
                                     Klantenservice
                                 </Link>
+                                <WithdrawalLink />
                             </span>
                         </Container>
                     </footer>

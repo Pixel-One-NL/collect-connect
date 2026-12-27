@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Account\OrderController::index
-* @see app/Http/Controllers/Account/OrderController.php:17
+* @see app/Http/Controllers/Account/OrderController.php:18
 * @route '/account/orders'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::index
-* @see app/Http/Controllers/Account/OrderController.php:17
+* @see app/Http/Controllers/Account/OrderController.php:18
 * @route '/account/orders'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::index
-* @see app/Http/Controllers/Account/OrderController.php:17
+* @see app/Http/Controllers/Account/OrderController.php:18
 * @route '/account/orders'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::index
-* @see app/Http/Controllers/Account/OrderController.php:17
+* @see app/Http/Controllers/Account/OrderController.php:18
 * @route '/account/orders'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::show
-* @see app/Http/Controllers/Account/OrderController.php:30
+* @see app/Http/Controllers/Account/OrderController.php:31
 * @route '/account/orders/{order}'
 */
 export const show = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::show
-* @see app/Http/Controllers/Account/OrderController.php:30
+* @see app/Http/Controllers/Account/OrderController.php:31
 * @route '/account/orders/{order}'
 */
 show.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -93,7 +93,7 @@ show.url = (args: { order: number | { id: number } } | [order: number | { id: nu
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::show
-* @see app/Http/Controllers/Account/OrderController.php:30
+* @see app/Http/Controllers/Account/OrderController.php:31
 * @route '/account/orders/{order}'
 */
 show.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -103,7 +103,7 @@ show.get = (args: { order: number | { id: number } } | [order: number | { id: nu
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::show
-* @see app/Http/Controllers/Account/OrderController.php:30
+* @see app/Http/Controllers/Account/OrderController.php:31
 * @route '/account/orders/{order}'
 */
 show.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -113,7 +113,7 @@ show.head = (args: { order: number | { id: number } } | [order: number | { id: n
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::summary
-* @see app/Http/Controllers/Account/OrderController.php:55
+* @see app/Http/Controllers/Account/OrderController.php:56
 * @route '/account/orders/{order}/summary'
 */
 export const summary = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -128,7 +128,7 @@ summary.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::summary
-* @see app/Http/Controllers/Account/OrderController.php:55
+* @see app/Http/Controllers/Account/OrderController.php:56
 * @route '/account/orders/{order}/summary'
 */
 summary.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -161,7 +161,7 @@ summary.url = (args: { order: number | { id: number } } | [order: number | { id:
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::summary
-* @see app/Http/Controllers/Account/OrderController.php:55
+* @see app/Http/Controllers/Account/OrderController.php:56
 * @route '/account/orders/{order}/summary'
 */
 summary.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -171,7 +171,7 @@ summary.get = (args: { order: number | { id: number } } | [order: number | { id:
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::summary
-* @see app/Http/Controllers/Account/OrderController.php:55
+* @see app/Http/Controllers/Account/OrderController.php:56
 * @route '/account/orders/{order}/summary'
 */
 summary.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -181,7 +181,7 @@ summary.head = (args: { order: number | { id: number } } | [order: number | { id
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::invoice
-* @see app/Http/Controllers/Account/OrderController.php:41
+* @see app/Http/Controllers/Account/OrderController.php:42
 * @route '/account/orders/{order}/invoice'
 */
 export const invoice = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -196,7 +196,7 @@ invoice.definition = {
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::invoice
-* @see app/Http/Controllers/Account/OrderController.php:41
+* @see app/Http/Controllers/Account/OrderController.php:42
 * @route '/account/orders/{order}/invoice'
 */
 invoice.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -229,7 +229,7 @@ invoice.url = (args: { order: number | { id: number } } | [order: number | { id:
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::invoice
-* @see app/Http/Controllers/Account/OrderController.php:41
+* @see app/Http/Controllers/Account/OrderController.php:42
 * @route '/account/orders/{order}/invoice'
 */
 invoice.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -239,7 +239,7 @@ invoice.get = (args: { order: number | { id: number } } | [order: number | { id:
 
 /**
 * @see \App\Http\Controllers\Account\OrderController::invoice
-* @see app/Http/Controllers/Account/OrderController.php:41
+* @see app/Http/Controllers/Account/OrderController.php:42
 * @route '/account/orders/{order}/invoice'
 */
 invoice.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

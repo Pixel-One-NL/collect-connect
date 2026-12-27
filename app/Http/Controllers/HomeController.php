@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Content\Placeholders;
 use App\Domain\Minifig\Queries\MinifigThemeQuery;
 use App\Domain\Product\Queries\TrendingProductsQuery;
 use App\Http\Resources\Product\ProductResource;
@@ -37,7 +38,7 @@ class HomeController extends Controller
             'stats' => fn (): array => $this->stats(),
             'colors' => fn (): array => $this->colors(),
             'faqs' => fn (): array => Faq::query()->published()->where('is_featured', true)->with('category')->orderBy('sort_order')->limit(6)->get()
-                ->map(fn (Faq $faq): array => $faq->toStorefront())->values()->all(),
+                ->map(Placeholders::faq(...))->values()->all(),
             'minifigThemes' => fn (): array => collect(MinifigThemeQuery::available())->whereNull('parent_id')->take(5)->values()->all(),
         ]);
     }

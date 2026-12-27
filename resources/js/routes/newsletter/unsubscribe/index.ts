@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\NewsletterController::request
-* @see app/Http/Controllers/NewsletterController.php:41
+* @see app/Http/Controllers/NewsletterController.php:50
 * @route '/nieuwsbrief/afmelden'
 */
 export const request = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ request.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::request
-* @see app/Http/Controllers/NewsletterController.php:41
+* @see app/Http/Controllers/NewsletterController.php:50
 * @route '/nieuwsbrief/afmelden'
 */
 request.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ request.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::request
-* @see app/Http/Controllers/NewsletterController.php:41
+* @see app/Http/Controllers/NewsletterController.php:50
 * @route '/nieuwsbrief/afmelden'
 */
 request.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ request.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\NewsletterController::confirm
-* @see app/Http/Controllers/NewsletterController.php:46
+* @see app/Http/Controllers/NewsletterController.php:69
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 export const confirm = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -50,7 +50,7 @@ confirm.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::confirm
-* @see app/Http/Controllers/NewsletterController.php:46
+* @see app/Http/Controllers/NewsletterController.php:69
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 confirm.url = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -83,7 +83,7 @@ confirm.url = (args: { subscriber: number | { id: number } } | [subscriber: numb
 
 /**
 * @see \App\Http\Controllers\NewsletterController::confirm
-* @see app/Http/Controllers/NewsletterController.php:46
+* @see app/Http/Controllers/NewsletterController.php:69
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 confirm.get = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -93,7 +93,7 @@ confirm.get = (args: { subscriber: number | { id: number } } | [subscriber: numb
 
 /**
 * @see \App\Http\Controllers\NewsletterController::confirm
-* @see app/Http/Controllers/NewsletterController.php:46
+* @see app/Http/Controllers/NewsletterController.php:69
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 confirm.head = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -103,7 +103,7 @@ confirm.head = (args: { subscriber: number | { id: number } } | [subscriber: num
 
 /**
 * @see \App\Http\Controllers\NewsletterController::destroy
-* @see app/Http/Controllers/NewsletterController.php:51
+* @see app/Http/Controllers/NewsletterController.php:78
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 export const destroy = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -118,7 +118,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::destroy
-* @see app/Http/Controllers/NewsletterController.php:51
+* @see app/Http/Controllers/NewsletterController.php:78
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 destroy.url = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -151,7 +151,7 @@ destroy.url = (args: { subscriber: number | { id: number } } | [subscriber: numb
 
 /**
 * @see \App\Http\Controllers\NewsletterController::destroy
-* @see app/Http/Controllers/NewsletterController.php:51
+* @see app/Http/Controllers/NewsletterController.php:78
 * @route '/nieuwsbrief/afmelden/{subscriber}'
 */
 destroy.post = (args: { subscriber: number | { id: number } } | [subscriber: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

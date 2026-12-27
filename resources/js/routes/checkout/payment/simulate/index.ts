@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\PaymentSimulationController::store
-* @see app/Http/Controllers/PaymentSimulationController.php:41
+* @see app/Http/Controllers/PaymentSimulationController.php:43
 * @route '/checkout/betaling/{order}'
 */
 export const store = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\PaymentSimulationController::store
-* @see app/Http/Controllers/PaymentSimulationController.php:41
+* @see app/Http/Controllers/PaymentSimulationController.php:43
 * @route '/checkout/betaling/{order}'
 */
 store.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ store.url = (args: { order: number | { id: number } } | [order: number | { id: n
 
 /**
 * @see \App\Http\Controllers\PaymentSimulationController::store
-* @see app/Http/Controllers/PaymentSimulationController.php:41
+* @see app/Http/Controllers/PaymentSimulationController.php:43
 * @route '/checkout/betaling/{order}'
 */
 store.post = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

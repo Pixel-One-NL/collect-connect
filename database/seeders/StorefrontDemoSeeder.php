@@ -7,11 +7,8 @@ namespace Database\Seeders;
 use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\Color;
-use App\Models\Faq;
-use App\Models\FaqCategory;
 use App\Models\Inventory;
 use App\Models\Minifig;
-use App\Models\Page;
 use App\Models\Part;
 use App\Models\PartCategory;
 use App\Models\Product;
@@ -20,6 +17,7 @@ use App\Models\Theme;
 use App\Models\TrendingProduct;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 
 /**
  * Realistic storefront data for local previews (`php artisan db:seed --class=StorefrontDemoSeeder`).
@@ -143,52 +141,7 @@ class StorefrontDemoSeeder extends Seeder
             );
         }
 
-        Page::query()->firstOrCreate(['slug' => 'verzending'], [
-            'title' => 'Verzending',
-            'is_published' => true,
-            'blocks' => [
-                ['type' => 'toc', 'data' => ['enabled' => true]],
-                ['type' => 'heading', 'data' => ['text' => 'Verzendkosten']],
-                ['type' => 'table', 'data' => ['caption' => 'Prijzen inclusief btw.', 'headers' => ['Land', 'Brievenbus', 'Pakket'], 'rows' => [['cells' => ['Nederland', '€ 4,95', '€ 6,95']], ['cells' => ['België', '€ 7,95', '€ 9,95']]]]],
-                ['type' => 'callout', 'data' => ['tone' => 'success', 'title' => 'Gratis verzending', 'text' => 'Vanaf € 25 verzenden we gratis binnen Nederland en België.']],
-                ['type' => 'html', 'data' => ['html' => '<h2>Levertijd</h2><p>Op werkdagen voor 16:00 besteld, is dezelfde dag verzonden.</p>']],
-                ['type' => 'faq', 'data' => ['title' => 'Vragen over verzenden', 'faq_category_id' => null]],
-                ['type' => 'cta', 'data' => ['title' => 'Nog een vraag?', 'text' => 'We helpen je graag verder.', 'button_label' => 'Neem contact op', 'button_url' => '/contact']],
-            ],
-        ]);
-
-        $this->seedFaqs();
-    }
-
-    /**
-     * Featured questions for the home page and the customer service hub.
-     */
-    private function seedFaqs(): void
-    {
-        $faqs = [
-            'Bestellen' => [
-                ['Zijn het originele LEGO® onderdelen?', '<p>Ja. We verkopen alleen originele, nieuwe LEGO® onderdelen en minifiguren.</p>'],
-                ['Waar vind ik het onderdeelnummer?', '<p>Het nummer staat in reliëf op het steentje, vaak aan de onderkant. Je vindt het ook achterin de bouwinstructie.</p>'],
-            ],
-            'Verzenden' => [
-                ['Hoe snel wordt mijn bestelling verzonden?', '<p>Bestellingen die op werkdagen voor de cut-off binnenkomen, versturen we dezelfde dag.</p>'],
-                ['Naar welke landen verzenden jullie?', '<p>We verzenden naar Nederland en België.</p>'],
-            ],
-            'Retouren' => [
-                ['Kan ik mijn bestelling retourneren?', '<p>Ja, binnen de bedenktijd. Neem contact op en we regelen het.</p>'],
-            ],
-        ];
-
-        foreach (array_keys($faqs) as $order => $name) {
-            $category = FaqCategory::query()->firstOrCreate(['slug' => str($name)->slug()->toString()], ['name' => $name, 'sort_order' => $order]);
-
-            foreach ($faqs[$name] as $index => [$question, $answer]) {
-                Faq::query()->firstOrCreate(
-                    ['question' => $question],
-                    ['faq_category_id' => $category->id, 'answer' => $answer, 'sort_order' => $index, 'is_featured' => true, 'is_published' => true],
-                );
-            }
-        }
+        Artisan::call('content:install');
     }
 
     private function stock(): int

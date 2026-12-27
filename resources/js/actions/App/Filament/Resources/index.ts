@@ -9,10 +9,12 @@ import Orders from './Orders'
 import Pages from './Pages'
 import PartCategoryGroups from './PartCategoryGroups'
 import Parts from './Parts'
+import ShippingMethods from './ShippingMethods'
 import StockNotifications from './StockNotifications'
 import SyncRuns from './SyncRuns'
 import TrendingProducts from './TrendingProducts'
 import Users from './Users'
+import Withdrawals from './Withdrawals'
 
 const Resources = {
     ArticleCategories: Object.assign(ArticleCategories, ArticleCategories),
@@ -26,10 +28,12 @@ const Resources = {
     Pages: Object.assign(Pages, Pages),
     PartCategoryGroups: Object.assign(PartCategoryGroups, PartCategoryGroups),
     Parts: Object.assign(Parts, Parts),
+    ShippingMethods: Object.assign(ShippingMethods, ShippingMethods),
     StockNotifications: Object.assign(StockNotifications, StockNotifications),
     SyncRuns: Object.assign(SyncRuns, SyncRuns),
     TrendingProducts: Object.assign(TrendingProducts, TrendingProducts),
     Users: Object.assign(Users, Users),
+    Withdrawals: Object.assign(Withdrawals, Withdrawals),
 }
 
 export default Resources

@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../
 import stripe from './stripe'
 /**
 * @see \App\Http\Controllers\Api\SearchController::__invoke
-* @see app/Http/Controllers/Api/SearchController.php:31
+* @see app/Http/Controllers/Api/SearchController.php:34
 * @route '/api/search'
 */
 export const search = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ search.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\SearchController::__invoke
-* @see app/Http/Controllers/Api/SearchController.php:31
+* @see app/Http/Controllers/Api/SearchController.php:34
 * @route '/api/search'
 */
 search.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ search.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\SearchController::__invoke
-* @see app/Http/Controllers/Api/SearchController.php:31
+* @see app/Http/Controllers/Api/SearchController.php:34
 * @route '/api/search'
 */
 search.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +36,7 @@ search.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\SearchController::__invoke
-* @see app/Http/Controllers/Api/SearchController.php:31
+* @see app/Http/Controllers/Api/SearchController.php:34
 * @route '/api/search'
 */
 search.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../
 import unsubscribeAffe48 from './unsubscribe'
 /**
 * @see \App\Http\Controllers\NewsletterController::store
-* @see app/Http/Controllers/NewsletterController.php:17
+* @see app/Http/Controllers/NewsletterController.php:23
 * @route '/nieuwsbrief'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -17,7 +17,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::store
-* @see app/Http/Controllers/NewsletterController.php:17
+* @see app/Http/Controllers/NewsletterController.php:23
 * @route '/nieuwsbrief'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::store
-* @see app/Http/Controllers/NewsletterController.php:17
+* @see app/Http/Controllers/NewsletterController.php:23
 * @route '/nieuwsbrief'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -36,7 +36,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\NewsletterController::unsubscribe
-* @see app/Http/Controllers/NewsletterController.php:36
+* @see app/Http/Controllers/NewsletterController.php:42
 * @route '/nieuwsbrief/afmelden'
 */
 export const unsubscribe = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -51,7 +51,7 @@ unsubscribe.definition = {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::unsubscribe
-* @see app/Http/Controllers/NewsletterController.php:36
+* @see app/Http/Controllers/NewsletterController.php:42
 * @route '/nieuwsbrief/afmelden'
 */
 unsubscribe.url = (options?: RouteQueryOptions) => {
@@ -60,7 +60,7 @@ unsubscribe.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\NewsletterController::unsubscribe
-* @see app/Http/Controllers/NewsletterController.php:36
+* @see app/Http/Controllers/NewsletterController.php:42
 * @route '/nieuwsbrief/afmelden'
 */
 unsubscribe.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -70,7 +70,7 @@ unsubscribe.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\NewsletterController::unsubscribe
-* @see app/Http/Controllers/NewsletterController.php:36
+* @see app/Http/Controllers/NewsletterController.php:42
 * @route '/nieuwsbrief/afmelden'
 */
 unsubscribe.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

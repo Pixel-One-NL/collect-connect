@@ -25,7 +25,7 @@ const TOPICS: { title: string; text: string; href: string; icon: ReactNode }[] =
     { title: 'Bestelling volgen', text: 'Bekijk waar je pakket is.', href: '#bestelling-volgen', icon: <PackageIcon size={22} aria-hidden="true" /> },
     { title: 'Verzending', text: 'Kosten, levertijd en landen.', href: pages.show.url('verzending'), icon: <TruckIcon size={22} aria-hidden="true" /> },
     { title: 'Retourneren', text: 'Zo stuur je iets terug.', href: pages.show.url('retourneren'), icon: <ArrowUUpLeftIcon size={22} aria-hidden="true" /> },
-    { title: 'Betalen', text: 'Betaalmethoden en facturen.', href: '#veelgestelde-vragen', icon: <CreditCardIcon size={22} aria-hidden="true" /> },
+    { title: 'Betalen', text: 'Betaalmethoden en facturen.', href: '#betalen', icon: <CreditCardIcon size={22} aria-hidden="true" /> },
 ];
 
 /** Case-insensitive match on question and answer text. */
@@ -74,7 +74,8 @@ export default function Support({ categories }: { categories: FaqCategory[] }) {
                         {TOPICS.map((topic) => (
                             <li key={topic.title}>
                                 <Link
-                                    href={topic.href}
+                                    // Falls back to all questions when the payment category has none.
+                                    href={topic.href === '#betalen' && !categories.some((category) => category.slug === 'betalen') ? '#veelgestelde-vragen' : topic.href}
                                     className="flex h-full items-start gap-3 rounded-lg border border-line bg-surface p-4 shadow-card transition-[box-shadow,transform,border-color] duration-(--duration-base) hover:-translate-y-0.5 hover:border-tint-line hover:shadow-raised"
                                 >
                                     <IconTile>{topic.icon}</IconTile>

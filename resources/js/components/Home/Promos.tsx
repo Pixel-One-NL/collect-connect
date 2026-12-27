@@ -54,7 +54,7 @@ export default function Promos({ themes }: { themes: HomeTheme[] }) {
                     figure={<Mascot name="astronaut" width={348} height={400} decorative className="hidden w-28 shrink-0 sm:block lg:w-32" />}
                 />
                 <Promo
-                    title="Sets"
+                    title="Onderdelen per set"
                     text="Zoek een set op nummer of naam en bekijk welke onderdelen erin zitten."
                     className="bg-surface-soft"
                     action={

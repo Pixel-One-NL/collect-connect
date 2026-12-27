@@ -16,6 +16,7 @@ import colors from '@/routes/colors';
 import pages from '@/routes/pages';
 import sets from '@/routes/sets';
 import support from '@/routes/support';
+import withdrawal from '@/routes/withdrawal';
 
 import Logo from './Logo';
 
@@ -63,7 +64,6 @@ function useColumns(): FooterColumn[] {
                         { label: 'Shop op kleur', href: colors.index().url },
                         { label: 'Set compleet maken', href: sets.index().url },
                         { label: 'Minifiguren', href: catalog.minifigs().url },
-                        { label: 'Sets', href: sets.index().url },
                         { label: 'Nieuw binnen', href: catalog.new().url },
                     ]}
                 />
@@ -75,9 +75,9 @@ function useColumns(): FooterColumn[] {
                 <LinkList
                     links={[
                         { label: 'Mijn account', href: auth.user ? account().url : login().url },
-                        { label: 'Bestelstatus', href: support.index().url },
+                        { label: 'Bestelstatus', href: `${support.index().url}#bestelling-volgen` },
                         { label: 'Verzending', href: pages.show('verzending').url },
-                        { label: 'Retourneren', href: pages.show('retourneren').url },
+                        { label: 'Retourneren & herroepen', href: pages.show('retourneren').url },
                         { label: 'Veelgestelde vragen', href: support.index().url },
                     ]}
                 />
@@ -148,6 +148,15 @@ export function PaymentBadges({ onDark = false }: { onDark?: boolean }) {
     );
 }
 
+/** Statutory withdrawal function: visible on every page, checkout included. */
+export function WithdrawalLink() {
+    return (
+        <Link href={withdrawal.create().url} className="font-semibold text-ink underline underline-offset-2 hover:text-primary">
+            Hier de overeenkomst ontbinden
+        </Link>
+    );
+}
+
 /** Blue sign-up card that opens the footer on every page. */
 function NewsletterCard() {
     return (
@@ -182,7 +191,7 @@ export default function Footer() {
                     <div className="flex flex-col items-start gap-4">
                         <Logo size="lg" />
                         <p className="max-w-xs text-body text-text">
-                            Losse LEGO® onderdelen, minifiguren en sets, per stuk te bestellen. Voor bouwers, verzamelaars en iedereen die een steentje mist.
+                            Losse LEGO® onderdelen en minifiguren, per stuk te bestellen. Voor bouwers, verzamelaars en iedereen die een steentje mist.
                         </p>
                     </div>
 
@@ -212,6 +221,10 @@ export default function Footer() {
                         <Link href={pages.show('privacy').url} className={linkClasses}>
                             Privacyverklaring
                         </Link>
+                        <Link href={pages.show('cookies').url} className={linkClasses}>
+                            Cookies
+                        </Link>
+                        <WithdrawalLink />
                         {company && <span>{company}</span>}
                     </nav>
                 </div>
