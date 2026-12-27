@@ -35,6 +35,8 @@ services:
           USER_ID: ${USER_ID:-1000}
           GROUP_ID: ${GROUP_ID:-1000}
       command: ["php", "artisan", "queue:work", "--queue=default", "--tries=3", "--timeout=1800", "--max-time=3600"]
+      environment:
+        PHP_MEMORY_LIMIT: 1024M
       restart: unless-stopped
       volumes:
         - ./:/var/www/html

@@ -45,7 +45,17 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
      */
     protected array $syncedProductIds = [];
 
+    /**
+     * Products saved in this run, to update in the search index afterwards.
+     *
+     * @var list<int>
+     */
+    protected array $changedProductIds = [];
+
     public int $timeout = 1800;
+
+    /** Seconds until the lock expires by itself, or a killed worker would block this job forever. */
+    public int $uniqueFor = 3600;
 
     public int $tries = 3;
 
@@ -136,26 +146,31 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
                 Part::class,
             );
 
-            DB::transaction(function () use ($consolidated, $partIds, $minifigIds, $snapshotStarted, &$stats): void {
-                // An imported order is not proof that Bricqer has deducted stock.
-                // Keep local holds through open/processing states; picker completion
-                // must precede the snapshot before handing inventory ownership back.
-                Order::query()->where('stock_held', true)->whereNotNull('exported_at')
-                    ->where('exported_at', '<', $snapshotStarted)->where('sync_status', 'synced')
-                    ->whereIn('fulfilment_status', ['packed', 'shipped', 'completed'])
-                    // Marked as shipped in the admin while Bricqer has not picked it yet.
-                    ->where(fn ($query) => $query->whereNull('bricqer_status')
-                        ->orWhereNotIn('bricqer_status', ['OPEN', 'PENDING', 'PAID', 'UPDATED', 'PROCESSING', 'READY']))
-                    ->update(['stock_held' => false]);
-                foreach (array_chunk($consolidated, $this->chunkSize) as $chunk) {
-                    $chunkStats = $this->upsertProducts($chunk, $partIds, $minifigIds);
-                    $stats['found'] += $chunkStats['found'];
-                    $stats['color_unmatched'] += $chunkStats['color_unmatched'];
-                    $stats['item_not_found'] += $chunkStats['item_not_found'];
-                }
+            // Scout would otherwise keep every saved model in memory until the commit.
+            Product::withoutSyncingToSearch(function () use ($consolidated, $partIds, $minifigIds, $snapshotStarted, &$stats): void {
+                DB::transaction(function () use ($consolidated, $partIds, $minifigIds, $snapshotStarted, &$stats): void {
+                    $this->changedProductIds = [];
+                    // An imported order is not proof that Bricqer has deducted stock.
+                    // Keep local holds through open/processing states; picker completion
+                    // must precede the snapshot before handing inventory ownership back.
+                    Order::query()->where('stock_held', true)->whereNotNull('exported_at')
+                        ->where('exported_at', '<', $snapshotStarted)->where('sync_status', 'synced')
+                        ->whereIn('fulfilment_status', ['packed', 'shipped', 'completed'])
+                        // Marked as shipped in the admin while Bricqer has not picked it yet.
+                        ->where(fn ($query) => $query->whereNull('bricqer_status')
+                            ->orWhereNotIn('bricqer_status', ['OPEN', 'PENDING', 'PAID', 'UPDATED', 'PROCESSING', 'READY']))
+                        ->update(['stock_held' => false]);
+                    foreach (array_chunk($consolidated, $this->chunkSize) as $chunk) {
+                        $chunkStats = $this->upsertProducts($chunk, $partIds, $minifigIds);
+                        $stats['found'] += $chunkStats['found'];
+                        $stats['color_unmatched'] += $chunkStats['color_unmatched'];
+                        $stats['item_not_found'] += $chunkStats['item_not_found'];
+                    }
 
-                $stats['zeroed'] = $this->zeroStockForMissingProducts();
-            }, 3);
+                    $stats['zeroed'] = $this->zeroStockForMissingProducts();
+                }, 3);
+            });
+            $this->indexChangedProducts();
 
             $restockedIds = Product::query()
                 ->whereIn('id', $previouslyOutOfStock)
@@ -341,6 +356,7 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
                 ]);
                 if ($product->isDirty()) {
                     $product->save();
+                    $this->changedProductIds[] = $product->id;
                 }
 
                 $this->syncedProductIds[] = $product->id;
@@ -522,5 +538,17 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
             ->whereNotIn('id', array_unique($this->syncedProductIds))
             ->where(fn ($q) => $q->where('stock', '!=', 0)->orWhere('bricqer_stock', '!=', 0))
             ->update(['stock' => 0, 'bricqer_stock' => 0, 'source_definitions' => '[]']);
+    }
+
+    /**
+     * The stock is already committed, so a search outage is reported but does not fail the sync.
+     */
+    protected function indexChangedProducts(): void
+    {
+        rescue(function (): void {
+            foreach (array_chunk($this->changedProductIds, 500) as $ids) {
+                (new Product)->queueMakeSearchable(Product::makeAllSearchableQuery()->whereKey($ids)->get());
+            }
+        });
     }
 }

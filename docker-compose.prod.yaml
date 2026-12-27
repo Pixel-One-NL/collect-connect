@@ -28,6 +28,8 @@ services:
       command: ["php", "/var/www/html/artisan", "queue:work", "--tries=3", "--timeout=180", "--max-time=3600"]
       restart: unless-stopped
       env_file: .env
+      environment:
+        PHP_MEMORY_LIMIT: 1024M
       healthcheck:
         disable: true
       volumes:
@@ -48,6 +50,8 @@ services:
       command: ["php", "/var/www/html/artisan", "queue:work", "--queue=imports", "--timeout=1800", "--tries=3", "--max-time=3600"]
       restart: unless-stopped
       env_file: .env
+      environment:
+        PHP_MEMORY_LIMIT: 1024M
       healthcheck:
         disable: true
       volumes:

@@ -23,6 +23,9 @@ class ExportBricqerOrderJob implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 180;
 
+    /** Seconds until the lock expires by itself, or a killed worker would block this job forever. */
+    public int $uniqueFor = 14400;
+
     /** @var list<int> */
     public array $backoff = [30, 120, 300];
 

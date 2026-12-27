@@ -27,6 +27,9 @@ class FullImportPartColorImagesJob implements ShouldBeUnique, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
+    /** Seconds until the lock expires by itself, or a killed worker would block this job forever. */
+    public int $uniqueFor = 7200;
+
     public function __construct(public bool $retryFailed = false) {}
 
     /**
