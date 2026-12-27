@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SetController::show
-* @see app/Http/Controllers/SetController.php:23
+* @see app/Http/Controllers/SetController.php:26
 * @route '/sets/{set}'
 */
 export const show = (args: { set: number | { id: number } } | [set: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\SetController::show
-* @see app/Http/Controllers/SetController.php:23
+* @see app/Http/Controllers/SetController.php:26
 * @route '/sets/{set}'
 */
 show.url = (args: { set: number | { id: number } } | [set: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ show.url = (args: { set: number | { id: number } } | [set: number | { id: number
 
 /**
 * @see \App\Http\Controllers\SetController::show
-* @see app/Http/Controllers/SetController.php:23
+* @see app/Http/Controllers/SetController.php:26
 * @route '/sets/{set}'
 */
 show.get = (args: { set: number | { id: number } } | [set: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -59,7 +59,7 @@ show.get = (args: { set: number | { id: number } } | [set: number | { id: number
 
 /**
 * @see \App\Http\Controllers\SetController::show
-* @see app/Http/Controllers/SetController.php:23
+* @see app/Http/Controllers/SetController.php:26
 * @route '/sets/{set}'
 */
 show.head = (args: { set: number | { id: number } } | [set: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

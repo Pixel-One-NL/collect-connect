@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SetIndexController::__invoke
-* @see app/Http/Controllers/SetIndexController.php:15
+* @see app/Http/Controllers/SetIndexController.php:17
 * @route '/sets'
 */
 const SetIndexController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SetIndexController.definition = {
 
 /**
 * @see \App\Http\Controllers\SetIndexController::__invoke
-* @see app/Http/Controllers/SetIndexController.php:15
+* @see app/Http/Controllers/SetIndexController.php:17
 * @route '/sets'
 */
 SetIndexController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SetIndexController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SetIndexController::__invoke
-* @see app/Http/Controllers/SetIndexController.php:15
+* @see app/Http/Controllers/SetIndexController.php:17
 * @route '/sets'
 */
 SetIndexController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SetIndexController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\SetIndexController::__invoke
-* @see app/Http/Controllers/SetIndexController.php:15
+* @see app/Http/Controllers/SetIndexController.php:17
 * @route '/sets'
 */
 SetIndexController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

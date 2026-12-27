@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\WithdrawalController::create
-* @see app/Http/Controllers/WithdrawalController.php:28
+* @see app/Http/Controllers/WithdrawalController.php:32
 * @route '/herroepen'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\WithdrawalController::create
-* @see app/Http/Controllers/WithdrawalController.php:28
+* @see app/Http/Controllers/WithdrawalController.php:32
 * @route '/herroepen'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\WithdrawalController::create
-* @see app/Http/Controllers/WithdrawalController.php:28
+* @see app/Http/Controllers/WithdrawalController.php:32
 * @route '/herroepen'
 */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\WithdrawalController::create
-* @see app/Http/Controllers/WithdrawalController.php:28
+* @see app/Http/Controllers/WithdrawalController.php:32
 * @route '/herroepen'
 */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\WithdrawalController::store
-* @see app/Http/Controllers/WithdrawalController.php:49
+* @see app/Http/Controllers/WithdrawalController.php:53
 * @route '/herroepen'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\WithdrawalController::store
-* @see app/Http/Controllers/WithdrawalController.php:49
+* @see app/Http/Controllers/WithdrawalController.php:53
 * @route '/herroepen'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\WithdrawalController::store
-* @see app/Http/Controllers/WithdrawalController.php:49
+* @see app/Http/Controllers/WithdrawalController.php:53
 * @route '/herroepen'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

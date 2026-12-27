@@ -1,7 +1,51 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
+* @see \App\Http\Controllers\SitemapController::robots
+* @see app/Http/Controllers/SitemapController.php:77
+* @route '/robots.txt'
+*/
+export const robots = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: robots.url(options),
+    method: 'get',
+})
+
+robots.definition = {
+    methods: ["get","head"],
+    url: '/robots.txt',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SitemapController::robots
+* @see app/Http/Controllers/SitemapController.php:77
+* @route '/robots.txt'
+*/
+robots.url = (options?: RouteQueryOptions) => {
+    return robots.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SitemapController::robots
+* @see app/Http/Controllers/SitemapController.php:77
+* @route '/robots.txt'
+*/
+robots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: robots.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SitemapController::robots
+* @see app/Http/Controllers/SitemapController.php:77
+* @route '/robots.txt'
+*/
+robots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: robots.url(options),
+    method: 'head',
+})
+
+/**
 * @see \App\Http\Controllers\SitemapController::__invoke
-* @see app/Http/Controllers/SitemapController.php:21
+* @see app/Http/Controllers/SitemapController.php:25
 * @route '/sitemap.xml'
 */
 const SitemapController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +60,7 @@ SitemapController.definition = {
 
 /**
 * @see \App\Http\Controllers\SitemapController::__invoke
-* @see app/Http/Controllers/SitemapController.php:21
+* @see app/Http/Controllers/SitemapController.php:25
 * @route '/sitemap.xml'
 */
 SitemapController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +69,7 @@ SitemapController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SitemapController::__invoke
-* @see app/Http/Controllers/SitemapController.php:21
+* @see app/Http/Controllers/SitemapController.php:25
 * @route '/sitemap.xml'
 */
 SitemapController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +79,7 @@ SitemapController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\SitemapController::__invoke
-* @see app/Http/Controllers/SitemapController.php:21
+* @see app/Http/Controllers/SitemapController.php:25
 * @route '/sitemap.xml'
 */
 SitemapController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +89,7 @@ SitemapController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> 
 
 /**
 * @see \App\Http\Controllers\SitemapController::show
-* @see app/Http/Controllers/SitemapController.php:38
+* @see app/Http/Controllers/SitemapController.php:42
 * @route '/sitemaps/{type}/{page}.xml'
 */
 export const show = (args: { type: string | number, page: string | number } | [type: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +104,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\SitemapController::show
-* @see app/Http/Controllers/SitemapController.php:38
+* @see app/Http/Controllers/SitemapController.php:42
 * @route '/sitemaps/{type}/{page}.xml'
 */
 show.url = (args: { type: string | number, page: string | number } | [type: string | number, page: string | number ], options?: RouteQueryOptions) => {
@@ -86,7 +130,7 @@ show.url = (args: { type: string | number, page: string | number } | [type: stri
 
 /**
 * @see \App\Http\Controllers\SitemapController::show
-* @see app/Http/Controllers/SitemapController.php:38
+* @see app/Http/Controllers/SitemapController.php:42
 * @route '/sitemaps/{type}/{page}.xml'
 */
 show.get = (args: { type: string | number, page: string | number } | [type: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +140,7 @@ show.get = (args: { type: string | number, page: string | number } | [type: stri
 
 /**
 * @see \App\Http\Controllers\SitemapController::show
-* @see app/Http/Controllers/SitemapController.php:38
+* @see app/Http/Controllers/SitemapController.php:42
 * @route '/sitemaps/{type}/{page}.xml'
 */
 show.head = (args: { type: string | number, page: string | number } | [type: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -104,6 +148,7 @@ show.head = (args: { type: string | number, page: string | number } | [type: str
     method: 'head',
 })
 
+SitemapController.robots = robots
 SitemapController.show = show
 
 export default SitemapController

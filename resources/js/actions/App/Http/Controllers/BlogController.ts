@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BlogController::index
-* @see app/Http/Controllers/BlogController.php:25
+* @see app/Http/Controllers/BlogController.php:27
 * @route '/blog'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\BlogController::index
-* @see app/Http/Controllers/BlogController.php:25
+* @see app/Http/Controllers/BlogController.php:27
 * @route '/blog'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\BlogController::index
-* @see app/Http/Controllers/BlogController.php:25
+* @see app/Http/Controllers/BlogController.php:27
 * @route '/blog'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\BlogController::index
-* @see app/Http/Controllers/BlogController.php:25
+* @see app/Http/Controllers/BlogController.php:27
 * @route '/blog'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\BlogController::show
-* @see app/Http/Controllers/BlogController.php:53
+* @see app/Http/Controllers/BlogController.php:67
 * @route '/blog/{article}'
 */
 export const show = (args: { article: string | { slug: string } } | [article: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\BlogController::show
-* @see app/Http/Controllers/BlogController.php:53
+* @see app/Http/Controllers/BlogController.php:67
 * @route '/blog/{article}'
 */
 show.url = (args: { article: string | { slug: string } } | [article: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -93,7 +93,7 @@ show.url = (args: { article: string | { slug: string } } | [article: string | { 
 
 /**
 * @see \App\Http\Controllers\BlogController::show
-* @see app/Http/Controllers/BlogController.php:53
+* @see app/Http/Controllers/BlogController.php:67
 * @route '/blog/{article}'
 */
 show.get = (args: { article: string | { slug: string } } | [article: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -103,7 +103,7 @@ show.get = (args: { article: string | { slug: string } } | [article: string | { 
 
 /**
 * @see \App\Http\Controllers\BlogController::show
-* @see app/Http/Controllers/BlogController.php:53
+* @see app/Http/Controllers/BlogController.php:67
 * @route '/blog/{article}'
 */
 show.head = (args: { article: string | { slug: string } } | [article: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

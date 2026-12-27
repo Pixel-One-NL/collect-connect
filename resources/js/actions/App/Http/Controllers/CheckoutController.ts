@@ -147,7 +147,7 @@ confirmation.head = (args: { order: number | { id: number } } | [order: number |
 
 /**
 * @see \App\Http\Controllers\CheckoutController::createAccount
-* @see app/Http/Controllers/CheckoutController.php:172
+* @see app/Http/Controllers/CheckoutController.php:188
 * @route '/checkout/bevestiging/{order}/account'
 */
 export const createAccount = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -162,7 +162,7 @@ createAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::createAccount
-* @see app/Http/Controllers/CheckoutController.php:172
+* @see app/Http/Controllers/CheckoutController.php:188
 * @route '/checkout/bevestiging/{order}/account'
 */
 createAccount.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -195,7 +195,7 @@ createAccount.url = (args: { order: number | { id: number } } | [order: number |
 
 /**
 * @see \App\Http\Controllers\CheckoutController::createAccount
-* @see app/Http/Controllers/CheckoutController.php:172
+* @see app/Http/Controllers/CheckoutController.php:188
 * @route '/checkout/bevestiging/{order}/account'
 */
 createAccount.post = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -205,7 +205,7 @@ createAccount.post = (args: { order: number | { id: number } } | [order: number 
 
 /**
 * @see \App\Http\Controllers\CheckoutController::pay
-* @see app/Http/Controllers/CheckoutController.php:194
+* @see app/Http/Controllers/CheckoutController.php:210
 * @route '/checkout/bevestiging/{order}/betalen'
 */
 export const pay = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -220,7 +220,7 @@ pay.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckoutController::pay
-* @see app/Http/Controllers/CheckoutController.php:194
+* @see app/Http/Controllers/CheckoutController.php:210
 * @route '/checkout/bevestiging/{order}/betalen'
 */
 pay.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -253,7 +253,7 @@ pay.url = (args: { order: number | { id: number } } | [order: number | { id: num
 
 /**
 * @see \App\Http\Controllers\CheckoutController::pay
-* @see app/Http/Controllers/CheckoutController.php:194
+* @see app/Http/Controllers/CheckoutController.php:210
 * @route '/checkout/bevestiging/{order}/betalen'
 */
 pay.post = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

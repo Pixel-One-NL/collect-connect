@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../wayfinder'
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see app/Http/Controllers/HomeController.php:33
+* @see app/Http/Controllers/HomeController.php:35
 * @route '/'
 */
 export const home = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ home.definition = {
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see app/Http/Controllers/HomeController.php:33
+* @see app/Http/Controllers/HomeController.php:35
 * @route '/'
 */
 home.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ home.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see app/Http/Controllers/HomeController.php:33
+* @see app/Http/Controllers/HomeController.php:35
 * @route '/'
 */
 home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see app/Http/Controllers/HomeController.php:33
+* @see app/Http/Controllers/HomeController.php:35
 * @route '/'
 */
 home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\ContactController::contact
-* @see app/Http/Controllers/ContactController.php:26
+* @see app/Http/Controllers/ContactController.php:28
 * @route '/contact'
 */
 export const contact = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ contact.definition = {
 
 /**
 * @see \App\Http\Controllers\ContactController::contact
-* @see app/Http/Controllers/ContactController.php:26
+* @see app/Http/Controllers/ContactController.php:28
 * @route '/contact'
 */
 contact.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ contact.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ContactController::contact
-* @see app/Http/Controllers/ContactController.php:26
+* @see app/Http/Controllers/ContactController.php:28
 * @route '/contact'
 */
 contact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ contact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\ContactController::contact
-* @see app/Http/Controllers/ContactController.php:26
+* @see app/Http/Controllers/ContactController.php:28
 * @route '/contact'
 */
 contact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -132,8 +132,52 @@ account.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
+* @see \App\Http\Controllers\SitemapController::robots
+* @see app/Http/Controllers/SitemapController.php:77
+* @route '/robots.txt'
+*/
+export const robots = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: robots.url(options),
+    method: 'get',
+})
+
+robots.definition = {
+    methods: ["get","head"],
+    url: '/robots.txt',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SitemapController::robots
+* @see app/Http/Controllers/SitemapController.php:77
+* @route '/robots.txt'
+*/
+robots.url = (options?: RouteQueryOptions) => {
+    return robots.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SitemapController::robots
+* @see app/Http/Controllers/SitemapController.php:77
+* @route '/robots.txt'
+*/
+robots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: robots.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\SitemapController::robots
+* @see app/Http/Controllers/SitemapController.php:77
+* @route '/robots.txt'
+*/
+robots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: robots.url(options),
+    method: 'head',
+})
+
+/**
 * @see \App\Http\Controllers\SitemapController::__invoke
-* @see app/Http/Controllers/SitemapController.php:21
+* @see app/Http/Controllers/SitemapController.php:25
 * @route '/sitemap.xml'
 */
 export const sitemap = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -148,7 +192,7 @@ sitemap.definition = {
 
 /**
 * @see \App\Http\Controllers\SitemapController::__invoke
-* @see app/Http/Controllers/SitemapController.php:21
+* @see app/Http/Controllers/SitemapController.php:25
 * @route '/sitemap.xml'
 */
 sitemap.url = (options?: RouteQueryOptions) => {
@@ -157,7 +201,7 @@ sitemap.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SitemapController::__invoke
-* @see app/Http/Controllers/SitemapController.php:21
+* @see app/Http/Controllers/SitemapController.php:25
 * @route '/sitemap.xml'
 */
 sitemap.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -167,7 +211,7 @@ sitemap.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\SitemapController::__invoke
-* @see app/Http/Controllers/SitemapController.php:21
+* @see app/Http/Controllers/SitemapController.php:25
 * @route '/sitemap.xml'
 */
 sitemap.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

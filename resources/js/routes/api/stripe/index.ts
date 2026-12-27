@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\StripeWebhookController::__invoke
-* @see app/Http/Controllers/Api/StripeWebhookController.php:32
+* @see app/Http/Controllers/Api/StripeWebhookController.php:40
 * @route '/api/stripe/webhook'
 */
 export const webhook = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ webhook.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\StripeWebhookController::__invoke
-* @see app/Http/Controllers/Api/StripeWebhookController.php:32
+* @see app/Http/Controllers/Api/StripeWebhookController.php:40
 * @route '/api/stripe/webhook'
 */
 webhook.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ webhook.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\StripeWebhookController::__invoke
-* @see app/Http/Controllers/Api/StripeWebhookController.php:32
+* @see app/Http/Controllers/Api/StripeWebhookController.php:40
 * @route '/api/stripe/webhook'
 */
 webhook.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

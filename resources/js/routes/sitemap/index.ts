@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\SitemapController::child
-* @see app/Http/Controllers/SitemapController.php:38
+* @see app/Http/Controllers/SitemapController.php:42
 * @route '/sitemaps/{type}/{page}.xml'
 */
 export const child = (args: { type: string | number, page: string | number } | [type: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ child.definition = {
 
 /**
 * @see \App\Http\Controllers\SitemapController::child
-* @see app/Http/Controllers/SitemapController.php:38
+* @see app/Http/Controllers/SitemapController.php:42
 * @route '/sitemaps/{type}/{page}.xml'
 */
 child.url = (args: { type: string | number, page: string | number } | [type: string | number, page: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ child.url = (args: { type: string | number, page: string | number } | [type: str
 
 /**
 * @see \App\Http\Controllers\SitemapController::child
-* @see app/Http/Controllers/SitemapController.php:38
+* @see app/Http/Controllers/SitemapController.php:42
 * @route '/sitemaps/{type}/{page}.xml'
 */
 child.get = (args: { type: string | number, page: string | number } | [type: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -52,7 +52,7 @@ child.get = (args: { type: string | number, page: string | number } | [type: str
 
 /**
 * @see \App\Http\Controllers\SitemapController::child
-* @see app/Http/Controllers/SitemapController.php:38
+* @see app/Http/Controllers/SitemapController.php:42
 * @route '/sitemaps/{type}/{page}.xml'
 */
 child.head = (args: { type: string | number, page: string | number } | [type: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
