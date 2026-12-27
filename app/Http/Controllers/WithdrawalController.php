@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,6 +25,9 @@ class WithdrawalController extends Controller
 {
     /** Identical statements within this window are one statement, sent twice by accident. */
     private const DUPLICATE_WINDOW_MINUTES = 10;
+
+    /** Nobody can flood someone else's inbox through this form. */
+    private const RECEIPTS_PER_HOUR = 3;
 
     public function create(Request $request): Response
     {
@@ -56,7 +60,12 @@ class WithdrawalController extends Controller
         ];
 
         $withdrawal = Cache::lock('withdrawal:'.hash('sha256', (string) json_encode($statement)), 10)
-            ->block(5, fn (): Withdrawal => $this->existing($statement) ?? $this->record($statement));
+            ->block(5, function () use ($statement): Withdrawal {
+                $withdrawal = $this->existing($statement) ?? $this->record($statement);
+                $this->queueMails($withdrawal);
+
+                return $withdrawal;
+            });
 
         Inertia::flash('withdrawal', [
             'reference' => $withdrawal->reference,
@@ -80,17 +89,38 @@ class WithdrawalController extends Controller
     {
         $order = Order::query()->where('number', $statement['order_number'])->first();
 
-        $withdrawal = Withdrawal::query()->create([
+        return Withdrawal::query()->create([
             ...$statement,
             'reference' => 'H-'.Str::upper((string) Str::ulid()),
             'order_id' => $order !== null && Str::lower($order->email) === $statement['email'] ? $order->id : null,
             'submitted_at' => now(),
         ]);
+    }
 
-        Mail::to($withdrawal->email)->queue(new WithdrawalReceivedMail($withdrawal));
-        Mail::to(config('shop.contact.email') ?: config('mail.from.address'))->queue(new WithdrawalNotificationMail($withdrawal));
+    /**
+     * Queues what was not queued yet. The statement is stored first and stays when the queue fails:
+     * the customer then gets an error, and sending it again queues the missing mails.
+     */
+    private function queueMails(Withdrawal $withdrawal): void
+    {
+        $receiptKey = "withdrawal-receipt:{$withdrawal->reference}";
+        $noticeKey = "withdrawal-notice:{$withdrawal->reference}";
 
-        return $withdrawal;
+        $receiptSent = Cache::get($receiptKey);
+        if ($receiptSent === null) {
+            $receiptSent = RateLimiter::attempt(
+                'withdrawal-receipt:'.hash('sha256', $withdrawal->email),
+                self::RECEIPTS_PER_HOUR,
+                fn () => Mail::to($withdrawal->email)->queue(new WithdrawalReceivedMail($withdrawal)),
+                3600,
+            ) !== false;
+            Cache::put($receiptKey, $receiptSent, now()->addDay());
+        }
+
+        if (Cache::missing($noticeKey)) {
+            Mail::to(config('shop.contact.email') ?: config('mail.from.address'))->queue(new WithdrawalNotificationMail($withdrawal, (bool) $receiptSent));
+            Cache::put($noticeKey, true, now()->addDay());
+        }
     }
 
     private static function normaliseNumber(string $number): string

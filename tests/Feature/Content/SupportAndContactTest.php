@@ -145,10 +145,23 @@ class SupportAndContactTest extends TestCase
     {
         $html = (new ContactMessageMail(['name' => 'Sanne', 'email' => 's@example.com', 'subject' => 'anders', 'order_number' => null, 'message' => "Regel een\n\n# Geen kop\n[klik](https://evil.test) <b>x</b>"], 'Iets anders'))->render();
 
-        $this->assertStringContainsString('Regel een<br>', $html);
-        $this->assertStringContainsString('# Geen kop', $html);
+        $this->assertStringContainsString('Regel een</p>', $html);
+        $this->assertStringContainsString('# Geen kop<br>', $html);
         $this->assertStringNotContainsString('href="https://evil.test"', $html);
         $this->assertStringContainsString('&lt;b&gt;x&lt;/b&gt;', $html);
+    }
+
+    public function test_contact_name_and_order_number_are_not_parsed_as_markdown(): void
+    {
+        $evil = "x\n\n# Kop\n\n[klik](https://evil.test)";
+        $mail = new ContactMessageMail(['name' => $evil, 'email' => 's@example.com', 'subject' => 'anders', 'order_number' => $evil, 'message' => "Alinea een\n\nAlinea twee"], 'Iets anders');
+
+        $html = $mail->render();
+        $this->assertStringNotContainsString('href="https://evil.test"', $html);
+        $this->assertDoesNotMatchRegularExpression('/<h1[^>]*>\s*Kop/', $html);
+        $this->assertMatchesRegularExpression('/Alinea een<\/p>\s*<p[^>]*>Alinea twee/', $html);
+        $mail->assertSeeInText('Alinea twee');
+        $mail->assertDontSeeInText('<div');
     }
 
     public function test_contact_form_validates_and_blocks_bots(): void

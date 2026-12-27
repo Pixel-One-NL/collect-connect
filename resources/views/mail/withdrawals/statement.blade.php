@@ -1,2 +1,8 @@
-{{-- One HTML block without blank lines: Markdown then leaves the customer's text as typed. --}}
-<div style="white-space: normal;"><strong>Kenmerk:</strong> {{ $withdrawal->reference }}<br><strong>Ontvangen op:</strong> {{ $submittedAt }} (Nederlandse tijd)<br><strong>Naam:</strong> {{ $withdrawal->name }}<br><strong>E-mailadres:</strong> {{ $withdrawal->email }}<br><strong>Bestelnummer:</strong> {{ $withdrawal->order_number }}<br><strong>Herroepen:</strong> @if ($withdrawal->items === null)de hele bestelling @else<br>{!! nl2br(e(preg_replace('/\R+/', "\n", $withdrawal->items)), false) !!}@endif</div>
+@use('App\Mail\MailText')
+**Kenmerk:** {{ $withdrawal->reference }}  
+**Ontvangen op:** {{ $submittedAt }} (Nederlandse tijd)  
+**Naam:** {!! MailText::line($withdrawal->name) !!}  
+**E-mailadres:** {!! MailText::line($withdrawal->email) !!}  
+**Bestelnummer:** {!! MailText::line($withdrawal->order_number) !!}
+
+**Herroepen:** {!! $withdrawal->items === null ? 'de hele bestelling' : "\n\n".MailText::lines($withdrawal->items) !!}

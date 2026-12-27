@@ -14,9 +14,14 @@ use App\Models\User;
 use App\Models\Withdrawal;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\PendingMail;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia;
 use Livewire\Livewire;
+use Mockery;
+use RuntimeException;
 use Tests\TestCase;
 
 class WithdrawalTest extends TestCase
@@ -103,6 +108,88 @@ class WithdrawalTest extends TestCase
         $this->submit(['website' => 'spam'])->assertSessionHasErrors('website');
         $this->assertSame(0, Withdrawal::query()->count());
         Mail::assertNothingQueued();
+    }
+
+    public function test_name_and_order_number_must_be_one_line_without_links(): void
+    {
+        $this->withoutMiddleware(ThrottleRequests::class);
+        foreach (["Sanne\n\n# Kop", "Sanne\rx", "Sanne\u{2028}x", 'Kijk op https://evil.test', 'www.evil.test'] as $value) {
+            $this->submit(['name' => $value])->assertSessionHasErrors('name');
+            $this->submit(['order_number' => $value])->assertSessionHasErrors('order_number');
+        }
+        $this->submit(['email' => 'sanne@localhost'])->assertSessionHasErrors('email');
+        Mail::assertNothingQueued();
+
+        $this->submit(['name' => "Zoë d'Hondt-O'Neil"])->assertSessionHasNoErrors();
+    }
+
+    public function test_mails_show_every_customer_field_as_plain_text(): void
+    {
+        $evil = "x\n\n# Kop\n\n[klik](https://evil.test) <https://evil.test> <a href=\"https://evil.test\">a</a> **vet** `code`";
+        $withdrawal = Withdrawal::factory()->create(['name' => $evil, 'order_number' => $evil, 'items' => $evil]);
+
+        foreach ([new WithdrawalReceivedMail($withdrawal), new WithdrawalNotificationMail($withdrawal)] as $mail) {
+            $html = $mail->render();
+            $this->assertDoesNotMatchRegularExpression('/<a\s[^>]*evil/', $html);
+            $this->assertDoesNotMatchRegularExpression('/<h1[^>]*>\s*Kop|<strong[^>]*>vet|<code/', $html);
+            $this->assertSame(3, substr_count($html, '[klik](https://evil.test)'));
+
+            $mail->assertSeeInText('[klik](https://evil.test)');
+            $mail->assertDontSeeInText('&#');
+            $mail->assertDontSeeInText('<div');
+            $this->assertStringNotContainsString('evil', (string) $mail->envelope()->subject);
+        }
+    }
+
+    public function test_receipts_are_limited_per_recipient_but_statements_and_shop_mails_are_not(): void
+    {
+        $responses = [];
+        foreach (range(1, 4) as $number) {
+            $response = $this->submit(['order_number' => "C2C-{$number}"])->assertSessionHasNoErrors();
+            $responses[] = [$response->status(), $response->headers->get('Location')];
+        }
+
+        $this->assertCount(1, array_unique($responses, SORT_REGULAR));
+        $this->assertSame(4, Withdrawal::query()->count());
+        Mail::assertQueued(WithdrawalReceivedMail::class, 3);
+        Mail::assertQueued(WithdrawalNotificationMail::class, 4);
+        Mail::assertQueued(WithdrawalNotificationMail::class, fn (WithdrawalNotificationMail $mail): bool => $mail->withdrawal->order_number === 'C2C-4'
+            && ! $mail->receiptSent && str_contains($mail->render(), 'geen ontvangstbevestiging verstuurd'));
+        Mail::assertQueued(WithdrawalNotificationMail::class, fn (WithdrawalNotificationMail $mail): bool => $mail->withdrawal->order_number === 'C2C-3' && $mail->receiptSent);
+
+        $this->submit(['email' => 'ander@example.com']);
+        Mail::assertQueued(WithdrawalReceivedMail::class, 4);
+
+        $this->travel(61)->minutes();
+        $this->submit(['order_number' => 'C2C-5']);
+        Mail::assertQueued(WithdrawalReceivedMail::class, 5);
+    }
+
+    public function test_retry_queues_only_the_mails_a_failing_queue_missed(): void
+    {
+        $queued = [];
+        $failOn = WithdrawalReceivedMail::class;
+        $pending = Mockery::mock(PendingMail::class);
+        $pending->shouldReceive('queue')->andReturnUsing(function (Mailable $mail) use (&$queued, &$failOn): void {
+            if ($mail::class === $failOn) {
+                throw new RuntimeException('Queue down');
+            }
+            $queued[] = $mail::class;
+        });
+        Mail::shouldReceive('to')->andReturn($pending);
+
+        $this->submit()->assertServerError();
+        $this->assertSame([], $queued);
+
+        $failOn = WithdrawalNotificationMail::class;
+        $this->submit()->assertServerError();
+        $this->assertSame([WithdrawalReceivedMail::class], $queued);
+
+        $failOn = null;
+        $this->submit()->assertRedirect(route('withdrawal.create'));
+        $this->submit()->assertRedirect(route('withdrawal.create'));
+        $this->assertSame([WithdrawalReceivedMail::class, WithdrawalNotificationMail::class], $queued);
+        $this->assertSame(1, Withdrawal::query()->count());
     }
 
     public function test_form_is_prefilled_from_the_link_and_the_account_only(): void

@@ -19,7 +19,7 @@ class WithdrawalNotificationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Withdrawal $withdrawal) {}
+    public function __construct(public Withdrawal $withdrawal, public bool $receiptSent = true) {}
 
     public function envelope(): Envelope
     {
