@@ -72,6 +72,19 @@ class OrderAdminTest extends TestCase
             ->assertCanSeeTableRecords([$flagged])->assertCanNotSeeTableRecords([$paid]);
     }
 
+    public function test_shipped_orders_that_still_hold_stock_can_be_found(): void
+    {
+        $forgotten = Order::factory()->create();
+        $forgotten->forceFill(['shipped_at' => now(), 'stock_held' => true])->save();
+        $processed = Order::factory()->create();
+        $processed->forceFill(['shipped_at' => now(), 'stock_held' => false])->save();
+
+        Livewire::test(ManageOrders::class)
+            ->filterTable('stock_held')
+            ->assertCanSeeTableRecords([$forgotten])
+            ->assertCanNotSeeTableRecords([$processed]);
+    }
+
     public function test_view_shows_the_complete_order(): void
     {
         $order = $this->order([

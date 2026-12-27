@@ -27,7 +27,7 @@ class ImportBricqerWeightsCommand extends Command
             return self::SUCCESS;
         }
 
-        ImportBricqerWeightsJob::dispatch();
+        ImportBricqerWeightsJob::dispatch()->onQueue('imports');
         $this->info('Queued the Bricqer definition attributes import job.');
 
         return self::SUCCESS;

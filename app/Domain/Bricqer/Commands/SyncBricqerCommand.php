@@ -15,7 +15,8 @@ class SyncBricqerCommand extends Command
 
     public function handle(): int
     {
-        SyncBricqerInventoryJob::dispatch();
+        // Not the default queue: a sync would hold up customer mail.
+        SyncBricqerInventoryJob::dispatch()->onQueue('imports');
 
         $this->info('Queued the Bricqer sync job');
 

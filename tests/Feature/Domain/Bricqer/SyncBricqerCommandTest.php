@@ -17,6 +17,6 @@ class SyncBricqerCommandTest extends TestCase
 
         $this->assertSame(0, Artisan::call('bricqer:sync'));
 
-        Queue::assertPushed(SyncBricqerInventoryJob::class);
+        Queue::assertPushedOn('imports', SyncBricqerInventoryJob::class);
     }
 }

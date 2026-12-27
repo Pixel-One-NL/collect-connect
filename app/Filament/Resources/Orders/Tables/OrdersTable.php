@@ -51,6 +51,8 @@ class OrdersTable
                 SelectFilter::make('fulfilment_status')->label('Verwerking')->options(OrderResource::FULFILMENT_STATUSES),
                 Filter::make('attention')->label('Aandacht nodig')
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('meta->attention')),
+                Filter::make('stock_held')->label('Verzonden, nog niet verwerkt in Bricqer')
+                    ->query(fn (Builder $query): Builder => $query->whereNotNull('shipped_at')->where('stock_held', true)),
             ])
             ->recordActions([
                 ViewAction::make()->label('Bekijken'),

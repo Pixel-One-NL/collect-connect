@@ -17,7 +17,8 @@ Schedule::command('bricqer:sync')
     ->runInBackground();
 
 Schedule::command('bricqer:import-weights')
-    ->weeklyOn(1, '04:00')
+    // Products cannot be ordered until their weight is known.
+    ->dailyAt('04:00')
     ->withoutOverlapping()
     ->onOneServer()
     ->runInBackground();

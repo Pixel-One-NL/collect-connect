@@ -21,9 +21,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/contact', [App\Http\Controllers\ContactController::class, 'create'])->name('contact');
-Route::post('/contact', [App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+Route::post('/contact', [App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:5,1,contact')->name('contact.store');
 Route::get('/klantenservice', [App\Http\Controllers\SupportController::class, 'index'])->name('support.index');
-Route::post('/klantenservice/bestelling-volgen', [App\Http\Controllers\SupportController::class, 'track'])->middleware('throttle:10,1')->name('support.track');
+Route::post('/klantenservice/bestelling-volgen', [App\Http\Controllers\SupportController::class, 'track'])->middleware('throttle:10,1,track-order')->name('support.track');
 Route::get('/kleuren', [App\Http\Controllers\ColorController::class, 'index'])->name('colors.index');
 Route::get('/account', App\Http\Controllers\Account\OverviewController::class)->middleware('auth')->name('account');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
@@ -31,11 +31,11 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/sitemaps/{type}/{page}.xml', [SitemapController::class, 'show'])->whereNumber('page')->name('sitemap.child');
 
 Route::post('/nieuwsbrief', [App\Http\Controllers\NewsletterController::class, 'store'])
-    ->middleware('throttle:6,1')
+    ->middleware('throttle:6,1,newsletter')
     ->name('newsletter.store');
 Route::get('/nieuwsbrief/afmelden', [App\Http\Controllers\NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 Route::post('/nieuwsbrief/afmelden', [App\Http\Controllers\NewsletterController::class, 'requestUnsubscribe'])
-    ->middleware('throttle:6,1')
+    ->middleware('throttle:6,1,unsubscribe')
     ->name('newsletter.unsubscribe.request');
 // Two steps, so link scanners in mail clients cannot unsubscribe someone.
 Route::middleware('signed')->group(function (): void {
@@ -44,7 +44,7 @@ Route::middleware('signed')->group(function (): void {
 });
 
 Route::get('/herroepen', [App\Http\Controllers\WithdrawalController::class, 'create'])->name('withdrawal.create');
-Route::post('/herroepen', [App\Http\Controllers\WithdrawalController::class, 'store'])->middleware('throttle:6,1')->name('withdrawal.store');
+Route::post('/herroepen', [App\Http\Controllers\WithdrawalController::class, 'store'])->middleware('throttle:6,1,withdrawal')->name('withdrawal.store');
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.show');
@@ -108,9 +108,9 @@ if (app()->environment((array) config('payment.simulator_environments', []))) {
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/forgot-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'create'])->name('password.request');
-    Route::post('/forgot-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
+    Route::post('/forgot-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'store'])->middleware('throttle:6,1,password-email')->name('password.email');
     Route::get('/reset-password/{token}', [App\Http\Controllers\Auth\PasswordResetController::class, 'edit'])->name('password.reset');
-    Route::post('/reset-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
+    Route::post('/reset-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'update'])->middleware('throttle:6,1,password-reset')->name('password.update');
     Route::get('/login', [SessionController::class, 'create'])->name('login');
     Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:login')->block(30, 10);
     Route::get('/register', [SessionController::class, 'registerForm'])->name('register');
@@ -124,7 +124,7 @@ Route::post('/logout', [SessionController::class, 'destroy'])
 Route::middleware('auth')->prefix('account')->name('account.')->group(function (): void {
     Route::get('/profile', [App\Http\Controllers\Account\ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [App\Http\Controllers\Account\ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/password', [App\Http\Controllers\Account\ProfileController::class, 'password'])->middleware('throttle:6,1')->name('password.update');
+    Route::put('/password', [App\Http\Controllers\Account\ProfileController::class, 'password'])->middleware('throttle:6,1,account-password')->name('password.update');
     Route::get('/addresses', [App\Http\Controllers\Account\AddressController::class, 'index'])->name('addresses.index');
     Route::post('/addresses', [App\Http\Controllers\Account\AddressController::class, 'store'])->name('addresses.store');
     Route::patch('/addresses/{address}', [App\Http\Controllers\Account\AddressController::class, 'update'])->name('addresses.update');
