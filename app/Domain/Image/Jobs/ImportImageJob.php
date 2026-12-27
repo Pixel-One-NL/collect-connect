@@ -45,6 +45,7 @@ class ImportImageJob implements ShouldQueue
         public string $modelClass,
         public int $modelId,
         public string $imageUrl,
+        public ?string $fallbackUrl = null,
     ) {
         $this->onQueue(self::QUEUE);
     }
@@ -79,7 +80,7 @@ class ImportImageJob implements ShouldQueue
                 'source_url' => $this->imageUrl,
             ]);
 
-            $model->markCloudflareImageFailed();
+            $this->failOrTryFallback($model);
 
             return;
         }
@@ -97,8 +98,22 @@ class ImportImageJob implements ShouldQueue
                 'error' => $exception->getMessage(),
             ]);
 
-            $model->markCloudflareImageFailed();
+            $this->failOrTryFallback($model);
         }
+    }
+
+    private function failOrTryFallback(CloudflareImageable $model): void
+    {
+        // Jobs queued before this property existed leave it uninitialised.
+        $fallbackUrl = $this->fallbackUrl ?? null;
+
+        if ($fallbackUrl === null) {
+            $model->markCloudflareImageFailed();
+
+            return;
+        }
+
+        self::dispatch($this->modelClass, $this->modelId, $fallbackUrl);
     }
 
     /**

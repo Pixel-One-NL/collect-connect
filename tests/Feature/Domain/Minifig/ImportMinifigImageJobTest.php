@@ -161,19 +161,30 @@ class ImportMinifigImageJobTest extends TestCase
             'bricklink_id' => 'sw0003',
             'cloudflare_image_failed_at' => now(),
         ]);
-        Minifig::factory()->create([
+        $withoutNumber = Minifig::factory()->create([
             'bricklink_id' => null,
             'bricqer_definition_id' => null,
         ]);
 
         $this->artisan('minifig:import-images')
-            ->expectsOutputToContain('Queued 1 minifig image imports.')
+            ->expectsOutputToContain('Queued 2 minifig image imports.')
             ->assertSuccessful();
 
-        Queue::assertPushed(ImportMinifigImageFromDefinitionJob::class, function (ImportMinifigImageFromDefinitionJob $job) use ($eligible): bool {
-            return $job->minifigId === $eligible->id;
+        Queue::assertPushed(ImportMinifigImageFromDefinitionJob::class, function (ImportMinifigImageFromDefinitionJob $job) use ($eligible, $withoutNumber): bool {
+            return in_array($job->minifigId, [$eligible->id, $withoutNumber->id], true);
         });
-        Queue::assertPushed(ImportMinifigImageFromDefinitionJob::class, 1);
+        Queue::assertPushed(ImportMinifigImageFromDefinitionJob::class, 2);
+    }
+
+    public function test_rebrickable_is_the_source_for_minifigs_without_a_bricklink_number(): void
+    {
+        Queue::fake();
+        $minifig = Minifig::factory()->create(['rebrickable_id' => 'fig-018108', 'bricklink_id' => null, 'bricqer_definition_id' => null]);
+
+        (new ImportMinifigImageFromDefinitionJob($minifig->id))->handle();
+
+        Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->fallbackUrl === null
+            && $job->imageUrl === 'https://cdn.rebrickable.com/media/sets/fig-018108.jpg');
     }
 
     public function test_from_definition_job_falls_back_to_cdn_when_no_definition_id(): void

@@ -19,7 +19,7 @@ use Illuminate\Support\LazyCollection;
     {--sync : Run imports immediately instead of queueing}')]
 class ImportMinifigImagesCommand extends Command
 {
-    protected $description = 'Queue (or sync) Cloudflare image imports for minifigs without an image — uses definition picture when available, otherwise the BrickLink CDN URL';
+    protected $description = 'Queue (or sync) Cloudflare image imports for minifigs without an image — uses definition picture when available, otherwise the BrickLink or Rebrickable CDN';
 
     public function handle(): int
     {
@@ -51,8 +51,8 @@ class ImportMinifigImagesCommand extends Command
     }
 
     /**
-     * Minifigs that still need an image: have a BrickLink id (CDN fallback) or a
-     * definition id, and no Cloudflare image yet.
+     * Minifigs without a Cloudflare image. Each has a Rebrickable id, so there
+     * is always a source to try.
      *
      * @return LazyCollection<int, Minifig>
      */
@@ -65,17 +65,7 @@ class ImportMinifigImagesCommand extends Command
         // Collect ids first so --limit works (lazyById ignores query limit).
         $query = Minifig::query()
             ->when($retryFailed, fn ($query) => $query->withoutCloudflareImage(), fn ($query) => $query->importable())
-            ->where(function ($query) use ($definitionId): void {
-                if ($definitionId !== null) {
-                    $query->where('bricqer_definition_id', $definitionId);
-
-                    return;
-                }
-
-                $query
-                    ->whereNotNull('bricklink_id')
-                    ->where('bricklink_id', '!=', '');
-            })
+            ->when($definitionId !== null, fn ($query) => $query->where('bricqer_definition_id', $definitionId))
             ->when($onlyProducts, function ($query): void {
                 $morph = (new Minifig)->getMorphClass();
                 $query->whereIn('id', Product::query()

@@ -156,6 +156,18 @@ class ImportImageJobTest extends TestCase
         Log::shouldHaveReceived('warning')->once();
     }
 
+    public function test_unreachable_source_tries_the_fallback_before_failing(): void
+    {
+        Queue::fake();
+        $set = Set::factory()->create();
+        Saloon::fake([MockResponse::make(['errors' => [['code' => 1002]]], 400)]);
+
+        (new ImportImageJob(Set::class, $set->id, self::SOURCE_URL, 'https://fallback.test/a.jpg'))->handle();
+
+        $this->assertNull($set->refresh()->cloudflare_image_failed_at);
+        Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->imageUrl === 'https://fallback.test/a.jpg' && $job->fallbackUrl === null);
+    }
+
     public function test_relative_bricqer_picture_is_resolved_to_its_public_redirect_target(): void
     {
         config(['bricqer.domain' => 'test.bricqer.com', 'bricqer.api_key' => 'test-key']);

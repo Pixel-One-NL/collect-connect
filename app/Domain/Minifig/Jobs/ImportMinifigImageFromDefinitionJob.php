@@ -8,6 +8,7 @@ use App\Domain\Image\Jobs\ImportImageJob;
 use App\Integrations\Bricqer\Facades\Bricqer;
 use App\Models\Minifig;
 use App\Support\BricqerImageUrl;
+use App\Support\RebrickableImageUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -32,13 +33,12 @@ class ImportMinifigImageFromDefinitionJob implements ShouldQueue
             return;
         }
 
+        $rebrickableUrl = RebrickableImageUrl::minifig($minifig->rebrickable_id);
         $imageUrl = $this->resolveImageUrl($minifig);
 
-        if ($imageUrl === null) {
-            return;
-        }
-
-        ImportImageJob::dispatch(Minifig::class, $minifig->id, $imageUrl);
+        $imageUrl === null
+            ? ImportImageJob::dispatch(Minifig::class, $minifig->id, $rebrickableUrl)
+            : ImportImageJob::dispatch(Minifig::class, $minifig->id, $imageUrl, $rebrickableUrl);
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Integrations\Bricqer\DataTransferObjects\Definition\Definition;
 use App\Integrations\Bricqer\Facades\Bricqer;
 use App\Models\Minifig;
 use App\Models\Pivots\PartColor;
+use App\Support\RebrickableImageUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -123,7 +124,7 @@ class FullImportPartColorImagesJob implements ShouldBeUnique, ShouldQueue
                 continue;
             }
 
-            ImportImageJob::dispatch(Minifig::class, $minifig->id, $definition->picture);
+            ImportImageJob::dispatch(Minifig::class, $minifig->id, $definition->picture, RebrickableImageUrl::minifig($minifig->rebrickable_id));
             $queued++;
         }
 
