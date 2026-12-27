@@ -18,7 +18,7 @@ class SyncShippingMethodsCommand extends Command
 {
     protected $signature = 'bricqer:sync-shipping-methods';
 
-    protected $description = 'Import authoritative Bricqer country and weight based shipping rates.';
+    protected $description = 'Import authoritative Bricqer country and weight based shipping rates; methods managed in the admin are left alone.';
 
     public function handle(BricqerConnector $connector): int
     {
@@ -37,7 +37,12 @@ class SyncShippingMethodsCommand extends Command
             DB::transaction(function () use ($countries, $methods): void {
                 $regions = collect($countries)->pluck('shipping_code', 'country_code')->all();
                 $ids = collect($countries)->pluck('id', 'country_code')->all();
+                $manualIds = ShippingMethod::query()->whereLike('code', ShippingMethod::MANUAL_CODE_PREFIX.'%')
+                    ->whereNotNull('bricqer_id')->pluck('bricqer_id')->all();
                 foreach ($methods as $method) {
+                    if (in_array($method['id'], $manualIds)) {
+                        continue;
+                    }
                     ShippingMethod::query()->updateOrCreate(['bricqer_id' => $method['id']], [
                         'name' => ($method['name'] ?? null) ?: ($method['description'] ?? 'Shipping'),
                         'rate_bands' => $method['costs'], 'country_regions' => $regions, 'country_ids' => $ids,
@@ -45,14 +50,14 @@ class SyncShippingMethodsCommand extends Command
                         'countries' => array_keys($regions),
                     ]);
                 }
-                ShippingMethod::query()->whereNotIn('bricqer_id', array_column($methods, 'id'))->orWhereNull('bricqer_id')->update(['is_active' => false]);
+                ShippingMethod::query()->imported()->whereNotIn('bricqer_id', array_column($methods, 'id'))->update(['is_active' => false]);
             });
             $run->update(['status' => 'succeeded', 'finished_at' => now(), 'stats' => ['imported' => count($methods)]]);
             $this->info('Imported '.count($methods).' shipping methods.');
 
             return self::SUCCESS;
         } catch (Throwable $exception) {
-            $run->update(['status' => 'failed', 'error' => $exception->getMessage(), 'finished_at' => now()]);
+            $run->update(['status' => 'failed', 'error' => mb_substr($exception->getMessage(), 0, 1000), 'finished_at' => now()]);
             $this->error($exception->getMessage());
 
             return self::FAILURE;

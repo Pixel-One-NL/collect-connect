@@ -143,6 +143,9 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
                 Order::query()->where('stock_held', true)->whereNotNull('exported_at')
                     ->where('exported_at', '<', $snapshotStarted)->where('sync_status', 'synced')
                     ->whereIn('fulfilment_status', ['packed', 'shipped', 'completed'])
+                    // Marked as shipped in the admin while Bricqer has not picked it yet.
+                    ->where(fn ($query) => $query->whereNull('bricqer_status')
+                        ->orWhereNotIn('bricqer_status', ['OPEN', 'PENDING', 'PAID', 'UPDATED', 'PROCESSING', 'READY']))
                     ->update(['stock_held' => false]);
                 foreach (array_chunk($consolidated, $this->chunkSize) as $chunk) {
                     $chunkStats = $this->upsertProducts($chunk, $partIds, $minifigIds);
@@ -173,7 +176,7 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
         } catch (Throwable $e) {
             $run->update([
                 'status' => 'failed',
-                'error' => $e->getMessage(),
+                'error' => mb_substr($e->getMessage(), 0, 1000),
                 'finished_at' => now(),
             ]);
 
@@ -225,7 +228,7 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
                     'stock' => $item->remainingQuantity,
                     'price' => $priceInCents,
                     'definition_id' => $definitionId,
-                    'title' => $item->description,
+                    'title' => mb_substr($item->description, 0, 255),
                     'definitions' => ctype_digit($definitionId) && (int) $definitionId > 0 ? [$definitionId => $item->remainingQuantity] : [],
                 ];
 

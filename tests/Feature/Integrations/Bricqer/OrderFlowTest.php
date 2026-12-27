@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Integrations\Bricqer;
 
 use App\Domain\Bricqer\Services\BricqerOrderService;
+use App\Domain\Order\Actions\MarkOrderShippedAction;
 use App\Integrations\Bricqer\Requests\Commerce\CreateContactRequest;
 use App\Integrations\Bricqer\Requests\Commerce\CreateOrderRequest;
 use App\Integrations\Bricqer\Requests\Commerce\GetCountriesRequest;
@@ -17,6 +18,8 @@ use App\Models\OrderItem;
 use App\Models\ShippingMethod;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
@@ -29,7 +32,7 @@ class OrderFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['bricqer.domain' => 'test.bricqer.com', 'bricqer.api_key' => 'fake', 'bricqer.orders_enabled' => true]);
+        config(['bricqer.domain' => 'test.bricqer.com', 'bricqer.api_key' => 'fake', 'bricqer.orders_enabled' => true, 'bricqer.marketplace' => 'Collect2Connect']);
     }
 
     public function test_export_uses_exact_sources_and_repeated_export_does_not_create_duplicates(): void
@@ -59,6 +62,20 @@ class OrderFlowTest extends TestCase
         $this->assertSame('synced', $order->sync_status);
     }
 
+    public function test_cancelled_and_manually_handled_orders_are_never_exported(): void
+    {
+        $fake = Saloon::fake([]);
+        $order = $this->order();
+
+        foreach ([['status' => 'cancelled', 'sync_status' => 'pending'], ['status' => 'paid', 'sync_status' => 'disabled']] as $attributes) {
+            $order->forceFill($attributes)->save();
+            app(BricqerOrderService::class)->export($order);
+            $this->assertNull($order->refresh()->bricqer_order_id);
+        }
+
+        $fake->assertNothingSent();
+    }
+
     public function test_ambiguous_submission_reconciles_instead_of_posting_again(): void
     {
         $order = $this->order();
@@ -84,18 +101,41 @@ class OrderFlowTest extends TestCase
         $mock->assertNotSent(CreateOrderRequest::class);
     }
 
-    public function test_separate_billing_blocks_unsupported_remote_mapping_before_any_write(): void
+    public function test_payload_has_the_payment_label_and_no_attention_by_default(): void
     {
         $order = $this->order();
-        $order->forceFill(['billing_address' => [...$order->billing_address, 'city' => 'Rotterdam']])->save();
-        $mock = Saloon::fake([]);
-        try {
-            app(BricqerOrderService::class)->export($order);
-            $this->fail('Expected unsupported mapping exception.');
-        } catch (RuntimeException $exception) {
-            $this->assertStringContainsString('Separate billing', $exception->getMessage());
-        }
-        $mock->assertNothingSent();
+        $order->forceFill(['payment_method' => 'ideal', 'customer_note' => 'Graag snel'])->save();
+        $payload = app(BricqerOrderService::class)->payload($order);
+
+        $this->assertSame('iDEAL', $payload['payment_method']);
+        $this->assertSame('Collect2Connect '.$order->number."\nOpmerking klant: Graag snel", $payload['remarks']);
+        $this->assertFalse($payload['batches'][0]['items'][0]['requires_attention']);
+        $this->assertDoesNotMatchRegularExpression('/test payment|simulated|staging/i', (string) json_encode($payload));
+    }
+
+    public function test_separate_billing_is_exported_in_the_remarks_with_an_attention_flag(): void
+    {
+        $order = $this->order();
+        $order->forceFill([
+            'billing_address' => [...$order->billing_address, 'company' => 'Bouw BV', 'vat_number' => 'NL123456789B01', 'city' => 'Rotterdam'],
+            'customer_note' => str_repeat('é', 300),
+        ])->save();
+        $payload = app(BricqerOrderService::class)->payload($order);
+        $item = $payload['batches'][0]['items'][0];
+
+        $this->assertStringContainsString('Afwijkend factuuradres: Bouw BV, btw NL123456789B01, Test Buyer, Street 1, 1234AB Rotterdam, NL', $payload['remarks']);
+        $this->assertSame(255, mb_strlen($payload['remarks']));
+        $this->assertTrue($item['requires_attention']);
+        $this->assertStringContainsString('Rotterdam', $item['comment']);
+        $this->assertStringContainsString(str_repeat('é', 300), $item['comment']);
+    }
+
+    public function test_missing_bricqer_ids_still_block_the_export(): void
+    {
+        $order = $this->order();
+        ShippingMethod::query()->update(['country_ids' => []]);
+        $this->expectException(RuntimeException::class);
+        app(BricqerOrderService::class)->payload($order);
     }
 
     public function test_status_tracking_and_invoice_are_exposed_without_changing_payment(): void
@@ -106,11 +146,72 @@ class OrderFlowTest extends TestCase
             'id' => 99, 'status' => 'SHIPPED', 'shipment' => ['tracking_code' => 'TRACK', 'track_trace_url' => 'https://example.org/track', 'provider_id' => 'postnl'],
             'invoice_set' => [['invoice_type' => 'standard', 'document' => 88]],
         ])]);
+        $this->mock(MarkOrderShippedAction::class)->shouldReceive('handle')->once()
+            ->with(Mockery::type(Order::class), 'TRACK', 'https://example.org/track')
+            ->andReturnUsing(function (Order $order): Order {
+                $order->forceFill(['fulfilment_status' => 'shipped', 'shipped_at' => now()])->save();
+
+                return $order;
+            });
         app(BricqerOrderService::class)->sync($order);
+        app(BricqerOrderService::class)->sync($order->refresh());
         $this->assertSame('shipped', $order->refresh()->fulfilment_status);
         $this->assertSame('paid', $order->status);
         $this->assertSame('TRACK', $order->tracking_code);
         $this->assertSame(88, $order->invoice_document_id);
+    }
+
+    public function test_a_failed_shipped_mail_is_retried_on_the_next_sync(): void
+    {
+        $order = $this->order();
+        $order->forceFill(['bricqer_order_id' => '99', 'fulfilment_status' => 'packed'])->save();
+        Saloon::fake([GetOrderRequest::class => MockResponse::make(['id' => 99, 'status' => 'COMPLETED'])]);
+        $this->mock(MarkOrderShippedAction::class)->shouldReceive('handle')->twice()
+            ->andReturnUsing(fn () => throw new RuntimeException('Queue down'), function (Order $order): Order {
+                $order->forceFill(['fulfilment_status' => 'shipped', 'shipped_at' => now()])->save();
+
+                return $order;
+            });
+        try {
+            app(BricqerOrderService::class)->sync($order);
+            $this->fail('Expected the shipped action to fail.');
+        } catch (RuntimeException) {
+            $this->assertSame('packed', $order->refresh()->fulfilment_status);
+        }
+        app(BricqerOrderService::class)->sync($order);
+        $this->assertSame('completed', $order->refresh()->fulfilment_status);
+    }
+
+    /** @return array<string, array{array<string, mixed>, string, string}> */
+    public static function localStatuses(): array
+    {
+        return [
+            'shipped is not set back' => [['fulfilment_status' => 'shipped', 'shipped_at' => '2026-12-01'], 'PROCESSING', 'shipped'],
+            'shipped is not cancelled' => [['fulfilment_status' => 'shipped', 'shipped_at' => '2026-12-01'], 'CANCELLED', 'shipped'],
+            'shipped progresses' => [['fulfilment_status' => 'shipped', 'shipped_at' => '2026-12-01'], 'COMPLETED', 'completed'],
+            'shipped before shipped_at existed' => [['fulfilment_status' => 'shipped'], 'SHIPPED', 'shipped'],
+            'refunded is not reopened' => [['fulfilment_status' => 'cancelled', 'refunded_cents' => 1000, 'total_cents' => 1000], 'READY', 'cancelled'],
+            'cancelled order is not mailed' => [['status' => 'cancelled', 'fulfilment_status' => 'unfulfilled'], 'SHIPPED', 'shipped'],
+            'partly refunded follows Bricqer' => [['fulfilment_status' => 'unfulfilled', 'refunded_cents' => 100, 'total_cents' => 1000], 'READY', 'processing'],
+        ];
+    }
+
+    /** @param array<string, mixed> $attributes */
+    #[DataProvider('localStatuses')]
+    public function test_local_status_only_moves_forward(array $attributes, string $remote, string $expected): void
+    {
+        $order = $this->order();
+        $order->forceFill(['bricqer_order_id' => '99', 'tracking_code' => 'LOCAL', 'tracking_url' => 'https://example.org/local', ...$attributes])->save();
+        Saloon::fake([GetOrderRequest::class => MockResponse::make(['id' => 99, 'status' => $remote])]);
+        $this->mock(MarkOrderShippedAction::class)->shouldNotReceive('handle');
+
+        app(BricqerOrderService::class)->sync($order);
+
+        $this->assertSame($expected, $order->refresh()->fulfilment_status);
+        $this->assertSame($remote, $order->bricqer_status);
+        $this->assertSame('LOCAL', $order->tracking_code);
+        $this->assertSame('https://example.org/local', $order->tracking_url);
+        $this->assertSame($remote === 'CANCELLED', $order->sync_error !== null);
     }
 
     public function test_invoice_download_requires_owner_and_real_document(): void
@@ -137,6 +238,26 @@ class OrderFlowTest extends TestCase
         Saloon::fake([GetCountriesRequest::class => MockResponse::make([], 403)]);
         $this->artisan('bricqer:sync-shipping-methods')->assertFailed();
         $this->assertCount(2, ShippingMethod::query()->firstOrFail()->rate_bands);
+    }
+
+    public function test_shipping_import_leaves_manual_methods_alone(): void
+    {
+        $linked = ShippingMethod::factory()->create(['bricqer_id' => 3]);
+        $manual = ShippingMethod::factory()->create();
+        $removed = ShippingMethod::factory()->imported()->create(['bricqer_id' => 4]);
+        Saloon::fake([
+            GetCountriesRequest::class => MockResponse::make([['id' => 1, 'country_code' => 'NL', 'shipping_code' => 'NL']]),
+            GetShippingMethodsRequest::class => MockResponse::make([['id' => 3, 'name' => 'Post', 'costs' => [
+                ['shipping_code' => 'NL', 'weight_min' => 0, 'weight_max' => 100, 'price' => '99.00'],
+            ]]]),
+        ]);
+        $this->artisan('bricqer:sync-shipping-methods')->assertSuccessful();
+
+        $this->assertSame('6.95', $linked->fresh()->rate_bands[0]['price']);
+        $this->assertTrue($linked->fresh()->is_active);
+        $this->assertTrue($manual->fresh()->is_active);
+        $this->assertFalse($removed->fresh()->is_active);
+        $this->assertDatabaseCount('shipping_methods', 3);
     }
 
     private function order(): Order

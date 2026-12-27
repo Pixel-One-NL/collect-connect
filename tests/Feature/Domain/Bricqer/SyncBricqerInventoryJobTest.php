@@ -7,6 +7,7 @@ namespace Tests\Feature\Domain\Bricqer;
 use App\Domain\Bricqer\Jobs\SyncBricqerInventoryJob;
 use App\Integrations\Bricqer\Requests\Lego\Report\GetUnconsolidatedInventoryRequest;
 use App\Models\Color;
+use App\Models\Order;
 use App\Models\Part;
 use App\Models\Pivots\PartColor;
 use App\Models\Product;
@@ -77,6 +78,32 @@ class SyncBricqerInventoryJobTest extends TestCase
             'stock' => 10,
             'price' => 20,
         ]);
+    }
+
+    public function test_it_cuts_long_titles_on_whole_characters(): void
+    {
+        Part::factory()->create(['bricklink_id' => '3001']);
+        $title = 'Torso Hawaiian Shirt Open with Dark Azure Leaves é™ '.str_repeat('é', 250);
+        $this->fakeInventory([['Item Type' => 'P', 'Item ID' => '3001', 'Description' => $title]]);
+
+        $this->runJob();
+
+        $this->assertSame(mb_substr($title, 0, 255), Product::query()->sole()->commerce_title);
+    }
+
+    public function test_it_keeps_stock_held_when_only_the_shop_marked_the_order_as_shipped(): void
+    {
+        Part::factory()->create(['bricklink_id' => '3001']);
+        $this->fakeInventory([['Item Type' => 'P', 'Item ID' => '3001']]);
+        $order = Order::factory()->paid()->create();
+        $order->forceFill(['stock_held' => true, 'exported_at' => now()->subHour(), 'sync_status' => 'synced', 'fulfilment_status' => 'shipped', 'bricqer_status' => 'READY'])->save();
+
+        $this->runJob();
+        $this->assertTrue($order->fresh()->stock_held);
+
+        $order->forceFill(['bricqer_status' => 'PACKED'])->save();
+        $this->runJob();
+        $this->assertFalse($order->fresh()->stock_held);
     }
 
     public function test_it_splits_products_by_color(): void

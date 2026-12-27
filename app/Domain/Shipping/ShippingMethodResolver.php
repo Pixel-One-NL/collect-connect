@@ -22,22 +22,13 @@ class ShippingMethodResolver
             throw ValidationException::withMessages(['shipping_method_id' => 'Het gewicht van een artikel ontbreekt. Neem contact op voor verzending.']);
         }
         $methods = [];
-        $query = ShippingMethod::query()->where('is_active', true)->where(function ($query): void {
-            $query->whereNotNull('bricqer_id');
-            if (app()->environment(['local', 'testing', 'staging'])) {
-                $query->orWhereIn('code', ['demo-postnl-letterbox', 'demo-postnl-parcel']);
-            }
-        });
-        foreach ($query->get() as $method) {
+        foreach (ShippingMethod::query()->where('is_active', true)->get() as $method) {
             $region = ($method->country_regions ?? [])[$country] ?? null;
-            if ($region === null) {
+            $rate = $region === null ? null : $this->rateForWeight($method, $region, $weightGrams);
+            if ($rate === null) {
                 continue;
             }
-            $rates = collect($method->rate_bands ?? [])->filter(fn (array $rate): bool => $rate['shipping_code'] === $region && $weightGrams >= $rate['weight_min'] && $weightGrams <= $rate['weight_max']);
-            if ($rates->count() !== 1) {
-                continue;
-            }
-            $price = $this->qualifiesForFreeShipping($subtotalCents) ? 0 : (int) round((float) $rates->first()['price'] * 100);
+            $price = $this->qualifiesForFreeShipping($subtotalCents) ? 0 : (int) round((float) $rate['price'] * 100);
             $methods[] = ['id' => $method->id, 'name' => $method->name, 'price_cents' => $price, 'code' => (string) $region, 'track_trace' => $method->track_trace];
         }
         if ($methods === []) {
@@ -56,6 +47,22 @@ class ShippingMethodResolver
             }
         }
         throw ValidationException::withMessages(['shipping_method_id' => 'Kies een geldige verzendmethode voor dit land.']);
+    }
+
+    /**
+     * The band with the lowest maximum weight that still fits. `weight_min` is
+     * ignored on purpose: weights are fractional, so bands like 0-100 and
+     * 101-2000 would leave no rate for 100.5 grams. With equal maxima the
+     * cheapest band wins.
+     *
+     * @return array{shipping_code: string, weight_min: int, weight_max: int, price: string}|null
+     */
+    private function rateForWeight(ShippingMethod $method, string $region, float $weightGrams): ?array
+    {
+        return collect($method->rate_bands ?? [])
+            ->filter(fn (array $rate): bool => $rate['shipping_code'] === $region && $weightGrams <= $rate['weight_max'])
+            ->sortBy(fn (array $rate): array => [(int) $rate['weight_max'], (float) $rate['price']])
+            ->first();
     }
 
     public function qualifiesForFreeShipping(int $subtotalCents): bool

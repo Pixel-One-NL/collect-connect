@@ -10,7 +10,7 @@ use App\Models\Part;
 use App\Models\PartCategory;
 use App\Models\Product;
 use App\Services\CartService;
-use Database\Seeders\DemoShippingMethodSeeder;
+use Database\Seeders\ShippingMethodSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
@@ -62,7 +62,7 @@ class CartManagementTest extends TestCase
 
     public function test_shipping_is_free_from_the_configured_threshold(): void
     {
-        $this->seed(DemoShippingMethodSeeder::class);
+        $this->seed(ShippingMethodSeeder::class);
         $resolver = app(ShippingMethodResolver::class);
 
         config(['shop.free_shipping_from' => 2500]);
