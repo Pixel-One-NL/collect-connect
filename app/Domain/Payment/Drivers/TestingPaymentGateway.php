@@ -14,13 +14,13 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Fake PSP for local and staging: redirects to an in-app page where the payment
+ * Fake PSP for local development: redirects to an in-app page where the payment
  * can be completed or failed by hand, exercising the same redirect + callback
  * flow a real provider uses. Never captures funds.
  *
- * Guarded three ways: config/payment.php only defaults to it outside production,
+ * Guarded three ways: config/payment.php only defaults to it locally,
  * the constructor below refuses to boot in production, and the simulator routes
- * are not registered in production at all.
+ * are only registered in payment.simulator_environments.
  */
 class TestingPaymentGateway implements PaymentGateway
 {

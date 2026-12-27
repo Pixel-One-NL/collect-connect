@@ -355,13 +355,29 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
                             </Fieldset>
                         </section>
 
+                        <div className="flex flex-col gap-1 text-caption text-muted sm:items-end sm:text-right">
+                            <p className="text-body text-ink">
+                                Te betalen: <strong className="tabular-nums">{formatCents(totalCents)}</strong> incl. btw
+                            </p>
+                            <p>
+                                Je hebt 14 dagen bedenktijd. Lees meer over je{' '}
+                                <Link href={pages.show('retourneren').url} className="text-primary underline" target="_blank">
+                                    herroepingsrecht
+                                </Link>{' '}
+                                en de{' '}
+                                <Link href={pages.show('algemene-voorwaarden').url} className="text-primary underline" target="_blank">
+                                    algemene voorwaarden
+                                </Link>
+                                .
+                            </p>
+                        </div>
                         <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <Link href={cart.show().url} className="text-center text-body font-semibold text-primary hover:underline">
                                 Terug naar mandje
                             </Link>
                             <Button type="submit" size="lg" loading={form.processing} disabled={loadingRates || Boolean(shippingError)}>
                                 <LockSimpleIcon size={18} />
-                                Bestelling plaatsen · {formatCents(totalCents)}
+                                Bestelling met betalingsverplichting
                             </Button>
                         </div>
                     </div>

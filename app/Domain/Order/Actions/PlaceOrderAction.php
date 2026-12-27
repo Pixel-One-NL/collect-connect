@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Order\Actions;
 
-use App\Domain\Payment\Contracts\PaymentGateway;
+use App\Domain\Payment\Actions\StartPaymentAction;
 use App\Domain\Product\Services\StockService;
 use App\Domain\Shipping\ShippingMethodResolver;
 use App\Models\NewsletterSubscriber;
@@ -18,10 +18,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Stripe\Exception\ApiErrorException;
 
 class PlaceOrderAction
 {
-    public function __construct(private CartService $cartService, private ShippingMethodResolver $shipping, private PaymentGateway $payments, private StockService $stock) {}
+    public function __construct(private CartService $cartService, private ShippingMethodResolver $shipping, private StartPaymentAction $startPayment, private StockService $stock) {}
 
     /** @param array<string, mixed> $data
      * @param  Collection<int, covariant array<string, mixed>>  $cartItems
@@ -83,6 +84,7 @@ class PlaceOrderAction
                 'shipping_cents' => $shipping['price_cents'], 'subtotal_cents' => 0, 'total_cents' => 0,
                 'shipping_method_name' => $shipping['name'], 'shipping_method_id' => $shipping['id'],
                 'payment_method' => $data['payment_method'], 'payment_status' => 'pending',
+                'terms_accepted_at' => now(),
                 'stock_held' => true, 'stock_reserved_at' => now(),
             ])->save();
             $subtotal = 0;
@@ -118,17 +120,19 @@ class PlaceOrderAction
         return $this->initiatePayment($order);
     }
 
+    /**
+     * The order exists and the cart is empty by now, so an unavailable Stripe
+     * must not fail the checkout: the customer can retry from the order page.
+     */
     public function initiatePayment(Order $order): Order
     {
-        if ($order->status !== 'pending_payment' || filled(data_get($order->meta, 'redirect_url')) || $order->paid_at !== null) {
-            return $order;
-        }
-        $payment = $this->payments->initiate($order);
-        $order->forceFill(['payment_provider' => $payment->provider, 'payment_reference' => $payment->reference,
-            'meta' => [...($order->meta ?? []), 'redirect_url' => $payment->redirectUrl, 'simulated' => $payment->provider === 'testing'],
-        ])->save();
+        try {
+            return $this->startPayment->handle($order);
+        } catch (ApiErrorException $exception) {
+            report($exception);
 
-        return $order->refresh();
+            return $order->refresh();
+        }
     }
 
     /**

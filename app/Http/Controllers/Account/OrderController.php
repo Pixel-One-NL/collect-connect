@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Account;
 
+use App\Domain\Payment\PaymentMethods;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Order\OrderResource;
 use App\Models\Order;
@@ -58,6 +59,12 @@ class OrderController extends Controller
 
         $order->load('items');
 
+        $status = match ($order->status) {
+            'pending_payment' => 'Wacht op betaling',
+            'paid' => 'Betaald',
+            'cancelled' => 'Geannuleerd',
+            default => 'In behandeling',
+        };
         $lines = $order->items->map(fn (OrderItem $item): string => sprintf(
             '%s x%d @ €%.2f',
             $item->title,
@@ -66,19 +73,21 @@ class OrderController extends Controller
         ))->implode("\n");
 
         $body = "Besteloverzicht {$order->number}\n"
-            ."Status: {$order->status}\n"
+            ."Status: {$status}\n"
             ."Klant: {$order->name} <{$order->email}>\n"
             ."Adres: {$order->shipping_line1}, {$order->shipping_postal_code} {$order->shipping_city}, {$order->shipping_country_code}\n"
             ."Verzending: {$order->shipping_method_name}\n"
-            .'Tracking: '.($order->tracking_code ?? '—')."\n\n"
+            .'Betaalmethode: '.(PaymentMethods::label($order->payment_method) ?? '—')."\n"
+            .'Track & trace: '.($order->tracking_code ?? '—')."\n\n"
             ."Regels:\n{$lines}\n\n"
             .'Subtotaal: €'.number_format($order->subtotal_cents / 100, 2, ',', '.')."\n"
             .'Verzendkosten: €'.number_format($order->shipping_cents / 100, 2, ',', '.')."\n"
-            .'Totaal: €'.number_format($order->total_cents / 100, 2, ',', '.')."\n";
+            .'Totaal: €'.number_format($order->total_cents / 100, 2, ',', '.')."\n"
+            .($order->refunded_cents > 0 ? 'Terugbetaald: €'.number_format($order->refunded_cents / 100, 2, ',', '.')."\n" : '');
 
         return response($body, 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="order-summary-'.$order->number.'.txt"',
+            'Content-Disposition' => 'attachment; filename="besteloverzicht-'.$order->number.'.txt"',
         ]);
     }
 }

@@ -15,6 +15,7 @@ use Illuminate\Support\ServiceProvider;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
 use RuntimeException;
+use Stripe\HttpClient\CurlClient;
 use Stripe\StripeClient;
 
 class AppServiceProvider extends ServiceProvider
@@ -39,7 +40,10 @@ class AppServiceProvider extends ServiceProvider
                 throw new RuntimeException('Stripe is not configured. Set STRIPE_SECRET.');
             }
 
-            return new StripeClient($secret);
+            // The library waits up to 80 seconds by default; do not hang the checkout on an outage.
+            CurlClient::instance()->setConnectTimeout(5)->setTimeout(15);
+
+            return new StripeClient(['api_key' => $secret, 'max_network_retries' => 2]);
         });
     }
 

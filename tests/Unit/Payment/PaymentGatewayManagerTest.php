@@ -84,7 +84,7 @@ class PaymentGatewayManagerTest extends TestCase
 
     public function test_available_drivers_are_read_from_config(): void
     {
-        $this->assertSame(['manual', 'testing'], $this->manager()->availableDrivers());
+        $this->assertSame(['manual', 'stripe', 'testing'], $this->manager()->availableDrivers());
     }
 }
 

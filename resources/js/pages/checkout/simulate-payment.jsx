@@ -4,7 +4,6 @@ import Price from '../../components/Shop/Price';
 import Button from '../../components/UI/Button';
 import { statusLabel } from '@/lib/orderStatus';
 
-const paymentLabels = { ideal: 'iDEAL', card: 'Creditcard', paypal: 'PayPal', bank: 'Bankoverschrijving', bancontact: 'Bancontact' };
 export default function SimulatePayment({ order }) {
     const form = useForm({ outcome: 'paid' });
     const { flash } = usePage().props;
@@ -20,7 +19,7 @@ export default function SimulatePayment({ order }) {
             {Object.values(form.errors).length > 0 && <div role="alert" className="rounded-lg bg-red-50 p-3 text-red-700">{Object.values(form.errors).map((error, index) => <p key={index}>{error}</p>)}</div>}
             <dl className="divide-y divide-gray-100 border-y border-gray-100 text-sm">
                 <div className="flex justify-between gap-3 py-3"><dt>Bestelling</dt><dd className="font-medium">{order.number}</dd></div>
-                <div className="flex justify-between gap-3 py-3"><dt>Betaalmethode</dt><dd>{paymentLabels[order.payment_method] || 'Testbetaling'}</dd></div>
+                <div className="flex justify-between gap-3 py-3"><dt>Betaalmethode</dt><dd>{order.payment_method_label}</dd></div>
                 <div className="flex justify-between gap-3 py-3"><dt>Status</dt><dd>{statusLabel(order.payment_status || order.status)}</dd></div>
                 <div className="flex justify-between gap-3 py-3"><dt>Totaal</dt><dd className="font-semibold"><Price price={order.total_cents} /></dd></div>
             </dl>

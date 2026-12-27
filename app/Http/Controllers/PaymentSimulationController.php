@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Order\Actions\MarkOrderPaidAction;
+use App\Domain\Order\Actions\ReleaseUnpaidOrderAction;
 use App\Domain\Payment\PaymentGatewayManager;
+use App\Domain\Payment\PaymentMethods;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
 
 /**
  * Stand-in for a PSP's hosted payment page, so the redirect + callback flow can
- * be walked through locally. Its routes are only registered outside production
- * (see routes/web.php); the guard below covers a misconfigured environment.
+ * be walked through locally. Its routes are only registered in
+ * payment.simulator_environments (see routes/web.php); the guard below covers a misconfigured environment.
  */
 class PaymentSimulationController extends Controller
 {
@@ -33,23 +35,17 @@ class PaymentSimulationController extends Controller
                 'can_pay' => $order->canPay(),
                 'expires_at' => $order->paymentExpiresAt()?->toIso8601String(),
                 'confirmation_url' => route('checkout.confirmation', $order),
-                'payment_method' => $order->payment_method,
+                'payment_method_label' => PaymentMethods::label($order->payment_method),
             ],
         ]);
     }
 
-    public function store(\App\Http\Requests\Checkout\SimulatePaymentRequest $request, Order $order, MarkOrderPaidAction $markPaid): RedirectResponse
+    public function store(\App\Http\Requests\Checkout\SimulatePaymentRequest $request, Order $order, MarkOrderPaidAction $markPaid, ReleaseUnpaidOrderAction $release): RedirectResponse
     {
         $this->guard($order);
 
         if ($request->validated('outcome') === 'cancelled') {
-            \Illuminate\Support\Facades\DB::transaction(function () use ($order): void {
-                $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
-                if ($locked->status === 'pending_payment') {
-                    app(\App\Domain\Product\Services\StockService::class)->release($locked);
-                    $locked->forceFill(['status' => 'cancelled', 'payment_status' => 'cancelled', 'stock_reserved_at' => null])->save();
-                }
-            });
+            $release->handle($order, 'simulated_cancellation');
 
             return redirect()->route('checkout.confirmation', $order);
         }

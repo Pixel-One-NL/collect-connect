@@ -13,9 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
- * Manual driver: records a pending payment without capturing funds, for
- * bank-transfer style reconciliation. Real PSP drivers (Mollie, Stripe, ...)
- * implement the same contract and are registered in config/payment.php.
+ * Manual driver: records a pending payment without capturing funds, to be
+ * reconciled by hand. Has no payment page.
  */
 class ManualPaymentGateway implements PaymentGateway
 {
@@ -26,10 +25,8 @@ class ManualPaymentGateway implements PaymentGateway
 
     public function initiate(Order $order): PaymentInitiation
     {
-        $isBankTransfer = $order->payment_method === 'bank';
-
         return new PaymentInitiation(
-            provider: $isBankTransfer ? 'bank_transfer' : 'mollie_pending',
+            provider: $this->name(),
             reference: (string) Str::uuid(),
             redirectUrl: null,
         );

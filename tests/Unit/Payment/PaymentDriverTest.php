@@ -17,17 +17,13 @@ class PaymentDriverTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_manual_driver_marks_bank_transfers_separately(): void
+    public function test_manual_driver_has_no_payment_page(): void
     {
-        $gateway = new ManualPaymentGateway;
+        $payment = (new ManualPaymentGateway)->initiate(Order::factory()->create());
 
-        $bank = $gateway->initiate(Order::factory()->create(['payment_method' => 'bank']));
-        $ideal = $gateway->initiate(Order::factory()->create(['payment_method' => 'ideal']));
-
-        $this->assertSame('bank_transfer', $bank->provider);
-        $this->assertSame('mollie_pending', $ideal->provider);
-        $this->assertNotNull($bank->reference);
-        $this->assertNull($bank->redirectUrl, 'The manual driver has no hosted payment page.');
+        $this->assertSame('manual', $payment->provider);
+        $this->assertNotNull($payment->reference);
+        $this->assertNull($payment->redirectUrl);
     }
 
     public function test_manual_driver_never_confirms_payment_on_its_own(): void
@@ -77,9 +73,9 @@ class PaymentDriverTest extends TestCase
     {
         return [
             ['local', 'testing'],
-            ['staging', 'testing'],
-            ['production', 'manual'],
-            ['testing', 'manual'],
+            ['staging', 'stripe'],
+            ['production', 'stripe'],
+            ['testing', 'stripe'],
         ];
     }
 
@@ -105,11 +101,8 @@ class PaymentDriverTest extends TestCase
 
         $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = $appEnv;
 
-        if ($paymentDriver === null) {
-            unset($_ENV['PAYMENT_DRIVER'], $_SERVER['PAYMENT_DRIVER']);
-        } else {
-            $_ENV['PAYMENT_DRIVER'] = $_SERVER['PAYMENT_DRIVER'] = $paymentDriver;
-        }
+        // Empty, not unset: PHPUnit also exports its own value to the process.
+        $_ENV['PAYMENT_DRIVER'] = $_SERVER['PAYMENT_DRIVER'] = $paymentDriver ?? '';
 
         try {
             /** @var array{default: string} $config */

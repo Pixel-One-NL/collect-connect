@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Shop;
 
+use App\Domain\Payment\PaymentMethods;
 use App\Models\Color;
 use App\Models\Order;
 use App\Models\Part;
@@ -64,6 +65,7 @@ class CheckoutTest extends TestCase
         $this->assertSame(2, (int) $order->items()->sum('quantity'));
         $this->assertSame(8, $product->refresh()->stock);
         $this->assertSame('pending_payment', $order->status);
+        $this->assertNotNull($order->terms_accepted_at);
         $this->assertSame(395, $order->shipping_cents);
         $this->assertSame(500 + 395, $order->total_cents);
     }
@@ -92,7 +94,7 @@ class CheckoutTest extends TestCase
             // Attempt to force free shipping via client payload (ignored).
             'shipping_cents' => 0,
             'shipping_method_name' => 'Free hack',
-            'payment_method' => 'bank',
+            'payment_method' => 'card',
             'accept_terms' => true,
             'create_account' => false,
         ])->assertRedirect();
@@ -148,7 +150,7 @@ class CheckoutTest extends TestCase
             'city' => 'Amsterdam',
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
-            'payment_method' => 'bank',
+            'payment_method' => 'card',
             'accept_terms' => true,
             'create_account' => false,
         ])->assertRedirect();
@@ -180,7 +182,7 @@ class CheckoutTest extends TestCase
             'city' => 'Amsterdam',
             'country_code' => 'NL',
             'shipping_method_id' => $this->shippingMethodId,
-            'payment_method' => 'bank',
+            'payment_method' => 'card',
             'accept_terms' => true,
             'create_account' => false,
             // Spoofed line items must never affect totals.
@@ -329,5 +331,14 @@ class CheckoutTest extends TestCase
             ->assertSessionHasErrors('payment_method');
 
         $this->assertDatabaseCount(Order::class, 0);
+    }
+
+    public function test_payment_methods_come_from_the_config_and_depend_on_the_country(): void
+    {
+        $this->assertSame(['ideal', 'card'], array_column(PaymentMethods::forCountry('nl'), 'id'));
+        $this->assertSame(['bancontact', 'card'], array_column(PaymentMethods::forCountry('BE'), 'id'));
+        $this->assertSame(['card'], array_column(PaymentMethods::forCountry('DE'), 'id'));
+        $this->assertSame('iDEAL', PaymentMethods::label('ideal'));
+        $this->assertSame('paypal', PaymentMethods::label('paypal'));
     }
 }

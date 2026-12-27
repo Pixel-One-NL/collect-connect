@@ -87,7 +87,7 @@ export type Order = {
     invoice_available: boolean;
     invoice_url: string | null;
     summary_url: string | null;
-    payment_url: string | null;
+    can_pay: boolean;
     billing_address: Record<string, string | null> | null;
     customer_note: string | null;
     email: string;
@@ -104,6 +104,8 @@ export type Order = {
     total_cents: number;
     shipping_method_name: string | null;
     payment_method: string | null;
+    payment_method_label: string | null;
+    refunded_cents: number;
     tracking_code: string | null;
     tracking_url: string | null;
     paid_at: string | null;

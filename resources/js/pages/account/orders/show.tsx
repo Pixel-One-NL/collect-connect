@@ -1,3 +1,4 @@
+import { useForm } from '@inertiajs/react';
 import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/csr/DownloadSimple';
 
 import AccountLayout from '@/components/Account/AccountLayout';
@@ -9,10 +10,12 @@ import Card from '@/components/UI/Card';
 import Price from '@/components/UI/Price';
 import { countryName, formatDate } from '@/lib/format';
 import accountRoutes from '@/routes/account';
+import checkout from '@/routes/checkout';
 import type { Order } from '@/types';
 
 export default function OrderShow({ order: orderProp }: { order: { data: Order } | Order }) {
     const order = 'data' in orderProp ? orderProp.data : orderProp;
+    const paymentForm = useForm({});
     const items = order.items ?? [];
     const billing = order.billing_address;
 
@@ -38,12 +41,12 @@ export default function OrderShow({ order: orderProp }: { order: { data: Order }
                 </div>
             }
         >
-            {order.payment_url && (
+            {order.can_pay && (
                 <Alert
                     tone="warning"
                     title="Betaling nog niet afgerond"
                     action={
-                        <Button as="link" href={order.payment_url} size="sm">
+                        <Button size="sm" loading={paymentForm.processing} onClick={() => paymentForm.post(checkout.confirmation.pay.url(order.id))}>
                             Betaling afronden
                         </Button>
                     }
@@ -131,6 +134,12 @@ export default function OrderShow({ order: orderProp }: { order: { data: Order }
                     ))}
                 </ul>
                 <dl className="flex flex-col gap-1 border-t border-line pt-3 text-body">
+                    {order.payment_method_label && (
+                        <div className="flex justify-between">
+                            <dt className="text-text">Betaalmethode</dt>
+                            <dd>{order.payment_method_label}</dd>
+                        </div>
+                    )}
                     <div className="flex justify-between">
                         <dt className="text-text">Subtotaal</dt>
                         <dd>
@@ -147,6 +156,14 @@ export default function OrderShow({ order: orderProp }: { order: { data: Order }
                             <Price cents={order.total_cents} size="lg" />
                         </dd>
                     </div>
+                    {order.refunded_cents > 0 && (
+                        <div className="flex justify-between">
+                            <dt className="text-text">Terugbetaald</dt>
+                            <dd>
+                                <Price cents={order.refunded_cents} />
+                            </dd>
+                        </div>
+                    )}
                 </dl>
             </Card>
         </AccountLayout>

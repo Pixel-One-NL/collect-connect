@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Order\Actions\PlaceOrderAction;
+use App\Domain\Payment\Actions\SettleStripeSessionAction;
+use App\Domain\Payment\Actions\StartPaymentAction;
+use App\Domain\Payment\PaymentMethods;
 use App\Domain\Shipping\ShippingMethodResolver;
 use App\Http\Requests\Checkout\StoreCheckoutRequest;
 use App\Http\Resources\Order\OrderResource;
@@ -19,7 +22,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
+use Throwable;
 
 class CheckoutController extends Controller
 {
@@ -63,24 +69,24 @@ class CheckoutController extends Controller
             'subtotal' => $items->sum(fn (array $i): float => $i['price'] * $i['quantity']),
             'weight_grams' => $this->cartService->getTotalWeightGrams(),
             'shippingMethods' => $shippingMethods,
-            'paymentMethods' => $this->paymentMethodsForCountry($country),
+            'paymentMethods' => PaymentMethods::forCountry($country),
             'defaultAddress' => $address,
             'user' => $user ? ['name' => $user->name, 'email' => $user->email] : null,
             'country' => $country,
         ]);
     }
 
-    public function store(StoreCheckoutRequest $request, PlaceOrderAction $placeOrder): RedirectResponse
+    public function store(StoreCheckoutRequest $request, PlaceOrderAction $placeOrder): SymfonyResponse
     {
         $token = $request->validated('checkout_token') ?? session('checkout.token') ?? (string) Str::uuid();
         if (! session('checkout.token')) {
             session(['checkout.token' => $token]);
         }
 
-        return \Illuminate\Support\Facades\Cache::lock('checkout:'.$token, 120)->block(10, fn (): RedirectResponse => $this->storeOnce($request, $placeOrder));
+        return \Illuminate\Support\Facades\Cache::lock('checkout:'.$token, 120)->block(10, fn (): SymfonyResponse => $this->storeOnce($request, $placeOrder));
     }
 
-    private function storeOnce(StoreCheckoutRequest $request, PlaceOrderAction $placeOrder): RedirectResponse
+    private function storeOnce(StoreCheckoutRequest $request, PlaceOrderAction $placeOrder): SymfonyResponse
     {
         $validated = $request->validated();
         $token = $validated['checkout_token'] ?? session('checkout.token');
@@ -111,7 +117,7 @@ class CheckoutController extends Controller
             $order = $placeOrder->handle(
                 data: $validated,
                 cartItems: $items,
-                allowedPaymentMethods: $this->paymentMethodsForCountry($country),
+                allowedPaymentMethods: PaymentMethods::forCountry($country),
             );
         } catch (ValidationException $exception) {
             return back()->withErrors($exception->errors());
@@ -120,10 +126,19 @@ class CheckoutController extends Controller
         return $this->orderRedirect($order);
     }
 
-    private function orderRedirect(Order $order): RedirectResponse
+    /**
+     * To the payment page when there is one, otherwise to the order. An Inertia
+     * visit cannot follow a redirect to another domain, hence Inertia::location.
+     */
+    private function orderRedirect(Order $order): SymfonyResponse
     {
-        if ($order->status === 'pending_payment' && $order->paid_at === null && filled(data_get($order->meta, 'redirect_url'))) {
-            return redirect()->away(data_get($order->meta, 'redirect_url'));
+        if ($order->canPay() && filled(data_get($order->meta, 'redirect_url'))) {
+            return Inertia::location(data_get($order->meta, 'redirect_url'));
+        }
+
+        if ($order->canPay() && ($order->payment_provider ?? config('payment.default')) === 'stripe') {
+            return redirect()->route('checkout.confirmation', $order)
+                ->withErrors(['payment' => 'De betaalpagina is op dit moment niet bereikbaar. Je bestelling is opgeslagen; probeer de betaling zo opnieuw.']);
         }
 
         return Auth::check() ? redirect()->route('account.orders.show', $order) : redirect()->route('checkout.confirmation', $order);
@@ -140,6 +155,7 @@ class CheckoutController extends Controller
     public function confirmation(Order $order): Response
     {
         $this->authorizeGuestConfirmation($order);
+        $this->settleReturningPayment($order);
 
         $order->load('items');
 
@@ -175,31 +191,41 @@ class CheckoutController extends Controller
     }
 
     /** Send the customer (back) to the payment page of an unpaid order. */
-    public function pay(Order $order): RedirectResponse
+    public function pay(Order $order, PlaceOrderAction $placeOrder): SymfonyResponse
     {
-        abort(501);
+        $this->authorizeGuestConfirmation($order);
+
+        if ($order->paid_at === null && ! StartPaymentAction::isPossible($order)) {
+            return redirect()->route('checkout.confirmation', $order)
+                ->withErrors(['payment' => 'Deze bestelling kan niet meer worden betaald. Plaats een nieuwe bestelling.']);
+        }
+
+        return $this->orderRedirect($placeOrder->initiatePayment($order));
+    }
+
+    /**
+     * The customer can return from Stripe before the webhook arrives. Whatever
+     * goes wrong here, the webhook still settles the order.
+     */
+    private function settleReturningPayment(Order $order): void
+    {
+        $sessionId = request()->query('session_id');
+
+        if ($order->paid_at !== null || $order->refunded_cents > 0 || $order->payment_provider !== 'stripe' || ! is_string($sessionId) || $sessionId !== $order->payment_reference) {
+            return;
+        }
+
+        try {
+            app(SettleStripeSessionAction::class)->handle($order, $sessionId);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        $order->refresh();
     }
 
     protected function authorizeGuestConfirmation(Order $order): void
     {
         abort_unless(Gate::allows('viewPlaced', $order), 403, 'Deze bestelling is niet beschikbaar.');
-    }
-
-    /**
-     * @return list<array{id: string, label: string}>
-     */
-    protected function paymentMethodsForCountry(string $country): array
-    {
-        $common = [
-            ['id' => 'card', 'label' => 'Creditcard'],
-            ['id' => 'paypal', 'label' => 'PayPal'],
-            ['id' => 'bank', 'label' => 'Bankoverschrijving'],
-        ];
-
-        return match ($country) {
-            'NL' => [['id' => 'ideal', 'label' => 'iDEAL'], ...$common],
-            'BE' => [['id' => 'bancontact', 'label' => 'Bancontact'], ...$common],
-            default => $common,
-        };
     }
 }

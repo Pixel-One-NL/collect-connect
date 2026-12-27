@@ -51,6 +51,21 @@ class OrderAuthorizationTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    public function test_the_order_summary_is_readable_for_customers(): void
+    {
+        $user = User::factory()->create();
+        $order = $this->makeOrderFor($user);
+        $order->forceFill(['refunded_cents' => 100])->save();
+
+        $this->actingAs($user)
+            ->get(route('account.orders.summary', $order))
+            ->assertOk()
+            ->assertSee('Status: Wacht op betaling')
+            ->assertSee('Betaalmethode: iDEAL')
+            ->assertSee('Terugbetaald: €1,00')
+            ->assertDontSee('pending_payment');
+    }
+
     protected function makeOrderFor(User $user): Order
     {
         $order = new Order;
