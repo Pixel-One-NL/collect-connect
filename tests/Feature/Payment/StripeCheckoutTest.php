@@ -219,6 +219,35 @@ class StripeCheckoutTest extends StripeTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('order.data.can_pay', true));
     }
 
+    public function test_resuming_an_unknown_session_starts_a_new_one(): void
+    {
+        $order = $this->stripeOrder();
+        $this->stripe->sessions = [];
+        $this->withSession(['checkout.placed_order_ids' => [$order->id]]);
+
+        $this->post(route('checkout.confirmation.pay', $order))->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_1');
+
+        $this->assertSame('cs_test_1', $order->refresh()->payment_reference);
+    }
+
+    public function test_returning_in_another_browser_shows_the_result_without_order_details(): void
+    {
+        $order = $this->stripeOrder();
+        $this->stripe->pay('cs_test_order');
+
+        $this->get(route('checkout.confirmation', ['order' => $order, 'session_id' => 'cs_test_order']))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('checkout/payment-status')
+                ->where('number', $order->number)->where('status', 'paid')->missing('order')->missing('canCreateAccount'))
+            ->assertDontSee($order->email)
+            ->assertDontSee($order->shipping_postal_code);
+
+        $this->assertSame('paid', $order->refresh()->status);
+        $this->get(route('checkout.confirmation', $order))->assertForbidden();
+        $this->get(route('checkout.confirmation', ['order' => $order, 'session_id' => 'cs_test_other']))->assertForbidden();
+        $this->post(route('checkout.confirmation.pay', ['order' => $order, 'session_id' => 'cs_test_order']))->assertForbidden();
+    }
+
     /**
      * @return array<string, mixed>
      */

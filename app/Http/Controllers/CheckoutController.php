@@ -154,8 +154,24 @@ class CheckoutController extends Controller
 
     public function confirmation(Order $order): Response
     {
-        $this->authorizeGuestConfirmation($order);
-        $this->settleReturningPayment($order);
+        $isReturning = $this->isReturningFromStripe($order);
+
+        if (! $isReturning) {
+            $this->authorizeGuestConfirmation($order);
+        } elseif ($order->paid_at === null && $order->refunded_cents === 0) {
+            $this->settleReturningPayment($order);
+        }
+
+        if (Gate::denies('viewPlaced', $order)) {
+            return inertia('checkout/payment-status', [
+                'number' => $order->number,
+                'status' => match (true) {
+                    $order->status === 'cancelled' => 'cancelled',
+                    $order->paid_at !== null => 'paid',
+                    default => 'pending',
+                },
+            ]);
+        }
 
         $order->load('items');
 
@@ -204,19 +220,26 @@ class CheckoutController extends Controller
     }
 
     /**
+     * Bank apps may open the return link in another browser, without the session
+     * that placed the order. Knowing the session id proves the visitor just paid,
+     * which is enough for the payment result but not for the order details.
+     */
+    private function isReturningFromStripe(Order $order): bool
+    {
+        $sessionId = request()->query('session_id');
+
+        return $order->payment_provider === 'stripe' && $order->payment_reference !== null
+            && is_string($sessionId) && hash_equals($order->payment_reference, $sessionId);
+    }
+
+    /**
      * The customer can return from Stripe before the webhook arrives. Whatever
      * goes wrong here, the webhook still settles the order.
      */
     private function settleReturningPayment(Order $order): void
     {
-        $sessionId = request()->query('session_id');
-
-        if ($order->paid_at !== null || $order->refunded_cents > 0 || $order->payment_provider !== 'stripe' || ! is_string($sessionId) || $sessionId !== $order->payment_reference) {
-            return;
-        }
-
         try {
-            app(SettleStripeSessionAction::class)->handle($order, $sessionId);
+            app(SettleStripeSessionAction::class)->handle($order, (string) $order->payment_reference);
         } catch (Throwable $exception) {
             report($exception);
         }

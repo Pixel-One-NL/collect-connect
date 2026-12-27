@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Stripe\ErrorObject;
 use Stripe\Exception\ApiErrorException;
+use Stripe\Exception\IdempotencyException;
 use Stripe\Refund;
 
 class RefundOrderAction
@@ -38,13 +39,13 @@ class RefundOrderAction
             $order->refresh();
 
             if ($order->refunded_cents !== $seenRefundedCents) {
-                $this->fail('Er is intussen al een bedrag terugbetaald. Controleer de bestelling en probeer het opnieuw.');
+                $this->fail('Het terugbetaalde bedrag is intussen gewijzigd. Controleer de bestelling en probeer het opnieuw.');
             }
             if ($amountCents <= 0 || $amountCents > $order->refundableCents()) {
                 $this->fail('Dit bedrag kan niet worden terugbetaald.');
             }
 
-            $refund = $order->payment_provider === 'stripe' ? $this->refundAtStripe($order, $amountCents, $reason) : null;
+            $refund = $order->payment_provider === 'stripe' ? $this->refundAtStripe($order, $amountCents) : null;
 
             return $this->record($order, $amountCents, $reason, $refund?->id);
         } finally {
@@ -71,14 +72,17 @@ class RefundOrderAction
             $reason = 'Betaald na annulering';
 
             try {
-                $refund = app(StripePaymentGateway::class)->refund($order, $order->total_cents, $reason, "late-refund-{$order->number}");
+                $refund = app(StripePaymentGateway::class)->refund($order, $order->total_cents, "late-refund-{$order->number}-{$this->attempt($order)}");
             } catch (ApiErrorException $exception) {
                 if ($exception->getStripeCode() !== ErrorObject::CODE_CHARGE_ALREADY_REFUNDED) {
+                    $this->raiseAttemptAfter($exception, $order);
+
                     throw $exception;
                 }
             }
 
             if ($refund !== null && $this->isRejected($refund)) {
+                $this->raiseAttempt($order);
                 report(new RuntimeException("Stripe rejected the automatic refund of cancelled order {$order->number}."));
 
                 return $order;
@@ -89,19 +93,35 @@ class RefundOrderAction
     }
 
     /**
-     * Take over the total refunded amount reported by Stripe. Never lowers it,
-     * because events can arrive out of order.
+     * Take over the refunds as they are at Stripe right now. Events only trigger
+     * this and their amounts are ignored: a refund can still fail after it was
+     * accepted, and events arrive late or out of order.
+     *
+     * @throws ApiErrorException
      */
-    public function syncRefundedTotal(Order $order, int $refundedCents): Order
+    public function syncWithStripe(Order $order): Order
     {
-        return DB::transaction(function () use ($order, $refundedCents): Order {
-            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+        return $this->lock($order)->block(10, function () use ($order): Order {
+            $refunds = app(StripePaymentGateway::class)->refundsOf($order->refresh());
 
-            return $this->applyRefundedTotal($locked, $refundedCents);
+            return DB::transaction(function () use ($order, $refunds): Order {
+                $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+                $refundedCents = 0;
+
+                foreach ($refunds as $refund) {
+                    if ($this->isRejected($refund)) {
+                        $this->flagRejected($locked, $refund);
+                    } else {
+                        $refundedCents += $refund->amount;
+                    }
+                }
+
+                return $this->applyRefundedTotal($locked, $refundedCents);
+            });
         });
     }
 
-    private function refundAtStripe(Order $order, int $amountCents, string $reason): Refund
+    private function refundAtStripe(Order $order, int $amountCents): Refund
     {
         if ($order->payment_intent_id === null) {
             $this->fail('De Stripe-betaling van deze bestelling is onbekend. Betaal terug via het Stripe-dashboard.');
@@ -111,15 +131,16 @@ class RefundOrderAction
             $refund = app(StripePaymentGateway::class)->refund(
                 $order,
                 $amountCents,
-                $reason,
-                "refund-{$order->number}-{$order->refunded_cents}-{$amountCents}",
+                "refund-{$order->number}-{$this->attempt($order)}-{$order->refunded_cents}-{$amountCents}",
             );
         } catch (ApiErrorException $exception) {
             report($exception);
+            $this->raiseAttemptAfter($exception, $order);
             $this->fail('Stripe kon de terugbetaling niet bevestigen. Controleer de betaling in Stripe voordat je het opnieuw probeert.');
         }
 
         if ($this->isRejected($refund)) {
+            $this->raiseAttempt($order);
             $this->fail('Stripe heeft de terugbetaling geweigerd.');
         }
 
@@ -131,7 +152,47 @@ class RefundOrderAction
         return in_array($refund->status, [Refund::STATUS_FAILED, Refund::STATUS_CANCELED], true);
     }
 
-    /** The webhook may have synced this refund already, so the total is absolute. */
+    private function attempt(Order $order): int
+    {
+        return (int) data_get($order->meta, 'refund_attempt', 1);
+    }
+
+    /**
+     * Stripe replays its stored answer for a reused key, so a refused refund
+     * needs a new one. After any other error the refund may exist, and only the
+     * same key prevents paying it twice.
+     */
+    private function raiseAttemptAfter(ApiErrorException $exception, Order $order): void
+    {
+        if (! $exception instanceof IdempotencyException && in_array($exception->getHttpStatus(), [400, 402], true)) {
+            $this->raiseAttempt($order);
+        }
+    }
+
+    private function raiseAttempt(Order $order): void
+    {
+        DB::transaction(function () use ($order): void {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $locked->forceFill(['meta' => [...($locked->meta ?? []), 'refund_attempt' => $this->attempt($locked) + 1]])->save();
+        });
+    }
+
+    /** Marks a refund as failed once, so a flag the admin has dealt with does not return. */
+    private function flagRejected(Order $order, Refund $refund): void
+    {
+        $meta = $order->meta ?? [];
+
+        if (in_array($refund->id, $meta['failed_refund_ids'] ?? [], true)) {
+            return;
+        }
+
+        $meta['failed_refund_ids'][] = $refund->id;
+        $meta['refund_attempt'] = $this->attempt($order) + 1;
+        $meta['attention'] = "Terugbetaling {$refund->id} van € ".number_format($refund->amount / 100, 2, ',', '.').' is mislukt; de klant heeft dit bedrag niet ontvangen. '
+            .($order->paid_at === null ? 'Betaal terug via het Stripe-dashboard.' : 'Betaal het bedrag opnieuw terug.');
+        $order->forceFill(['meta' => $meta]);
+    }
+
     private function record(Order $order, int $amountCents, string $reason, ?string $refundId, ?string $attention = null): Order
     {
         $refundedCents = $order->refunded_cents + $amountCents;
@@ -155,12 +216,13 @@ class RefundOrderAction
 
     private function applyRefundedTotal(Order $order, int $refundedCents): Order
     {
-        $total = min($order->total_cents, max($order->refunded_cents, $refundedCents));
+        $total = min($order->total_cents, $refundedCents);
 
         $order->forceFill([
             'refunded_cents' => $total,
             'payment_status' => match (true) {
-                $total === 0 => $order->payment_status,
+                $total === 0 && $order->paid_at !== null => 'paid',
+                $total === 0 => $order->status === 'cancelled' ? 'cancelled' : $order->payment_status,
                 $total >= $order->total_cents => 'refunded',
                 default => 'partially_refunded',
             },

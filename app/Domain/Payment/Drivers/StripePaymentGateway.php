@@ -12,7 +12,9 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use RuntimeException;
 use Stripe\Checkout\Session;
+use Stripe\ErrorObject;
 use Stripe\Event;
+use Stripe\Exception\ApiErrorException;
 use Stripe\PaymentIntent;
 use Stripe\Refund;
 use Stripe\StripeClient;
@@ -124,14 +126,33 @@ class StripePaymentGateway implements PaymentGateway
             && $session->payment_intent->status === PaymentIntent::STATUS_PROCESSING;
     }
 
-    public function refund(Order $order, int $amountCents, string $reason, string $idempotencyKey): Refund
+    /** Only sends what the idempotency key covers; a retry with other parameters would be refused. */
+    public function refund(Order $order, int $amountCents, string $idempotencyKey): Refund
     {
         return $this->stripe->refunds->create([
             'payment_intent' => (string) $order->payment_intent_id,
             'amount' => $amountCents,
             'reason' => Refund::REASON_REQUESTED_BY_CUSTOMER,
-            'metadata' => ['order_number' => $order->number, 'reason' => mb_substr($reason, 0, 500)],
+            'metadata' => ['order_number' => $order->number],
         ], ['idempotency_key' => $idempotencyKey]);
+    }
+
+    /**
+     * Every refund of the order's payment, including failed ones.
+     *
+     * @return list<Refund>
+     */
+    public function refundsOf(Order $order): array
+    {
+        $refunds = $this->stripe->refunds->all(['payment_intent' => (string) $order->payment_intent_id, 'limit' => 100]);
+
+        return iterator_to_array($refunds->autoPagingIterator(), false);
+    }
+
+    /** The object does not exist for the current key, e.g. after switching from test to live keys. */
+    public static function isMissing(ApiErrorException $exception): bool
+    {
+        return $exception->getStripeCode() === ErrorObject::CODE_RESOURCE_MISSING;
     }
 
     /**

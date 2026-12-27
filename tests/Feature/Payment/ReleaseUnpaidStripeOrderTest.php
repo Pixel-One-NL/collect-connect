@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Payment;
 
+use App\Domain\Order\Actions\CancelOrderAction;
 use App\Domain\Order\Jobs\ReleaseUnpaidOrderStockJob;
 use App\Models\Order;
 use Illuminate\Support\Facades\Exceptions;
+use Stripe\Exception\InvalidRequestException;
 
 class ReleaseUnpaidStripeOrderTest extends StripeTestCase
 {
@@ -82,6 +84,30 @@ class ReleaseUnpaidStripeOrderTest extends StripeTestCase
 
         $this->stripe->isDown = false;
         $this->assertSame(1, $this->release());
+        $this->assertSame('cancelled', $order->refresh()->status);
+    }
+
+    public function test_a_session_unknown_to_the_current_stripe_account_does_not_block_the_release(): void
+    {
+        Exceptions::fake();
+        $order = $this->expiredOrder();
+        $this->stripe->sessions = [];
+
+        $this->assertSame(1, $this->release());
+
+        $this->assertSame('cancelled', $order->refresh()->status);
+        $this->assertSame(10, $this->stockOf($order));
+        Exceptions::assertReported(InvalidRequestException::class);
+    }
+
+    public function test_an_admin_can_cancel_an_order_with_an_unknown_session(): void
+    {
+        Exceptions::fake();
+        $order = $this->stripeOrder();
+        $this->stripe->sessions = [];
+
+        app(CancelOrderAction::class)->handle($order);
+
         $this->assertSame('cancelled', $order->refresh()->status);
     }
 

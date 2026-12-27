@@ -61,9 +61,16 @@ class StartPaymentAction
                 return $order;
             }
 
-            $session = app(SettleStripeSessionAction::class)->handle($order, $order->payment_reference);
+            try {
+                $session = app(SettleStripeSessionAction::class)->handle($order, $order->payment_reference);
+            } catch (ApiErrorException $exception) {
+                if (! StripePaymentGateway::isMissing($exception)) {
+                    throw $exception;
+                }
+                $session = null;
+            }
 
-            if ($session->status !== Session::STATUS_EXPIRED) {
+            if ($session !== null && $session->status !== Session::STATUS_EXPIRED) {
                 return $order->refresh();
             }
         }

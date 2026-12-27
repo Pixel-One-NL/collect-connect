@@ -31,7 +31,7 @@ class RefundOrderTest extends StripeTestCase
         [$first, $second] = $this->stripe->requestsTo('post /v1/refunds');
         $this->assertSame('pi_1', $first['params']['payment_intent']);
         $this->assertEquals(1000, $first['params']['amount']);
-        $this->assertSame('Beschadigd', $first['params']['metadata']['reason']);
+        $this->assertSame('Beschadigd', $order->meta['refunds'][0]['reason']);
         $this->assertNotSame($first['idempotencyKey'], $second['idempotencyKey']);
         Mail::assertQueued(OrderRefundedMail::class, 2);
         Mail::assertQueued(fn (OrderRefundedMail $mail): bool => $mail->amountCents === 1395);
@@ -67,14 +67,41 @@ class RefundOrderTest extends StripeTestCase
         $this->assertCount(1, $this->stripe->requestsTo('post /v1/refunds'));
     }
 
-    public function test_a_webhook_during_the_refund_is_not_counted_twice(): void
+    public function test_the_webhook_of_a_refund_is_not_counted_twice(): void
     {
         $order = $this->paidStripeOrder();
-        $this->stripe->beforeRequest = fn () => app(RefundOrderAction::class)->syncRefundedTotal($order, 500);
+        $this->refund($order, 500);
 
+        $this->webhook('charge.refunded', ['id' => 'ch_1', 'object' => 'charge', 'payment_intent' => 'pi_1', 'amount_refunded' => 500])->assertOk();
+
+        $this->assertSame(500, $order->refresh()->refunded_cents);
+    }
+
+    public function test_a_refund_refused_by_stripe_can_be_retried_with_a_new_key(): void
+    {
+        Exceptions::fake();
+        $order = $this->paidStripeOrder();
+        $this->stripe->refuseRefunds = true;
+        $this->assertRefused(fn () => $this->refund($order, 500));
+
+        $this->stripe->refuseRefunds = false;
         $this->refund($order, 500);
 
         $this->assertSame(500, $order->refresh()->refunded_cents);
+        $this->assertCount(2, array_unique(array_column($this->stripe->requestsTo('post /v1/refunds'), 'idempotencyKey')));
+    }
+
+    public function test_an_unclear_server_error_keeps_the_same_key(): void
+    {
+        Exceptions::fake();
+        $order = $this->paidStripeOrder();
+        $this->stripe->failOn = 'refunds';
+        $this->assertRefused(fn () => $this->refund($order, 500));
+
+        $this->stripe->failOn = null;
+        $this->refund($order, 500);
+
+        $this->assertCount(1, array_unique(array_column($this->stripe->requestsTo('post /v1/refunds'), 'idempotencyKey')));
     }
 
     public function test_a_stripe_error_records_nothing_and_a_retry_uses_the_same_key(): void

@@ -44,7 +44,7 @@ class StoreCheckoutRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
-                'email',
+                'email:rfc,filter',
                 'max:255',
                 Rule::when($createAccount, ['unique:users,email']),
             ],
@@ -73,6 +73,7 @@ class StoreCheckoutRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'email.email' => 'Vul een volledig e-mailadres in, bijvoorbeeld naam@voorbeeld.nl.',
             'accept_terms.accepted' => 'Ga akkoord met de algemene voorwaarden en het privacybeleid om te bestellen.',
             'billing.vat_number.regex' => 'Vul een btw-nummer in met landcode, bijvoorbeeld NL123456789B01.',
             'customer_note.max' => 'Je opmerking mag maximaal 300 tekens zijn.',

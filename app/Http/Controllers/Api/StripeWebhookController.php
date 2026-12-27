@@ -16,6 +16,7 @@ use Stripe\Checkout\Session;
 use Stripe\Event;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\Exception\UnexpectedValueException;
+use Stripe\Refund;
 
 /**
  * Receives Stripe events. Events we cannot use are acknowledged; any exception
@@ -23,6 +24,13 @@ use Stripe\Exception\UnexpectedValueException;
  */
 class StripeWebhookController extends Controller
 {
+    private const array REFUND_EVENTS = [
+        Event::CHARGE_REFUNDED,
+        Event::CHARGE_REFUND_UPDATED,
+        Event::REFUND_UPDATED,
+        Event::REFUND_FAILED,
+    ];
+
     public function __construct(
         private StripePaymentGateway $gateway,
         private SettleStripeSessionAction $settle,
@@ -41,7 +49,7 @@ class StripeWebhookController extends Controller
 
         if ($object instanceof Session) {
             $this->handleSession($event, $object);
-        } elseif ($object instanceof Charge && $event->type === Event::CHARGE_REFUNDED) {
+        } elseif (($object instanceof Charge || $object instanceof Refund) && in_array($event->type, self::REFUND_EVENTS, true)) {
             $this->handleRefund($object);
         }
 
@@ -75,14 +83,13 @@ class StripeWebhookController extends Controller
             ->update(['payment_status' => $status]);
     }
 
-    private function handleRefund(Charge $charge): void
+    private function handleRefund(Charge|Refund $object): void
     {
-        $intentId = is_string($charge->payment_intent) ? $charge->payment_intent : $charge->payment_intent?->id;
-        $order = $intentId !== null ? Order::query()->where('payment_intent_id', $intentId)->first() : null;
-        $order ??= $this->findOrder($charge->metadata['order_number'] ?? null);
+        $intentId = is_string($object->payment_intent) ? $object->payment_intent : $object->payment_intent?->id;
+        $order = $intentId === null ? null : Order::query()->where('payment_intent_id', $intentId)->first();
 
         if ($order !== null) {
-            $this->refunds->syncRefundedTotal($order, $charge->amount_refunded);
+            $this->refunds->syncWithStripe($order);
         }
     }
 

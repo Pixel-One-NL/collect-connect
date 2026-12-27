@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Payment;
 
+use App\Domain\Order\Actions\RefundOrderAction;
 use App\Mail\OrderPaidMail;
 use App\Mail\OrderRefundedMail;
 use Illuminate\Support\Facades\Exceptions;
@@ -189,7 +190,7 @@ class StripeWebhookTest extends StripeTestCase
         $this->assertCount(1, $refund);
         $this->assertSame('pi_cs_test_order', $refund[0]['params']['payment_intent']);
         $this->assertEquals(2395, $refund[0]['params']['amount']);
-        $this->assertSame("late-refund-{$order->number}", $refund[0]['idempotencyKey']);
+        $this->assertSame("late-refund-{$order->number}-1", $refund[0]['idempotencyKey']);
         Mail::assertQueued(OrderRefundedMail::class, 1);
         Mail::assertNotQueued(OrderPaidMail::class);
     }
@@ -211,19 +212,88 @@ class StripeWebhookTest extends StripeTestCase
         $this->assertSame(2395, $order->refresh()->refunded_cents);
     }
 
-    public function test_refund_events_sync_the_total_without_double_counting(): void
+    public function test_refund_events_follow_the_refunds_at_stripe_and_not_their_own_amount(): void
     {
         $order = $this->paidStripeOrder();
-        $charge = ['id' => 'ch_1', 'object' => 'charge', 'payment_intent' => 'pi_1', 'metadata' => []];
+        $this->stripe->refunds['re_1'] = ['id' => 're_1', 'object' => 'refund', 'status' => 'succeeded', 'amount' => 500, 'payment_intent' => 'pi_1'];
 
-        $this->webhook('charge.refunded', [...$charge, 'amount_refunded' => 500])->assertOk();
-        $this->webhook('charge.refunded', [...$charge, 'amount_refunded' => 500])->assertOk();
+        $this->chargeRefunded(500);
+        $this->chargeRefunded(500);
         $this->assertSame(500, $order->refresh()->refunded_cents);
         $this->assertSame('partially_refunded', $order->payment_status);
 
-        $this->webhook('charge.refunded', [...$charge, 'amount_refunded' => 2395])->assertOk();
-        $this->webhook('charge.refunded', [...$charge, 'amount_refunded' => 500])->assertOk();
+        $this->stripe->refunds['re_2'] = [...$this->stripe->refunds['re_1'], 'id' => 're_2', 'amount' => 1895];
+        $this->chargeRefunded(2395);
+        $this->chargeRefunded(500);
         $this->assertSame(2395, $order->refresh()->refunded_cents);
         $this->assertSame('refunded', $order->payment_status);
+    }
+
+    #[DataProvider('failedRefundEvents')]
+    public function test_a_refund_that_fails_later_is_reversed_once_and_can_be_retried(string $event, string $status): void
+    {
+        $order = $this->paidStripeOrder();
+        app(RefundOrderAction::class)->handle($order, 500, 'Deel');
+        app(RefundOrderAction::class)->handle($order, 1895, 'Rest');
+        $this->assertSame('refunded', $order->payment_status);
+
+        $this->stripe->refunds['re_2']['status'] = $status;
+        $this->webhook($event, $this->stripe->refunds['re_2'])->assertOk();
+
+        $order->refresh();
+        $this->assertSame(500, $order->refunded_cents);
+        $this->assertSame('partially_refunded', $order->payment_status);
+        $this->assertStringContainsString('re_2 van € 18,95 is mislukt', $order->meta['attention']);
+
+        // A repeated event and a late charge event with the old total change nothing.
+        $order->forceFill(['meta' => [...$order->meta, 'attention' => null]])->save();
+        $this->webhook($event, $this->stripe->refunds['re_2'])->assertOk();
+        $this->chargeRefunded(2395);
+        $this->assertSame(500, $order->refresh()->refunded_cents);
+        $this->assertNull($order->meta['attention']);
+
+        app(RefundOrderAction::class)->handle($order, 1895, 'Opnieuw');
+        $this->assertSame(2395, $order->refresh()->refunded_cents);
+        $this->assertArrayHasKey('re_3', $this->stripe->refunds);
+    }
+
+    /**
+     * @return list<array{string, string}>
+     */
+    public static function failedRefundEvents(): array
+    {
+        return [['refund.failed', 'failed'], ['refund.updated', 'failed'], ['charge.refund.updated', 'canceled']];
+    }
+
+    public function test_a_failed_full_refund_restores_the_paid_status(): void
+    {
+        $order = $this->paidStripeOrder();
+        app(RefundOrderAction::class)->handle($order, 2395, 'Alles');
+        $this->stripe->refunds['re_1']['status'] = 'failed';
+
+        $this->webhook('refund.failed', $this->stripe->refunds['re_1'])->assertOk();
+
+        $this->assertSame(0, $order->refresh()->refunded_cents);
+        $this->assertSame('paid', $order->payment_status);
+    }
+
+    public function test_a_failed_automatic_refund_keeps_the_order_cancelled_and_flags_it(): void
+    {
+        $order = $this->stripeOrder(['status' => 'cancelled', 'payment_status' => 'cancelled', 'stock_reserved_at' => null, 'stock_held' => false]);
+        $this->stripe->pay('cs_test_order');
+        $this->sessionWebhook('completed', 'cs_test_order')->assertOk();
+        $this->stripe->refunds['re_1']['status'] = 'failed';
+
+        $this->webhook('refund.failed', $this->stripe->refunds['re_1'])->assertOk();
+
+        $order->refresh();
+        $this->assertSame(0, $order->refunded_cents);
+        $this->assertSame('cancelled', $order->payment_status);
+        $this->assertStringContainsString('Stripe-dashboard', $order->meta['attention']);
+    }
+
+    private function chargeRefunded(int $amountRefunded): void
+    {
+        $this->webhook('charge.refunded', ['id' => 'ch_1', 'object' => 'charge', 'payment_intent' => 'pi_1', 'metadata' => [], 'amount_refunded' => $amountRefunded])->assertOk();
     }
 }

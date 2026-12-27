@@ -21,6 +21,14 @@ class FakeStripe implements ClientInterface
     /** @var list<array{method: string, path: string, params: array<string, mixed>, idempotencyKey: string|null}> */
     public array $requests = [];
 
+    /** @var array<string, array<string, mixed>> */
+    public array $refunds = [];
+
+    /** @var array<string, array{0: string, 1: int, 2: array<string, string>}> */
+    private array $answers = [];
+
+    public bool $refuseRefunds = false;
+
     public bool $isDown = false;
 
     /** Path fragment that answers with a server error. */
@@ -100,7 +108,9 @@ class FakeStripe implements ClientInterface
             return $this->error(500, 'api_error');
         }
         if ($path === '/v1/refunds') {
-            return $this->respond(['id' => 're_'.count($this->requestsTo('post /v1/refunds')), 'object' => 'refund', 'status' => 'succeeded', 'amount' => $params['amount']]);
+            return $method === 'get'
+                ? $this->respond(['object' => 'list', 'has_more' => false, 'url' => '/v1/refunds', 'data' => array_values(array_filter($this->refunds, fn (array $refund): bool => $refund['payment_intent'] === $params['payment_intent']))])
+                : $this->createRefund($params, substr((string) $key, 17));
         }
         if ($path === '/v1/checkout/sessions') {
             $id = 'cs_test_'.(count($this->sessions) + 1);
@@ -129,6 +139,26 @@ class FakeStripe implements ClientInterface
     }
 
     /**
+     * Repeats the stored answer for a known idempotency key, like Stripe does.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array{0: string, 1: int, 2: array<string, string>}
+     */
+    private function createRefund(array $params, string $key): array
+    {
+        if (! isset($this->answers[$key]) && $this->refuseRefunds) {
+            $this->answers[$key] = $this->error(400, 'invalid_request_error');
+        }
+        if (! isset($this->answers[$key])) {
+            $id = 're_'.(count($this->refunds) + 1);
+            $this->refunds[$id] = ['id' => $id, 'object' => 'refund', 'status' => 'pending', 'amount' => (int) $params['amount'], 'payment_intent' => $params['payment_intent']];
+            $this->answers[$key] = $this->respond($this->refunds[$id]);
+        }
+
+        return $this->answers[$key];
+    }
+
+    /**
      * @param  array<string, mixed>  $body
      * @return array{0: string, 1: int, 2: array<string, string>}
      */
@@ -142,6 +172,6 @@ class FakeStripe implements ClientInterface
      */
     private function error(int $status, string $type): array
     {
-        return $this->respond(['error' => ['type' => $type, 'message' => 'Fake error']], $status);
+        return $this->respond(['error' => ['type' => $type, 'message' => 'Fake error', ...($status === 404 ? ['code' => 'resource_missing'] : [])]], $status);
     }
 }

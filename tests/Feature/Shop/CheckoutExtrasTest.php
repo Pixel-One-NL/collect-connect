@@ -37,6 +37,15 @@ class CheckoutExtrasTest extends TestCase
         $this->assertSame(0, Order::query()->count());
     }
 
+    public function test_an_email_address_without_a_full_domain_is_refused(): void
+    {
+        $this->fillCart();
+
+        $this->post(route('checkout.store'), [...$this->payload(), 'email' => 'jan@gmail'])
+            ->assertSessionHasErrors(['email' => 'Vul een volledig e-mailadres in, bijvoorbeeld naam@voorbeeld.nl.']);
+        $this->assertSame(0, Order::query()->count());
+    }
+
     public function test_a_separate_billing_address_with_company_and_vat_is_stored(): void
     {
         $this->fillCart();
