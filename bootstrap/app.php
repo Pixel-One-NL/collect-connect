@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        // Mailing tools append these to links, which must not break signed unsubscribe URLs.
+        $middleware->validateSignatures(except: ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']);
 
         $middleware->web(append: [
             HandleInertiaRequests::class,

@@ -11,6 +11,10 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * Sent from the queued DispatchStockNotificationsJob, which marks a request as
+ * notified once sending succeeded; that is why this mail is not queued itself.
+ */
 class StockBackInStockMail extends Mailable
 {
     use Queueable, SerializesModels;
@@ -19,16 +23,18 @@ class StockBackInStockMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: 'Weer op voorraad: '.($this->product->productable->name ?? $this->product->commerce_title ?? 'Product'),
-        );
+        return new Envelope(subject: 'Weer op voorraad: '.$this->productName());
     }
 
     public function content(): Content
     {
-        return new Content(
-            htmlString: '<p>Goed nieuws! <strong>'.e($this->product->productable->name ?? $this->product->commerce_title ?? 'Product').'</strong> is weer op voorraad.</p>'
-                .'<p><a href="'.e(route('product.show', $this->product)).'">Bekijk product</a></p>',
-        );
+        return new Content(markdown: 'mail.stock-back-in-stock', with: [
+            'productName' => $this->productName(),
+        ]);
+    }
+
+    private function productName(): string
+    {
+        return $this->product->productable->name ?? $this->product->commerce_title ?? 'Product';
     }
 }

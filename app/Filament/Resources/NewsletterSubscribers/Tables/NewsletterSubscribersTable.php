@@ -24,6 +24,12 @@ class NewsletterSubscribersTable
                 TextColumn::make('source')->label('Bron')->badge(),
                 TextColumn::make('created_at')->label('Aangemeld')->dateTime('d-m-Y H:i')->sortable(),
                 TextColumn::make('unsubscribed_at')->label('Afgemeld')->dateTime('d-m-Y')->placeholder('—'),
+                TextColumn::make('unsubscribe_url')
+                    ->label('Afmeldlink')
+                    ->state(fn (NewsletterSubscriber $record): string => $record->unsubscribeUrl())
+                    ->limit(30)
+                    ->copyable()
+                    ->copyMessage('Afmeldlink gekopieerd'),
             ])
             ->filters([
                 TernaryFilter::make('active')
@@ -55,9 +61,9 @@ class NewsletterSubscribersTable
             if ($handle === false) {
                 return;
             }
-            fputcsv($handle, ['email', 'source', 'subscribed_at']);
+            fputcsv($handle, ['email', 'source', 'subscribed_at', 'unsubscribe_url']);
             NewsletterSubscriber::query()->whereNull('unsubscribed_at')->orderBy('id')->each(function (NewsletterSubscriber $subscriber) use ($handle): void {
-                fputcsv($handle, array_map(self::csvSafe(...), [$subscriber->email, (string) $subscriber->source, (string) $subscriber->created_at?->toDateTimeString()]));
+                fputcsv($handle, array_map(self::csvSafe(...), [$subscriber->email, (string) $subscriber->source, (string) $subscriber->created_at?->toDateTimeString(), $subscriber->unsubscribeUrl()]));
             });
             fclose($handle);
         }, 'nieuwsbrief-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);

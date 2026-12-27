@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Database\Factories\NewsletterSubscriberFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\URL;
 
 /**
  * An e-mail address that opted in to the newsletter (footer, blog, checkout
@@ -62,6 +64,15 @@ class NewsletterSubscriber extends Model
     public static function unsubscribe(string $email): void
     {
         self::query()->where('email', strtolower(trim($email)))->update(['unsubscribed_at' => now()]);
+    }
+
+    /**
+     * Signed link to the unsubscribe page. Without an expiry it can go in the
+     * newsletters sent from the external mailing tool.
+     */
+    public function unsubscribeUrl(?DateTimeInterface $expiration = null): string
+    {
+        return URL::signedRoute('newsletter.unsubscribe.confirm', ['subscriber' => $this], $expiration);
     }
 
     public static function isSubscribed(string $email): bool
