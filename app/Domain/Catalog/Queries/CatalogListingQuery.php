@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Catalog\Queries;
 
 use App\Domain\Catalog\CatalogFilters;
+use App\Domain\Catalog\SearchTerm;
+use App\Domain\Catalog\SearchTerms;
 use App\Domain\Minifig\Queries\MinifigThemeQuery;
 use App\Domain\Product\Queries\ProductListingQuery;
 use App\Models\Minifig;
@@ -21,7 +23,19 @@ use Illuminate\Support\Facades\DB;
  */
 final class CatalogListingQuery
 {
-    public function __construct(private readonly CatalogFilters $filters) {}
+    /** The name with punctuation as spaces and a space at both ends, so `% word %` matches whole words. */
+    private const NAME_WORDS = "concat(' ', replace(replace(replace(replace(replace(replace(replace(replace(name, ',', ' '), '/', ' '), '-', ' '), '(', ' '), ')', ' '), '[', ' '), ']', ' '), '°', ' '), ' ')";
+
+    /** @var list<SearchTerm> */
+    private readonly array $terms;
+
+    private readonly ColorMatchQuery $colors;
+
+    public function __construct(private readonly CatalogFilters $filters)
+    {
+        $this->terms = SearchTerms::parse($filters->query);
+        $this->colors = new ColorMatchQuery;
+    }
 
     /**
      * The filtered and sorted listing.
@@ -159,12 +173,9 @@ final class CatalogListingQuery
                 return ElementMatchQuery::constrain($query, $elements);
             }
 
-            $term = self::escapeLike($filters->query);
-            $query->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable, string $type) => match ($filters->match) {
-                'number' => self::wherePartNumber($productable, $type, $filters->query, "{$term}%"),
-                'name' => self::whereLike($productable, 'name', "%{$term}%"),
-                default => $productable->where(fn (Builder $match) => self::wherePartNumber(self::whereLike($match, 'name', "%{$term}%"), $type, $filters->query, "%{$term}%", 'or')),
-            });
+            $query->whereHasMorph('productable', [Part::class, Minifig::class], fn (Builder $productable, string $type) => $filters->match === 'number'
+                ? self::wherePartNumber($productable, $type, $filters->query, self::escapeLike($filters->query).'%')
+                : $this->whereTerms($productable, $type));
         }
 
         return $query;
@@ -220,8 +231,51 @@ final class CatalogListingQuery
             'number' => $query->orderBy($this->productableColumn('bricklink_id'))->orderBy('products.id'),
             'name' => $query->orderBy($this->productableColumn('name'))->orderBy('products.id'),
             'year_desc' => $query->orderByDesc($this->minifigYear())->orderByDesc('products.stock'),
+            'relevance' => $this->orderByRelevance($query)->orderByDesc('products.stock')->orderBy('products.id'),
             default => $query->orderByDesc('products.stock')->orderBy('products.id'),
         };
+    }
+
+    /**
+     * The exact part number first, then products in exactly the searched colour,
+     * then in a colour containing it.
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    private function orderByRelevance(Builder $query): Builder
+    {
+        $numbers = array_values(array_map(
+            fn (SearchTerm $term): string => $term->word,
+            array_filter($this->terms, fn (SearchTerm $term): bool => $term->isNumber()),
+        ));
+
+        if ($numbers !== []) {
+            $parts = Part::query()->whereIn('bricklink_id', $numbers)->orWhereIn('rebrickable_id', $numbers)->pluck('id')->all();
+            $this->orderByMatch($query->orderByRaw('products.productable_type = ? desc', [(new Part)->getMorphClass()]), 'products.productable_id', $parts);
+        }
+
+        $colors = array_values(array_filter(array_map($this->colors->wholeWordIds(...), $this->terms)));
+
+        if ($colors !== []) {
+            $this->orderByMatch($query, 'products.color_id', $this->colors->exactIds($this->terms));
+            // Colours with every searched colour word: "Dark Red" before "Red" for "dark red".
+            $this->orderByMatch($query, 'products.color_id', array_values(array_intersect(...$colors)));
+        }
+
+        return $query;
+    }
+
+    /**
+     * @param  Builder<Product>  $query
+     * @param  'products.productable_id'|'products.color_id'  $column
+     * @param  array<int, int>  $ids
+     */
+    private function orderByMatch(Builder $query, string $column, array $ids): void
+    {
+        if ($ids !== []) {
+            $query->orderByRaw($column.' in ('.implode(', ', array_fill(0, count($ids), '?')).') desc', array_values($ids));
+        }
     }
 
     /**
@@ -244,6 +298,98 @@ final class CatalogListingQuery
             // Only the branch matching the product's type returns a row.
             default => $parts->unionAll($minifigs),
         };
+    }
+
+    /**
+     * Requires every searched word, each in the name, a number or the colour.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $productable
+     * @return Builder<TModel>
+     */
+    private function whereTerms(Builder $productable, string $type): Builder
+    {
+        $isMinifig = $type === (new Minifig)->getMorphClass() || $type === Minifig::class;
+
+        foreach ($this->terms as $term) {
+            $productable->where(function (Builder $match) use ($term, $type, $isMinifig): void {
+                $this->whereName($match, $term);
+
+                // A minifig's own name does not say it is one.
+                if ($isMinifig && in_array('minifig', $term->wholeWords(), true)) {
+                    $match->orWhereRaw('1 = 1');
+                }
+
+                if ($this->filters->match === 'name') {
+                    return;
+                }
+
+                $match->orWhereIn('products.color_id', $this->colors->ids($term));
+
+                if ($term->isNumber()) {
+                    self::wherePartNumber($match, $type, $term->word, '%'.self::escapeLike($term->word).'%', 'or');
+                }
+            });
+        }
+
+        return $productable;
+    }
+
+    /**
+     * Sizes, translations and colours match whole words, so "1 x 1" skips "1 x 10"
+     * and "red" skips "Lowered". Other words match anywhere, or when short at the
+     * start of a word.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     */
+    private function whereName(Builder $query, SearchTerm $term): void
+    {
+        $words = $term->wholeWords();
+
+        if ($words === [] && ($this->colors->wholeWordIds($term) !== [] || preg_match('/^\d{1,3}$/', $term->word) === 1)) {
+            $words = [$term->word];
+        }
+
+        if ($words === [] && mb_strlen($term->word) >= 4) {
+            // "plates" also finds "Plate".
+            self::whereLike($query, 'name', '%'.self::escapeLike((string) preg_replace('/(?<=[^s]{4})s$/u', '', $term->word)).'%', 'or');
+
+            return;
+        }
+
+        if ($words === []) {
+            self::whereNameWords($query, $term->word, ['% :word%']);
+
+            return;
+        }
+
+        foreach ($words as $word) {
+            self::whereNameWords($query, $word, $term->dimensions === [] ? ['% :word %', '% :words %'] : ['% :word %']);
+        }
+    }
+
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $patterns  LIKE patterns against NAME_WORDS, with `:word` for the word.
+     */
+    private static function whereNameWords(Builder $query, string $word, array $patterns): void
+    {
+        $words = self::escapeLike(str_replace(['/', '-'], ' ', $word));
+
+        $query->orWhere(function (Builder $match) use ($words, $patterns): void {
+            // Cheap check first: rewriting every name is what makes this slow.
+            self::whereLike($match, 'name', '%'.strtok($words, ' ').'%');
+            $match->where(function (Builder $whole) use ($words, $patterns): void {
+                foreach ($patterns as $pattern) {
+                    $whole->orWhereRaw(self::NAME_WORDS." like ? escape '!'", [str_replace(':word', $words, $pattern)]);
+                }
+            });
+        });
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Catalog\Queries\CatalogListingQuery;
 use App\Http\Resources\Set\SetResource;
 use App\Models\Set;
 use Illuminate\Http\Request;
@@ -18,10 +19,10 @@ class SetIndexController extends Controller
         $sets = Set::query()
             ->withContents()
             ->when($q !== '', function ($query) use ($q): void {
-                $query->where(function ($inner) use ($q): void {
-                    $inner->where('name', 'like', "%{$q}%")
-                        ->orWhere('set_num', 'like', "%{$q}%");
-                });
+                $pattern = '%'.CatalogListingQuery::escapeLike($q).'%';
+                $query->where(fn ($inner) => $inner
+                    ->whereRaw("name like ? escape '!'", [$pattern])
+                    ->orWhereRaw("set_num like ? escape '!'", [$pattern]));
             })
             ->orderByDesc('year')
             ->paginate(36)

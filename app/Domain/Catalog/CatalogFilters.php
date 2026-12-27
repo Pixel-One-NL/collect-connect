@@ -28,6 +28,12 @@ final readonly class CatalogFilters
         'name' => 'Naam A–Z',
     ];
 
+    /** Search lists the best matches first. */
+    public const SEARCH_SORTS = [
+        'relevance' => 'Relevantie',
+        ...self::PART_SORTS,
+    ];
+
     /** "Nieuw binnen" lists the newest products first. */
     public const NEW_SORTS = [
         'newest' => 'Nieuwste eerst',
@@ -69,6 +75,7 @@ final readonly class CatalogFilters
         return match ($type) {
             'minifig' => self::MINIFIG_SORTS,
             'new' => self::NEW_SORTS,
+            'search' => self::SEARCH_SORTS,
             default => self::PART_SORTS,
         };
     }

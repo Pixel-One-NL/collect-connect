@@ -13,6 +13,8 @@ use App\Models\Pivots\PartColor;
 use App\Models\Product;
 use App\Models\Set;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Scout\EngineManager;
+use RuntimeException;
 use Tests\TestCase;
 
 class SearchControllerTest extends TestCase
@@ -249,6 +251,35 @@ class SearchControllerTest extends TestCase
             ->assertJsonCount(1, 'data.minifigs')
             ->assertJsonCount(1, 'data.sets')
             ->assertJsonPath('data.sets.0.name', 'Red Castle');
+    }
+
+    public function test_it_understands_dutch_words_colours_and_sizes(): void
+    {
+        $this->partWithColors('Plate 2 x 4', '3020', [
+            ['color' => 'Red', 'price' => 10, 'stock' => 5],
+            ['color' => 'Blue', 'price' => 10, 'stock' => 5],
+        ]);
+        $this->partWithColors('Plate 2 x 4 Special', '9999', [['color' => 'Blue', 'price' => 10, 'stock' => 5]]);
+
+        foreach (['3020 plate 2x4', 'rode plaat 2x4', 'rode plaat'] as $query) {
+            $this->getJson('/api/search?q='.urlencode($query))
+                ->assertOk()
+                ->assertJsonCount(1, 'data.products')
+                ->assertJsonPath('data.products.0.title', 'Plate 2 x 4');
+        }
+    }
+
+    public function test_it_falls_back_to_the_database_when_the_search_engine_fails(): void
+    {
+        $this->partWithColors('Plate 2 x 4', '3020', [['color' => 'Red', 'price' => 10, 'stock' => 5]]);
+        app(EngineManager::class)->extend('broken', fn () => throw new RuntimeException('Search engine down'));
+        config(['scout.driver' => 'broken']);
+
+        $this->getJson('/api/search?q=plate')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.products')
+            ->assertJsonCount(0, 'data.minifigs')
+            ->assertJsonCount(0, 'data.sets');
     }
 
     public function test_it_returns_empty_for_a_blank_query(): void

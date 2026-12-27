@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\Catalog\CatalogFilters;
+use App\Domain\Catalog\Queries\CatalogListingQuery;
 use App\Domain\Catalog\Queries\ElementMatchQuery;
+use App\Domain\Catalog\SearchTerms;
 use App\Domain\Product\Queries\ProductListingQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Minifig\MinifigSearchResource;
@@ -22,8 +25,8 @@ use Illuminate\Http\Request;
 class SearchController extends Controller
 {
     /**
-     * Search parts (as products), minifigs, and sets via Scout and return
-     * combined results.
+     * Search parts (as products) in the catalog, minifigs and sets via Scout,
+     * and return combined results.
      *
      * Part products are collapsed by part (one card per part, colors merged).
      * Minifigs are returned from the Minifig index. Sets are returned directly.
@@ -43,24 +46,33 @@ class SearchController extends Controller
         }
 
         $partMorph = (new Part)->getMorphClass();
-        $elements = ElementMatchQuery::find($query);
 
-        // An exact element ID is the strictest match: that part in that color only.
-        $products = $elements->isNotEmpty()
-            ? ElementMatchQuery::constrain(Product::query(), $elements)->take(100)->get()
-            : $this->searchProducts($query);
+        // Product names are English; sets are searched as typed.
+        $english = SearchTerms::toEnglish($query);
+
+        // Same matching as the search page, including exact element IDs.
+        $products = (new CatalogListingQuery(new CatalogFilters(type: 'part', sort: 'relevance', query: $query)))->listing()->take(100)->get();
+
+        // Nothing matches every word: the search index also forgives typos.
+        if ($products->isEmpty() && ElementMatchQuery::find($query)->isEmpty()) {
+            $products = $this->searchProducts($english)
+                ->filter(fn (Product $product): bool => $product->productable_type === $partMorph && $product->stock > 0);
+        }
 
         $products = $products
-            ->filter(fn (Product $product): bool => $product->productable_type === $partMorph && $product->stock > 0)
             ->values()
             ->load(ProductListingQuery::forType('part'))
+            // The cards look up every colour's image through its part: reuse the loaded one.
+            ->each(function (Product $product): void {
+                if ($product->productable instanceof Part) {
+                    $product->productable->products->each->setRelation('productable', $product->productable);
+                }
+            })
             ->groupBy(fn (Product $product): string => "{$product->productable_type}_{$product->productable_id}")
             ->map(fn (EloquentCollection $variants): Product => $this->representativeVariant($variants))
             ->values();
 
-        $minifigs = Minifig::search($query)
-            ->take(40)
-            ->get()
+        $minifigs = rescue(fn () => Minifig::search($english)->take(40)->get(), new EloquentCollection)
             ->load('products')
             // Shop search only returns minifigs that link to a sellable product page.
             ->filter(fn (Minifig $minifig): bool => $minifig->products->contains(
@@ -68,11 +80,11 @@ class SearchController extends Controller
             ))
             ->values();
 
-        $sets = Set::search($query)
+        $sets = rescue(fn () => Set::search($query)
             // Also guards against stale index entries for sets without contents.
             ->query(fn ($sets) => $sets->withContents())
             ->take(20)
-            ->get();
+            ->get(), new EloquentCollection);
 
         return response()->json([
             'data' => [
@@ -93,7 +105,7 @@ class SearchController extends Controller
     }
 
     /**
-     * Part products from the search index.
+     * Part products from the search index; empty when it is unreachable.
      *
      * @return EloquentCollection<int, Product>
      */
@@ -108,7 +120,7 @@ class SearchController extends Controller
             $builder->where('type', 'part');
         }
 
-        return $builder->take(100)->get();
+        return rescue(fn () => $builder->take(100)->get(), new EloquentCollection);
     }
 
     /**

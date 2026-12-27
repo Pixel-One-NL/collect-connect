@@ -6,11 +6,15 @@ namespace App\Http\Controllers;
 
 use App\Domain\Catalog\CatalogFilters;
 use App\Domain\Catalog\Queries\CatalogListingQuery;
+use App\Domain\Catalog\Queries\ColorMatchQuery;
+use App\Domain\Catalog\SearchTerms;
 use App\Domain\Minifig\Queries\MinifigThemeQuery;
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Color;
 use App\Models\PartCategory;
 use App\Models\PartCategoryGroup;
+use App\Models\Product;
+use App\Models\Set;
 use App\Models\Theme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,14 +56,67 @@ class CatalogController extends Controller
         }
 
         if ($term !== '' && $request->query('mode') === 'kleur') {
-            $color = Color::query()->whereRaw("name like ? escape '!'", ['%'.CatalogListingQuery::escapeLike($term).'%'])->orderByRaw('length(name)')->first();
+            $colors = $this->matchingColors($term);
 
-            if ($color !== null) {
-                return redirect()->route('catalog.parts', ['colors' => [$color->id]]);
+            if ($colors !== []) {
+                return redirect()->route('catalog.parts', ['colors' => $colors]);
             }
         }
 
+        if ($this->isUnmatchedSetNumber($request, $term)) {
+            return redirect()->route('sets.index', ['q' => $term]);
+        }
+
         return $this->listing($request, type: 'search');
+    }
+
+    /**
+     * The colour with exactly this name, all colours it describes ("grijs"), or
+     * else the shortest name containing it.
+     *
+     * @return list<int>
+     */
+    private function matchingColors(string $term): array
+    {
+        $terms = SearchTerms::parse($term);
+        $colors = new ColorMatchQuery;
+        $described = array_map($colors->wholeWordIds(...), $terms);
+
+        $ids = $colors->exactIds($terms)
+            ?: array_values(array_intersect(...$described));
+
+        // Only colours we sell; the list of all known colours is far longer.
+        if (count($ids) > 1) {
+            $sold = Product::query()->purchasable()->whereIn('color_id', $ids)->distinct()->pluck('color_id');
+            $ids = $sold->isNotEmpty() ? array_values($sold->map(fn (mixed $id): int => (int) $id)->all()) : $ids;
+        }
+
+        if ($ids !== []) {
+            return $ids;
+        }
+
+        $color = Color::query()
+            ->whereRaw("name like ? escape '!'", ['%'.CatalogListingQuery::escapeLike($term).'%'])
+            ->orderByRaw('length(name)')
+            ->first();
+
+        return $color !== null ? [$color->id] : [];
+    }
+
+    /**
+     * Whether the term is the number of a set ("75192" or "75192-1") and no product matches it.
+     */
+    private function isUnmatchedSetNumber(Request $request, string $term): bool
+    {
+        if (preg_match('/^\d{3,7}(-\d+)?$/', $term) !== 1 || $request->query('mode') === 'naam') {
+            return false;
+        }
+
+        $filters = CatalogFilters::fromRequest($request, 'search');
+
+        return $filters->activeCount() === 0
+            && Set::query()->withContents()->where(fn ($set) => $set->where('set_num', $term)->orWhere('set_num', 'like', "{$term}-%"))->exists()
+            && (new CatalogListingQuery($filters))->listing()->doesntExist();
     }
 
     protected function listing(Request $request, string $type): Response
