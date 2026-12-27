@@ -112,7 +112,7 @@ class ImportImageJobTest extends TestCase
 
         Saloon::fake([
             UploadImageFromUrlRequest::class => MockResponse::make(['errors' => [['code' => 1001]]], 409),
-            GetImageRequest::class => MockResponse::make(['result' => ['id' => $imageId, 'metadata' => ['source_url' => self::SOURCE_URL]]]),
+            GetImageRequest::class => MockResponse::make(['result' => ['id' => $imageId, 'meta' => ['source_url' => self::SOURCE_URL]]]),
         ]);
 
         (new ImportImageJob(Set::class, $set->id, self::SOURCE_URL))->handle();
@@ -128,7 +128,7 @@ class ImportImageJobTest extends TestCase
 
         Saloon::fake([
             UploadImageFromUrlRequest::class => MockResponse::make(['errors' => [['code' => 1001]]], 409),
-            GetImageRequest::class => MockResponse::make(['result' => ['id' => $imageId, 'metadata' => ['source_url' => 'https://other.test/x.png']]]),
+            GetImageRequest::class => MockResponse::make(['result' => ['id' => $imageId, 'meta' => ['source_url' => 'https://other.test/x.png']]]),
         ]);
 
         (new ImportImageJob(Set::class, $set->id, self::SOURCE_URL))->handle();
