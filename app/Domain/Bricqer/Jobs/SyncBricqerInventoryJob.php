@@ -525,7 +525,7 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
         foreach ($this->findByBricklinkIds(array_map(strval(...), array_keys($variants)), $model) as $variant => $entityId) {
             // The feed may list both spellings; the exact one wins.
             if (! $entityIds->contains($entityId)) {
-                $entityIds->put($variants[$variant], $entityId);
+                $entityIds = $entityIds->union([$variants[$variant] => $entityId]);
             }
         }
 
