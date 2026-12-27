@@ -5,7 +5,7 @@ import simulateF8fcc6 from './simulate'
 * @see app/Http/Controllers/PaymentSimulationController.php:22
 * @route '/checkout/betaling/{order}'
 */
-export const simulate = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const simulate = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: simulate.url(args, options),
     method: 'get',
 })
@@ -20,7 +20,7 @@ simulate.definition = {
 * @see app/Http/Controllers/PaymentSimulationController.php:22
 * @route '/checkout/betaling/{order}'
 */
-simulate.url = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+simulate.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { order: args }
     }
@@ -53,7 +53,7 @@ simulate.url = (args: { order: string | number | { id: string | number } } | [or
 * @see app/Http/Controllers/PaymentSimulationController.php:22
 * @route '/checkout/betaling/{order}'
 */
-simulate.get = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+simulate.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: simulate.url(args, options),
     method: 'get',
 })
@@ -63,7 +63,7 @@ simulate.get = (args: { order: string | number | { id: string | number } } | [or
 * @see app/Http/Controllers/PaymentSimulationController.php:22
 * @route '/checkout/betaling/{order}'
 */
-simulate.head = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+simulate.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: simulate.url(args, options),
     method: 'head',
 })

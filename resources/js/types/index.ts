@@ -16,15 +16,17 @@ export type ShopDetails = {
         phone: string | null;
         opening_hours: string | null;
         address: string | null;
+        return_address: string | null;
     };
     company: {
+        legal_name: string | null;
         coc_number: string | null;
         vat_number: string | null;
     };
     sameDayCutoff: string | null;
     /** Subtotal in cents from which shipping is free, or null. */
     freeShippingFrom: number | null;
-    returnDays: number | null;
+    returnDays: number;
     paymentBadges: string[];
     popularSearches: string[];
 };

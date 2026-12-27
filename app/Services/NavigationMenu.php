@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\PartCategory;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 
@@ -23,9 +24,12 @@ class NavigationMenu
      */
     public function items(): array
     {
+        /** @var array<int, array{id: string, label: string, href?: ?string, source?: string}> $menu */
+        $menu = config('navigation.menu', []);
+
         return Cache::remember(self::CACHE_KEY, now()->addMinutes(10), fn (): array => array_map(
             fn (array $item): array => $this->expand($item),
-            config('navigation.menu', []),
+            $menu,
         ));
     }
 
@@ -54,7 +58,10 @@ class NavigationMenu
     protected function partCategories(): array
     {
         return PartCategory::query()
-            ->whereHas('parts.products', fn (Builder $product) => $product->purchasable())
+            ->whereHas('parts.products', function (Builder $product): void {
+                /** @var Builder<Product> $product */
+                $product->purchasable();
+            })
             ->orderBy('name')
             ->get(['id', 'name'])
             ->map(fn (PartCategory $category): array => [

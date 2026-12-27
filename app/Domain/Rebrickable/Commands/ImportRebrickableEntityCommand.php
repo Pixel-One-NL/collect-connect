@@ -72,7 +72,7 @@ class ImportRebrickableEntityCommand extends Command
 
         return array_keys(array_filter(
             $this->importServices,
-            fn (string $serviceName): bool => str($this->option('entity'))->lower()->is($serviceName)
+            fn (string $serviceName): bool => str((string) $this->option('entity'))->lower()->is($serviceName)
         ));
     }
 }

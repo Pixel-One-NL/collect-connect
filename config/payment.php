@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Payment\Drivers\ManualPaymentGateway;
+use App\Domain\Payment\Drivers\StripePaymentGateway;
 use App\Domain\Payment\Drivers\TestingPaymentGateway;
 
 return [
@@ -11,19 +12,17 @@ return [
     | Default payment driver
     |--------------------------------------------------------------------------
     |
-    | Local and staging default to the "testing" driver so no real payment is
-    | ever attempted there. Everything else fails safe to "manual". Setting
-    | PAYMENT_DRIVER explicitly always wins, so a staging box can be pointed
-    | at a real sandbox PSP without a code change.
+    | Local defaults to the "testing" driver (an in-app payment simulator).
+    | Everywhere else the default is "stripe", which refuses to start without
+    | a key. Setting PAYMENT_DRIVER explicitly always wins.
     |
-    | Note: PHPUnit runs with APP_ENV=testing (see phpunit.xml), which is NOT
-    | in the list below - the test suite uses "manual" unless a test overrides
-    | it. The driver named "testing" and the "testing" environment are separate
-    | things that happen to share a word.
+    | Note: PHPUnit pins the "manual" driver in phpunit.xml. The driver named
+    | "testing" and the "testing" environment are separate things that happen
+    | to share a word.
     |
     */
     'default' => env('PAYMENT_DRIVER')
-        ?: (in_array(env('APP_ENV', 'production'), ['local', 'staging'], true) ? 'testing' : 'manual'),
+        ?: (env('APP_ENV', 'production') === 'local' ? 'testing' : 'stripe'),
 
     /*
     |--------------------------------------------------------------------------
@@ -36,8 +35,33 @@ return [
     */
     'drivers' => [
         'manual' => ManualPaymentGateway::class,
+        'stripe' => StripePaymentGateway::class,
         'testing' => TestingPaymentGateway::class,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment methods
+    |--------------------------------------------------------------------------
+    |
+    | Single source for the checkout options and the badges in the footer. The
+    | id is the Stripe payment method type; null countries means everywhere.
+    |
+    */
+    'methods' => [
+        ['id' => 'ideal', 'label' => 'iDEAL', 'countries' => ['NL']],
+        ['id' => 'bancontact', 'label' => 'Bancontact', 'countries' => ['BE']],
+        ['id' => 'card', 'label' => 'Creditcard', 'countries' => null],
+    ],
+
+    'currency' => 'eur',
+
+    /*
+    | Lifetime of a Stripe Checkout Session. Stripe allows 30 minutes to 24
+    | hours; keep it below orders.reservation_ttl_minutes so nobody can pay
+    | for stock that was already released.
+    */
+    'session_minutes' => 45,
 
     /*
     |--------------------------------------------------------------------------
@@ -49,5 +73,5 @@ return [
     | refuses to boot there regardless of this list.
     |
     */
-    'simulator_environments' => ['local', 'staging', 'testing'],
+    'simulator_environments' => ['local', 'testing'],
 ];

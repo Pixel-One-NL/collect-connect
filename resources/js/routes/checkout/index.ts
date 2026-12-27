@@ -84,7 +84,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 * @see app/Http/Controllers/CheckoutController.php:140
 * @route '/checkout/bevestiging/{order}'
 */
-export const confirmation = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const confirmation = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: confirmation.url(args, options),
     method: 'get',
 })
@@ -99,7 +99,7 @@ confirmation.definition = {
 * @see app/Http/Controllers/CheckoutController.php:140
 * @route '/checkout/bevestiging/{order}'
 */
-confirmation.url = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+confirmation.url = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { order: args }
     }
@@ -132,7 +132,7 @@ confirmation.url = (args: { order: string | number | { id: string | number } } |
 * @see app/Http/Controllers/CheckoutController.php:140
 * @route '/checkout/bevestiging/{order}'
 */
-confirmation.get = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+confirmation.get = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: confirmation.url(args, options),
     method: 'get',
 })
@@ -142,7 +142,7 @@ confirmation.get = (args: { order: string | number | { id: string | number } } |
 * @see app/Http/Controllers/CheckoutController.php:140
 * @route '/checkout/bevestiging/{order}'
 */
-confirmation.head = (args: { order: string | number | { id: string | number } } | [order: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+confirmation.head = (args: { order: number | { id: number } } | [order: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: confirmation.url(args, options),
     method: 'head',
 })

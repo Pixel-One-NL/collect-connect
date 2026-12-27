@@ -6,6 +6,7 @@ import ColorController from './ColorController'
 import Account from './Account'
 import SitemapController from './SitemapController'
 import NewsletterController from './NewsletterController'
+import WithdrawalController from './WithdrawalController'
 import BlogController from './BlogController'
 import PageController from './PageController'
 import CatalogController from './CatalogController'
@@ -28,6 +29,7 @@ const Controllers = {
     Account: Object.assign(Account, Account),
     SitemapController: Object.assign(SitemapController, SitemapController),
     NewsletterController: Object.assign(NewsletterController, NewsletterController),
+    WithdrawalController: Object.assign(WithdrawalController, WithdrawalController),
     BlogController: Object.assign(BlogController, BlogController),
     PageController: Object.assign(PageController, PageController),
     CatalogController: Object.assign(CatalogController, CatalogController),

@@ -82,7 +82,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 * @see app/Http/Controllers/Account/AddressController.php:48
 * @route '/account/addresses/{address}'
 */
-export const update = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+export const update = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -97,7 +97,7 @@ update.definition = {
 * @see app/Http/Controllers/Account/AddressController.php:48
 * @route '/account/addresses/{address}'
 */
-update.url = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+update.url = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { address: args }
     }
@@ -130,7 +130,7 @@ update.url = (args: { address: string | number | { id: string | number } } | [ad
 * @see app/Http/Controllers/Account/AddressController.php:48
 * @route '/account/addresses/{address}'
 */
-update.patch = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -140,7 +140,7 @@ update.patch = (args: { address: string | number | { id: string | number } } | [
 * @see app/Http/Controllers/Account/AddressController.php:65
 * @route '/account/addresses/{address}'
 */
-export const destroy = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -155,7 +155,7 @@ destroy.definition = {
 * @see app/Http/Controllers/Account/AddressController.php:65
 * @route '/account/addresses/{address}'
 */
-destroy.url = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { address: args }
     }
@@ -188,7 +188,7 @@ destroy.url = (args: { address: string | number | { id: string | number } } | [a
 * @see app/Http/Controllers/Account/AddressController.php:65
 * @route '/account/addresses/{address}'
 */
-destroy.delete = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -198,7 +198,7 @@ destroy.delete = (args: { address: string | number | { id: string | number } } |
 * @see app/Http/Controllers/Account/AddressController.php:79
 * @route '/account/addresses/{address}/default'
 */
-export const makeDefault = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+export const makeDefault = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: makeDefault.url(args, options),
     method: 'patch',
 })
@@ -213,7 +213,7 @@ makeDefault.definition = {
 * @see app/Http/Controllers/Account/AddressController.php:79
 * @route '/account/addresses/{address}/default'
 */
-makeDefault.url = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+makeDefault.url = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { address: args }
     }
@@ -246,7 +246,7 @@ makeDefault.url = (args: { address: string | number | { id: string | number } } 
 * @see app/Http/Controllers/Account/AddressController.php:79
 * @route '/account/addresses/{address}/default'
 */
-makeDefault.patch = (args: { address: string | number | { id: string | number } } | [address: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+makeDefault.patch = (args: { address: number | { id: number } } | [address: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: makeDefault.url(args, options),
     method: 'patch',
 })

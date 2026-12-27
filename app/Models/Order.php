@@ -40,7 +40,7 @@ class Order extends Model
         'payment_method',
     ];
 
-    /** @return array{paid_at: 'datetime', stock_reserved_at: 'datetime', meta: 'array', billing_address: 'array', shipping_address: 'array', stock_held: 'boolean', exported_at: 'datetime', synced_at: 'datetime'} */
+    /** @return array{paid_at: 'datetime', stock_reserved_at: 'datetime', meta: 'array', billing_address: 'array', shipping_address: 'array', stock_held: 'boolean', exported_at: 'datetime', synced_at: 'datetime', shipped_at: 'datetime', terms_accepted_at: 'datetime', refunded_cents: 'integer'} */
     protected function casts(): array
     {
         return [
@@ -52,6 +52,9 @@ class Order extends Model
             'stock_held' => 'boolean',
             'exported_at' => 'datetime',
             'synced_at' => 'datetime',
+            'shipped_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'refunded_cents' => 'integer',
         ];
     }
 
@@ -73,6 +76,18 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Amount in cents that can still be refunded. */
+    public function refundableCents(): int
+    {
+        return $this->paid_at === null ? 0 : max(0, $this->total_cents - $this->refunded_cents);
+    }
+
+    /** @return HasMany<Withdrawal, $this> */
+    public function withdrawals(): HasMany
+    {
+        return $this->hasMany(Withdrawal::class);
     }
 
     /**

@@ -30,7 +30,8 @@ class ImportPartColorImagesCommand extends Command
             return self::SUCCESS;
         }
 
-        $this->retrieveEligiblePartColors($this->option('definition'), (bool) $this->option('retry-failed'))
+        $definition = $this->option('definition');
+        $this->retrieveEligiblePartColors(is_string($definition) ? $definition : null, (bool) $this->option('retry-failed'))
             ->each(fn (PartColor $partColor) => ImportPartColorImageFromDefinitionJob::dispatch($partColor->id));
 
         return self::SUCCESS;

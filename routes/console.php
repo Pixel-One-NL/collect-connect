@@ -16,11 +16,6 @@ Schedule::command('bricqer:sync')
     ->onOneServer()
     ->runInBackground();
 
-Schedule::command('bricqer:sync-shipping-methods')
-    ->daily()
-    ->withoutOverlapping()
-    ->onOneServer();
-
 Schedule::command('bricqer:import-weights')
     ->weeklyOn(1, '04:00')
     ->withoutOverlapping()
@@ -34,7 +29,7 @@ Schedule::command('rebrickable:import-entity')
     ->runInBackground();
 
 Schedule::command('orders:release-unpaid-stock')
-    ->hourly()
+    ->everyTenMinutes()
     ->withoutOverlapping()
     ->onOneServer();
 

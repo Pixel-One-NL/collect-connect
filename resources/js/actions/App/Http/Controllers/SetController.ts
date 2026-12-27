@@ -4,7 +4,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see app/Http/Controllers/SetController.php:23
 * @route '/sets/{set}'
 */
-export const show = (args: { set: string | number | { id: string | number } } | [set: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { set: number | { id: number } } | [set: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -19,7 +19,7 @@ show.definition = {
 * @see app/Http/Controllers/SetController.php:23
 * @route '/sets/{set}'
 */
-show.url = (args: { set: string | number | { id: string | number } } | [set: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+show.url = (args: { set: number | { id: number } } | [set: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { set: args }
     }
@@ -52,7 +52,7 @@ show.url = (args: { set: string | number | { id: string | number } } | [set: str
 * @see app/Http/Controllers/SetController.php:23
 * @route '/sets/{set}'
 */
-show.get = (args: { set: string | number | { id: string | number } } | [set: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { set: number | { id: number } } | [set: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -62,7 +62,7 @@ show.get = (args: { set: string | number | { id: string | number } } | [set: str
 * @see app/Http/Controllers/SetController.php:23
 * @route '/sets/{set}'
 */
-show.head = (args: { set: string | number | { id: string | number } } | [set: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { set: number | { id: number } } | [set: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })

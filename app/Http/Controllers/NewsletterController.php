@@ -32,4 +32,24 @@ class NewsletterController extends Controller
 
         return back();
     }
+
+    public function unsubscribe(): \Inertia\Response
+    {
+        abort(501);
+    }
+
+    public function requestUnsubscribe(Request $request): RedirectResponse
+    {
+        abort(501);
+    }
+
+    public function confirmUnsubscribe(NewsletterSubscriber $subscriber): \Inertia\Response
+    {
+        abort(501);
+    }
+
+    public function destroy(NewsletterSubscriber $subscriber): RedirectResponse
+    {
+        abort(501);
+    }
 }

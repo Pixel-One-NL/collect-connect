@@ -65,7 +65,10 @@ class Set extends Model implements CloudflareImageable
      */
     public function scopeWithContents(Builder $query): Builder
     {
-        return $query->whereHas('inventories', fn (Builder $inventory) => $inventory->withContents());
+        return $query->whereHas('inventories', function (Builder $inventory): void {
+            /** @var Builder<Inventory> $inventory */
+            $inventory->withContents();
+        });
     }
 
     /** @return HasMany<Inventory, $this> */

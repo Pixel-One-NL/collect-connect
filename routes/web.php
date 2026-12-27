@@ -32,9 +32,22 @@ Route::get('/sitemaps/{type}/{page}.xml', [SitemapController::class, 'show'])->w
 Route::post('/nieuwsbrief', [App\Http\Controllers\NewsletterController::class, 'store'])
     ->middleware('throttle:6,1')
     ->name('newsletter.store');
+Route::get('/nieuwsbrief/afmelden', [App\Http\Controllers\NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+Route::post('/nieuwsbrief/afmelden', [App\Http\Controllers\NewsletterController::class, 'requestUnsubscribe'])
+    ->middleware('throttle:6,1')
+    ->name('newsletter.unsubscribe.request');
+// Two steps, so link scanners in mail clients cannot unsubscribe someone.
+Route::middleware('signed')->group(function (): void {
+    Route::get('/nieuwsbrief/afmelden/{subscriber}', [App\Http\Controllers\NewsletterController::class, 'confirmUnsubscribe'])->name('newsletter.unsubscribe.confirm');
+    Route::post('/nieuwsbrief/afmelden/{subscriber}', [App\Http\Controllers\NewsletterController::class, 'destroy'])->name('newsletter.unsubscribe.destroy');
+});
+
+Route::get('/herroepen', [App\Http\Controllers\WithdrawalController::class, 'create'])->name('withdrawal.create');
+Route::post('/herroepen', [App\Http\Controllers\WithdrawalController::class, 'store'])->middleware('throttle:6,1')->name('withdrawal.store');
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::get('/pages/contact', fn (): Illuminate\Http\RedirectResponse => redirect()->route('contact', status: 301));
 Route::get('/pages/{page:slug}', [PageController::class, 'show'])->name('pages.show');
 
 Route::get('/onderdelen', [CatalogController::class, 'parts'])->name('catalog.parts');
@@ -78,6 +91,9 @@ Route::get('/checkout/bevestiging/{order}', [CheckoutController::class, 'confirm
 Route::post('/checkout/bevestiging/{order}/account', [CheckoutController::class, 'createAccount'])
     ->middleware('throttle:register')
     ->name('checkout.confirmation.account');
+Route::post('/checkout/bevestiging/{order}/betalen', [CheckoutController::class, 'pay'])
+    ->middleware('throttle:checkout')->block(30, 10)
+    ->name('checkout.confirmation.pay');
 
 // Local payment simulator standing in for a PSP's hosted page. Deliberately not
 // registered in production, so the route does not exist there at all.

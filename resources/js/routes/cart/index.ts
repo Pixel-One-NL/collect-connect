@@ -46,7 +46,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\CartController::clear
-* @see app/Http/Controllers/CartController.php:114
+* @see app/Http/Controllers/CartController.php:116
 * @route '/cart'
 */
 export const clear = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -61,7 +61,7 @@ clear.definition = {
 
 /**
 * @see \App\Http\Controllers\CartController::clear
-* @see app/Http/Controllers/CartController.php:114
+* @see app/Http/Controllers/CartController.php:116
 * @route '/cart'
 */
 clear.url = (options?: RouteQueryOptions) => {
@@ -70,7 +70,7 @@ clear.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CartController::clear
-* @see app/Http/Controllers/CartController.php:114
+* @see app/Http/Controllers/CartController.php:116
 * @route '/cart'
 */
 clear.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({

@@ -48,7 +48,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 * @see app/Http/Controllers/BlogController.php:53
 * @route '/blog/{article}'
 */
-export const show = (args: { article: string | number | { slug: string | number } } | [article: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { article: string | { slug: string } } | [article: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -63,7 +63,7 @@ show.definition = {
 * @see app/Http/Controllers/BlogController.php:53
 * @route '/blog/{article}'
 */
-show.url = (args: { article: string | number | { slug: string | number } } | [article: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions) => {
+show.url = (args: { article: string | { slug: string } } | [article: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { article: args }
     }
@@ -96,7 +96,7 @@ show.url = (args: { article: string | number | { slug: string | number } } | [ar
 * @see app/Http/Controllers/BlogController.php:53
 * @route '/blog/{article}'
 */
-show.get = (args: { article: string | number | { slug: string | number } } | [article: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { article: string | { slug: string } } | [article: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -106,7 +106,7 @@ show.get = (args: { article: string | number | { slug: string | number } } | [ar
 * @see app/Http/Controllers/BlogController.php:53
 * @route '/blog/{article}'
 */
-show.head = (args: { article: string | number | { slug: string | number } } | [article: string | number | { slug: string | number } ] | string | number | { slug: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { article: string | { slug: string } } | [article: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })

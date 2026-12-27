@@ -25,7 +25,7 @@ final class MinifigThemeQuery
     /**
      * Themes that contain purchasable minifigs, plus their ancestor themes.
      *
-     * @return list<array{id: int, name: string, parent_id: ?int}>
+     * @return array<int, array{id: int, name: string, parent_id: ?int}>
      */
     public static function available(): array
     {
@@ -74,7 +74,7 @@ final class MinifigThemeQuery
     /**
      * The given theme's rebrickable id plus those of its children, up to three levels deep.
      *
-     * @return list<int>
+     * @return array<int, int>
      */
     public static function withDescendants(int $themeId): array
     {

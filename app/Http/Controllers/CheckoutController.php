@@ -174,6 +174,12 @@ class CheckoutController extends Controller
         return back();
     }
 
+    /** Send the customer (back) to the payment page of an unpaid order. */
+    public function pay(Order $order): RedirectResponse
+    {
+        abort(501);
+    }
+
     protected function authorizeGuestConfirmation(Order $order): void
     {
         abort_unless(Gate::allows('viewPlaced', $order), 403, 'Deze bestelling is niet beschikbaar.');

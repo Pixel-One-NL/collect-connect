@@ -51,7 +51,7 @@ class HandleInertiaRequests extends Middleware
                 'sameDayCutoff' => config('shop.same_day_cutoff'),
                 'freeShippingFrom' => config('shop.free_shipping_from'),
                 'returnDays' => config('shop.return_days'),
-                'paymentBadges' => config('shop.payment_badges'),
+                'paymentBadges' => array_column((array) config('payment.methods'), 'label'),
                 'popularSearches' => config('shop.popular_searches'),
             ],
 

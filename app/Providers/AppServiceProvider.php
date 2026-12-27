@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
+use RuntimeException;
+use Stripe\StripeClient;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +31,16 @@ class AppServiceProvider extends ServiceProvider
             PaymentGateway::class,
             fn (Application $app): PaymentGateway => $app->make(PaymentGatewayManager::class)->driver(),
         );
+
+        $this->app->singleton(StripeClient::class, function (): StripeClient {
+            $secret = config('services.stripe.secret');
+
+            if (! is_string($secret) || $secret === '') {
+                throw new RuntimeException('Stripe is not configured. Set STRIPE_SECRET.');
+            }
+
+            return new StripeClient($secret);
+        });
     }
 
     /**
