@@ -7,6 +7,7 @@ namespace App\Domain\Bricqer\Services;
 use App\Integrations\Bricqer\DataTransferObjects\Definition\Definition;
 use App\Models\Minifig;
 use App\Models\Part;
+use App\Support\BricklinkPrintNumber;
 use App\Support\BulkCaseUpdate;
 
 /**
@@ -94,6 +95,12 @@ class BricqerDefinitionAttributeImporter
     {
         if ($attributes === []) {
             return 0;
+        }
+
+        foreach ($attributes as $key => $data) {
+            foreach (BricklinkPrintNumber::variants((string) $key) as $variant) {
+                $attributes[$variant] ??= $data;
+            }
         }
 
         $keys = array_map(strval(...), array_keys($attributes));

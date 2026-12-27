@@ -91,6 +91,24 @@ class SyncBricqerInventoryJobTest extends TestCase
         $this->assertSame(mb_substr($title, 0, 255), Product::query()->sole()->commerce_title);
     }
 
+    public function test_it_matches_printed_parts_that_bricklink_renumbered(): void
+    {
+        $renumbered = Part::factory()->create(['bricklink_id' => '14769pb196']);
+        $exact = Part::factory()->create(['bricklink_id' => '3068pb0012']);
+        Part::factory()->create(['bricklink_id' => '14769pb019']);
+        $this->fakeInventory([
+            ['Item Type' => 'P', 'Item ID' => '14769pb0196', 'Remaining quantity' => 7],
+            ['Item Type' => 'P', 'Item ID' => '3068pb0012', 'Remaining quantity' => 3],
+            ['Item Type' => 'P', 'Item ID' => '3068pb012', 'Remaining quantity' => 5],
+        ]);
+
+        $stats = $this->runJob();
+
+        $this->assertSame(2, $stats['found']);
+        $this->assertSame(7, Product::query()->where('productable_id', $renumbered->id)->sole()->stock);
+        $this->assertSame(3, Product::query()->where('productable_id', $exact->id)->sole()->stock);
+    }
+
     public function test_it_keeps_stock_held_when_only_the_shop_marked_the_order_as_shipped(): void
     {
         Part::factory()->create(['bricklink_id' => '3001']);

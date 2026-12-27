@@ -14,6 +14,7 @@ use App\Models\Part;
 use App\Models\Pivots\PartColor;
 use App\Models\Product;
 use App\Models\SyncRun;
+use App\Support\BricklinkPrintNumber;
 use App\Support\BulkCaseUpdate;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -511,9 +512,33 @@ class SyncBricqerInventoryJob implements ShouldBeUnique, ShouldQueue
      */
     protected function mapBricklinkIds(array $bricklinkIds, string $model): Collection
     {
-        $bricklinkIds = array_values(array_unique($bricklinkIds));
-        $lowerIds = array_map(strtolower(...), $bricklinkIds);
+        $lowerIds = array_values(array_unique(array_map(strtolower(...), $bricklinkIds)));
+        $entityIds = $this->findByBricklinkIds($lowerIds, $model);
 
+        $variants = [];
+        foreach (array_diff($lowerIds, $entityIds->keys()->map(strval(...))->all()) as $missingId) {
+            foreach (BricklinkPrintNumber::variants($missingId) as $variant) {
+                $variants[$variant] = $missingId;
+            }
+        }
+
+        foreach ($this->findByBricklinkIds(array_map(strval(...), array_keys($variants)), $model) as $variant => $entityId) {
+            // The feed may list both spellings; the exact one wins.
+            if (! $entityIds->contains($entityId)) {
+                $entityIds->put($variants[$variant], $entityId);
+            }
+        }
+
+        return $entityIds;
+    }
+
+    /**
+     * @param  list<string>  $lowerIds
+     * @param  class-string<Part|Minifig>  $model
+     * @return Collection<covariant string, int>
+     */
+    private function findByBricklinkIds(array $lowerIds, string $model): Collection
+    {
         if ($lowerIds === []) {
             return collect();
         }
