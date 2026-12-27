@@ -18,7 +18,11 @@ class ImportMinifigImageFromDefinitionJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function __construct(public int $minifigId) {}
+    public function __construct(public int $minifigId)
+    {
+        // Not the default queue: thousands of these would hold up customer mail.
+        $this->onQueue(ImportImageJob::QUEUE);
+    }
 
     public function handle(): void
     {

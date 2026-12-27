@@ -16,7 +16,11 @@ class ImportPartColorImageFromDefinitionJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function __construct(public int $partColorId) {}
+    public function __construct(public int $partColorId)
+    {
+        // Not the default queue: thousands of these would hold up customer mail.
+        $this->onQueue(ImportImageJob::QUEUE);
+    }
 
     public function handle(): void
     {

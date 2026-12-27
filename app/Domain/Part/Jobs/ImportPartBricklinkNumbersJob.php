@@ -19,6 +19,15 @@ class ImportPartBricklinkNumbersJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
+    public int $tries = 5;
+
+    /**
+     * One failed batch ends the whole chain, so wait out a Rebrickable outage.
+     *
+     * @var list<int>
+     */
+    public array $backoff = [60, 300, 900, 1800];
+
     /**
      * We can only process 1.000 parts at a time since the Rebrickable API
      * has a limit of 1.000 results per page.
@@ -32,7 +41,9 @@ class ImportPartBricklinkNumbersJob implements ShouldQueue
     public function __construct(
         public ?string $filter = null,
         public ?int $lastProcessedPartId = null,
-    ) {}
+    ) {
+        $this->onQueue('imports');
+    }
 
     public function handle(): void
     {

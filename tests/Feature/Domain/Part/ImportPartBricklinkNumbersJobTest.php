@@ -71,6 +71,15 @@ class ImportPartBricklinkNumbersJobTest extends TestCase
         $this->assertSame('3001bl', $part->refresh()->bricklink_id);
     }
 
+    public function test_a_failed_batch_is_retried_later_and_stays_off_the_mail_queue(): void
+    {
+        $job = new ImportPartBricklinkNumbersJob;
+
+        $this->assertSame('imports', $job->queue);
+        $this->assertSame(5, $job->tries);
+        $this->assertSame(60, $job->backoff[0]);
+    }
+
     public function test_it_skips_parts_that_already_have_a_bricklink_id(): void
     {
         Part::factory()->create([
