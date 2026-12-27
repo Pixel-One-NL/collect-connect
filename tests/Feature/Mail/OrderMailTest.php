@@ -93,15 +93,15 @@ class OrderMailTest extends TestCase
     public function test_confirmation_attaches_published_terms_and_withdrawal_form(): void
     {
         $order = $this->order();
-        $this->assertSame([], (new OrderPaidMail($order))->attachments());
+        $this->assertSame(['wettelijke-garantie.pdf'], array_column((new OrderPaidMail($order))->attachments(), 'as'));
 
         foreach (['algemene-voorwaarden' => 'Voorwaarden', 'modelformulier-herroeping' => 'Modelformulier'] as $slug => $title) {
             Page::query()->create(['title' => $title, 'slug' => $slug, 'is_published' => true, 'blocks' => [['type' => 'text', 'data' => ['text' => 'Inhoud '.$title]]]]);
         }
         $attachments = (new OrderPaidMail($order))->attachments();
 
-        $this->assertSame(['algemene-voorwaarden.html', 'modelformulier-herroeping.html'], array_column($attachments, 'as'));
-        $content = $attachments[0]->attachWith(fn (): string => '', fn (Closure $data): string => $data());
+        $this->assertSame(['wettelijke-garantie.pdf', 'algemene-voorwaarden.html', 'modelformulier-herroeping.html'], array_column($attachments, 'as'));
+        $content = $attachments[1]->attachWith(fn (): string => '', fn (Closure $data): string => $data());
         $this->assertStringContainsString('<!DOCTYPE html>', $content);
         $this->assertStringContainsString('Inhoud Voorwaarden', $content);
     }

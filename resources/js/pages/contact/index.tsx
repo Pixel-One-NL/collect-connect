@@ -1,4 +1,4 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
 import { useState } from 'react';
 
@@ -32,7 +32,6 @@ export default function Contact({ subjects, subject, prefill }: Props) {
 
     return (
         <>
-            <Head title="Contact" />
             <section className="bg-tint">
                 <Container className="pb-8 pt-4">
                     <Breadcrumbs items={[{ label: 'Home', href: home.url() }, { label: 'Klantenservice', href: support.index.url() }, { label: 'Contact' }]} />

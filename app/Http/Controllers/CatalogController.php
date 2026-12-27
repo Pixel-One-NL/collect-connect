@@ -16,8 +16,11 @@ use App\Models\PartCategoryGroup;
 use App\Models\Product;
 use App\Models\Set;
 use App\Models\Theme;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -125,8 +128,12 @@ class CatalogController extends Controller
         $catalog = new CatalogListingQuery($filters);
         $products = $catalog->listing()->paginate(self::PER_PAGE)->withQueryString();
 
+        $title = $this->title($filters);
+
+        $this->describe($filters, $products, $title);
+
         return Inertia::render('shop/catalog', [
-            'title' => $this->title($filters),
+            'title' => $title,
             'type' => $type,
             'query' => $type === 'search' ? $filters->query : null,
             'total' => $products->total(),
@@ -144,6 +151,68 @@ class CatalogController extends Controller
             'active' => [...$filters->toArray(), 'count' => $filters->activeCount()],
             'products' => Inertia::scroll(ProductResource::collection($products)),
         ]);
+    }
+
+    /**
+     * One category, colour, group or theme has its own indexable URL. Any other combination of filters, a
+     * different order and search results are not indexed and refer to the page without them.
+     *
+     * @param  LengthAwarePaginator<int, Product>  $products
+     */
+    private function describe(CatalogFilters $filters, LengthAwarePaginator $products, string $title): void
+    {
+        [$route, $label] = match ($filters->type) {
+            'minifig' => ['catalog.minifigs', 'Minifiguren'],
+            'new' => ['catalog.new', 'Nieuw binnen'],
+            'search' => ['catalog.search', 'Zoeken'],
+            default => ['catalog.parts', 'Onderdelen'],
+        };
+
+        $color = $filters->type === 'part' && count($filters->colors) === 1
+            ? Color::query()->whereKey($filters->colors[0])->value('name')
+            : null;
+
+        $landing = match (true) {
+            $filters->activeCount() !== 1 => [],
+            $filters->type === 'minifig' && $filters->themes !== [] && $title !== $label => ['theme_id' => $filters->themes[0]],
+            $filters->type !== 'part' => [],
+            $color !== null => ['color_id' => $filters->colors[0]],
+            $title === $label => [],
+            $filters->group !== null => ['group' => $filters->group],
+            $filters->categories !== [] => ['category_id' => $filters->categories[0]],
+            default => [],
+        };
+
+        $clean = $filters->activeCount() === count($landing)
+            && $filters->query === ''
+            && $filters->sort === array_key_first(CatalogFilters::sortsFor($filters->type));
+        $page = $clean ? $products->currentPage() : 1;
+        $name = $color === null ? $title : "{$title} in {$color}";
+        $path = route($route, $landing, absolute: false);
+
+        app(Seo::class)->page(
+            title: match (true) {
+                $filters->type === 'search' => $name,
+                $landing === [] && $filters->type === 'part' => 'Losse LEGO® onderdelen',
+                $landing === [] && $filters->type === 'minifig' => 'LEGO® minifiguren',
+                $filters->type === 'minifig' => "LEGO® {$name} minifiguren",
+                $filters->type === 'new' => 'Nieuw binnen: LEGO® onderdelen en minifiguren',
+                default => "LEGO® {$name}",
+            }.($page > 1 ? " – pagina {$page}" : ''),
+            description: match (true) {
+                $filters->type === 'search' => null,
+                $filters->type === 'new' => 'LEGO® onderdelen en minifiguren die de afgelopen '.CatalogFilters::NEW_DAYS.' dagen zijn binnengekomen, per stuk te bestellen.',
+                $filters->type === 'minifig' && $landing === [] => 'Complete LEGO® minifiguren voor je collectie. Filter op thema, jaar en prijs en bestel direct uit voorraad.',
+                $filters->type === 'minifig' => "LEGO® minifiguren uit het thema {$name}. Bekijk voorraad en prijzen en bestel ze per stuk.",
+                $landing === [] => 'Losse LEGO® onderdelen per stuk. Filter op categorie, kleur en voorraad en bestel precies wat je mist.',
+                default => "LEGO® {$name} los te koop per stuk: {$products->total()} artikelen op voorraad. Filter op kleur, prijs en aantal en bestel precies wat je mist.",
+            },
+            path: $page > 1 ? route($route, [...$landing, 'page' => $page], absolute: false) : $path,
+            index: $clean && $filters->type !== 'search' && $products->isNotEmpty(),
+        )->schema(StructuredData::breadcrumbs([
+            $label => route($route, absolute: false),
+            ...($landing === [] ? [] : [$name => $path]),
+        ]));
     }
 
     private function title(CatalogFilters $filters): string

@@ -11,13 +11,16 @@ use App\Models\Minifig;
 use App\Models\Part;
 use App\Models\Product;
 use App\Models\Set;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Number;
 use Inertia\Response;
 
 class ProductController extends Controller
 {
-    public function show(Request $request, Product $product): Response
+    public function show(Request $request, Product $product, Seo $seo): Response
     {
         $product->load(ProductListingQuery::defaultWith());
 
@@ -67,12 +70,49 @@ class ProductController extends Controller
             ? $this->printVariants($product->productable)
             : collect();
 
+        $this->describe($seo, $request, $product);
+
         return inertia('shop/product', [
             'print_variants' => ProductResource::collection($printVariants),
             'product' => ProductResource::make($product),
             'suggestions' => ProductResource::collection($suggestions),
             'related_sets' => SetResource::collection($relatedSets),
+            'product_safety' => config('product_safety'),
         ]);
+    }
+
+    /**
+     * Sold out products stay indexed because they return to stock; inactive ones do not.
+     */
+    private function describe(Seo $seo, Request $request, Product $product): void
+    {
+        $data = ProductResource::make($product)->resolve($request);
+        $name = $data['title'].($data['color'] === null ? '' : " in {$product->color?->name}");
+        $number = (string) $data['lego_number'];
+        $path = $data['url'];
+        $price = Number::currency($product->price / 100, 'EUR', 'nl');
+
+        $description = "{$name}".($number === '' ? '' : " (LEGO-nr. {$number})").' los te koop bij '.config('shop.name')." voor {$price}"
+            .($data['type'] === 'part' ? ' per stuk. ' : '. ')
+            .($data['purchasable'] ? "{$product->stock} op voorraad." : 'Nu uitverkocht: laat je e-mailadres achter en we berichten je zodra het er weer is.');
+
+        $isPart = $data['type'] === 'part';
+
+        $seo->page(
+            title: $number === '' || str_contains($name, $number) ? $name : "{$name} ({$number})",
+            description: $description,
+            path: $path,
+            index: $product->is_active,
+            image: $data['image'],
+            type: 'product',
+        )->schema(
+            StructuredData::product($product, $name, $path, $data['image'], $description),
+            StructuredData::breadcrumbs([
+                ...($isPart ? ['Onderdelen' => route('catalog.parts', absolute: false)] : []),
+                ...($data['category_link'] === null ? [] : [$data['category_link']['label'] => $data['category_link']['url']]),
+                $name => $path,
+            ]),
+        );
     }
 
     /**

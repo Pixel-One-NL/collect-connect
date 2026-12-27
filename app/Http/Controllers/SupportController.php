@@ -9,6 +9,8 @@ use App\Http\Requests\TrackOrderRequest;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\Order;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
@@ -20,25 +22,35 @@ class SupportController extends Controller
     /**
      * Customer service hub: FAQ per category, order tracking and contact options.
      */
-    public function index(): Response
+    public function index(Seo $seo): Response
     {
-        return inertia('support/index', [
-            'categories' => FaqCategory::query()
-                ->whereHas('faqs', self::published(...))
-                ->with('faqs')
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get()
-                ->map(fn (FaqCategory $category): array => [
-                    'id' => $category->id,
-                    'name' => $category->name,
-                    'slug' => $category->slug,
-                    'description' => $category->description,
-                    'faqs' => $category->faqs->where('is_published', true)->map(Placeholders::faq(...))->values()->all(),
-                ])
-                ->values()
-                ->all(),
-        ]);
+        $categories = FaqCategory::query()
+            ->whereHas('faqs', self::published(...))
+            ->with('faqs')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (FaqCategory $category): array => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'description' => $category->description,
+                'faqs' => $category->faqs->where('is_published', true)->map(Placeholders::faq(...))->values()->all(),
+            ])
+            ->values()
+            ->all();
+        $path = route('support.index', absolute: false);
+
+        $seo->page(
+            title: 'Klantenservice',
+            description: 'Antwoord op vragen over bestellen, betalen, verzenden en retourneren. Volg je bestelling of neem contact op met Collect2Connect.',
+            path: $path,
+        )->schema(
+            StructuredData::breadcrumbs(['Klantenservice' => $path]),
+            StructuredData::faq(array_merge(...array_column($categories, 'faqs'))),
+        );
+
+        return inertia('support/index', ['categories' => $categories]);
     }
 
     /**

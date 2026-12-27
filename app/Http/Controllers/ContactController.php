@@ -6,6 +6,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactRequest;
 use App\Mail\ContactMessageMail;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,8 +25,16 @@ class ContactController extends Controller
         'anders' => 'Iets anders',
     ];
 
-    public function create(Request $request): Response
+    public function create(Request $request, Seo $seo): Response
     {
+        $path = route('contact', absolute: false);
+
+        $seo->page(
+            title: 'Contact',
+            description: 'Vraag over je bestelling, een retour of een onderdeel dat je zoekt? Stuur Collect2Connect een bericht via het contactformulier.',
+            path: $path,
+        )->schema(StructuredData::breadcrumbs(['Klantenservice' => route('support.index', absolute: false), 'Contact' => $path]));
+
         $subject = (string) $request->query('onderwerp', '');
 
         return inertia('contact/index', [

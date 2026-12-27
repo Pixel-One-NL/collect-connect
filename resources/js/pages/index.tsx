@@ -1,5 +1,3 @@
-import { Head } from '@inertiajs/react';
-
 import BasicParts from '@/components/Home/BasicParts';
 import FaqSection from '@/components/Home/FaqSection';
 import Hero from '@/components/Home/Hero';
@@ -16,7 +14,6 @@ export default function Home({ trendingProducts, popularCategories, stats, color
 
     return (
         <>
-            <Head title="Dé plek voor al jouw LEGO® onderdelen en minifiguren" />
             <Hero stats={stats} />
             <SearchRoutes />
             <BasicParts products={products} categories={popularCategories} />

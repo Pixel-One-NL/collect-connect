@@ -13,6 +13,8 @@ use App\Models\Faq;
 use App\Models\Part;
 use App\Models\PartCategory;
 use App\Models\Product;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Response;
@@ -30,15 +32,23 @@ class HomeController extends Controller
 
     private const CATEGORY_LIMIT = 4;
 
-    public function __invoke(): Response
+    public function __invoke(Seo $seo): Response
     {
+        $faqs = Faq::query()->published()->where('is_featured', true)->with('category')->orderBy('sort_order')->limit(6)->get()
+            ->map(Placeholders::faq(...))->values()->all();
+
+        $seo->page(
+            title: 'Losse LEGO® onderdelen en minifiguren kopen',
+            description: 'Losse LEGO® onderdelen en minifiguren per stuk, met actuele voorraad. Zoek op onderdeelnummer, kleur of set en bestel precies wat je mist.',
+            path: '/',
+        )->schema(StructuredData::organization(), StructuredData::website(), StructuredData::faq($faqs));
+
         return inertia('index', [
             'trendingProducts' => ProductResource::collection(TrendingProductsQuery::get(self::TRENDING_LIMIT)),
             'popularCategories' => $this->popularCategories(),
             'stats' => fn (): array => $this->stats(),
             'colors' => fn (): array => $this->colors(),
-            'faqs' => fn (): array => Faq::query()->published()->where('is_featured', true)->with('category')->orderBy('sort_order')->limit(6)->get()
-                ->map(Placeholders::faq(...))->values()->all(),
+            'faqs' => $faqs,
             'minifigThemes' => fn (): array => collect(MinifigThemeQuery::available())->whereNull('parent_id')->take(5)->values()->all(),
         ]);
     }

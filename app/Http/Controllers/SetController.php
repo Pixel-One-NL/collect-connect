@@ -15,12 +15,15 @@ use App\Models\Pivots\InventoryPart;
 use App\Models\Product;
 use App\Models\Set;
 use App\Support\ImageUrl;
+use App\Support\ImageVariant;
+use App\Support\Seo;
+use App\Support\StructuredData;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
 class SetController extends Controller
 {
-    public function show(Request $request, Set $set): Response
+    public function show(Request $request, Set $set, Seo $seo): Response
     {
         $set->load('theme');
         $inventory = $set->contentInventory();
@@ -57,6 +60,17 @@ class SetController extends Controller
         });
         $items = $partItems->merge($minifigItems);
         $allParts = InventoryPart::query()->where('inventory_id', $inventoryId);
+
+        $path = route('sets.show', $set, absolute: false);
+        $contents = $set->num_parts > 0 ? "de {$set->num_parts} onderdelen" : 'de onderdelen';
+
+        $seo->page(
+            title: "{$set->name} ({$set->set_num}) onderdelen",
+            description: "Bekijk {$contents} van LEGO® set {$set->set_num} {$set->name}".($set->year ? " uit {$set->year}" : '').' en bestel losse onderdelen en minifiguren die je mist.',
+            path: $path,
+            index: $inventory !== null && $categoryId === null && $colorId === null && $parts->currentPage() === 1 && $minifigs->currentPage() === 1,
+            image: $set->imageUrl(ImageVariant::Large),
+        )->schema(StructuredData::breadcrumbs(['Sets' => route('sets.index', absolute: false), $set->name => $path]));
 
         return inertia('sets/show', [
             'set' => SetResource::make($set),

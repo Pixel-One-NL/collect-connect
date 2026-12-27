@@ -155,4 +155,28 @@ class ProductPageTest extends TestCase
                 ->has('print_variants.data', 1)
                 ->where('print_variants.data.0.id', $printedProduct->id));
     }
+
+    public function test_it_shows_the_manufacturer_and_only_a_configured_safety_warning(): void
+    {
+        $part = Part::factory()->create();
+        $product = Product::factory()->create(['productable_type' => $part->getMorphClass(), 'productable_id' => $part->id, 'stock' => 5]);
+
+        $this->get(route('product.show', $product))->assertInertia(fn (Assert $page) => $page
+            ->where('product_safety.manufacturer.name', 'LEGO System A/S')
+            ->where('product_safety.manufacturer.address', 'Aastvej 1, 7190 Billund, Denemarken')
+            ->where('product_safety.manufacturer.email', 'product.compliance@LEGO.com')
+            ->where('product_safety.warning', null)
+            ->where('shop.returnDays', 14));
+
+        config(['product_safety.warning' => 'Bevat kleine onderdelen.']);
+
+        $this->get(route('product.show', $product))->assertInertia(fn (Assert $page) => $page
+            ->where('product_safety.warning', 'Bevat kleine onderdelen.'));
+    }
+
+    public function test_the_official_eu_guarantee_notice_is_unmodified(): void
+    {
+        $this->assertSame('5b154e76ecd3b38c60f0f3d895336dee8a437f3a2f62a4f827af48d0d2502a7d', hash_file('sha256', public_path('images/eu-wettelijke-garantie-nl.png')));
+        $this->assertSame('697d54b05d73d97888a2321cd6b8a1a5202a0248d3f966c6cd2b71e99ba69ccf', hash_file('sha256', public_path('documents/eu-wettelijke-garantie-nl.pdf')));
+    }
 }

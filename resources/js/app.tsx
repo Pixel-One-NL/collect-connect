@@ -5,22 +5,33 @@ import AppLayout from '@/components/Layout/AppLayout';
 
 import '../css/app.css';
 
+import type { SharedProps } from './types';
+
 type PageModule = {
     default: ComponentType & { layout?: (page: ReactNode) => ReactNode };
 };
 
-const pages = import.meta.glob<PageModule>('./pages/**/*.{jsx,tsx}', { eager: true });
+// One chunk per page. The component showcase is left out of production builds.
+const pages = {
+    ...import.meta.glob<PageModule>(['./pages/**/*.{jsx,tsx}', '!./pages/dev/**']),
+    ...(import.meta.env.DEV ? import.meta.glob<PageModule>('./pages/dev/*.tsx') : {}),
+};
 
 createInertiaApp({
-    resolve: (name) => {
-        const page = pages[`./pages/${name}.tsx`] ?? pages[`./pages/${name}.jsx`];
+    // The server describes most pages itself (App\Support\Seo); its titles already end with the shop name.
+    serverHead: true,
+    title: (title, page) => {
+        const { name } = (page.props as unknown as SharedProps).shop;
 
-        if (!page) {
+        return !title || title.endsWith(name) ? title : `${title} – ${name}`;
+    },
+    resolve: async (name) => {
+        const load = pages[`./pages/${name}.tsx`] ?? pages[`./pages/${name}.jsx`];
+        if (!load) {
             throw new Error(`Inertia page not found: ${name}`);
         }
-
+        const page = await load();
         page.default.layout ??= (children: ReactNode) => <AppLayout>{children}</AppLayout>;
-
-        return page;
+        return page.default;
     },
 });

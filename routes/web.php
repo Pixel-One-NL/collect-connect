@@ -26,6 +26,7 @@ Route::get('/klantenservice', [App\Http\Controllers\SupportController::class, 'i
 Route::post('/klantenservice/bestelling-volgen', [App\Http\Controllers\SupportController::class, 'track'])->middleware('throttle:10,1')->name('support.track');
 Route::get('/kleuren', [App\Http\Controllers\ColorController::class, 'index'])->name('colors.index');
 Route::get('/account', App\Http\Controllers\Account\OverviewController::class)->middleware('auth')->name('account');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/sitemaps/{type}/{page}.xml', [SitemapController::class, 'show'])->whereNumber('page')->name('sitemap.child');
 

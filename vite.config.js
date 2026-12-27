@@ -25,6 +25,16 @@ export default defineConfig(({ command, mode }) => {
             }),
             react(),
         ],
+        build: {
+            rolldownOptions: {
+                output: {
+                    codeSplitting: {
+                        // Rarely changes, so browsers keep it cached between deployments.
+                        groups: [{ name: 'framework', test: /node_modules\/(react|react-dom|scheduler|@inertiajs|es-toolkit|laravel-precognition)\// }],
+                    },
+                },
+            },
+        },
         resolve: {
             alias: {
                 '@': fileURLToPath(new URL('./resources/js', import.meta.url)),

@@ -1,5 +1,3 @@
-import { Head } from '@inertiajs/react';
-
 import Container from '@/components/Container';
 import Blocks, { type CmsBlock } from '@/components/Content/Blocks';
 import PageToc, { type TocEntry } from '@/components/Content/PageToc';
@@ -15,9 +13,6 @@ export default function CmsPage({ page, toc }: { page: Page; toc: TocEntry[] }) 
 
     return (
         <>
-            <Head title={page.meta_title || page.title}>
-                <meta name="description" content={page.meta_description || ''} />
-            </Head>
             <section className="bg-tint">
                 <Container className="pb-8 pt-4">
                     <Breadcrumbs items={[{ label: 'Home', href: home.url() }, { label: page.title }]} />

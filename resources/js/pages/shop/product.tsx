@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 import Container from '@/components/Container';
@@ -6,6 +6,7 @@ import ProductCard from '@/components/Shop/Products/ProductCard';
 import ProductImage from '@/components/Shop/Products/ProductImage';
 import BulkColorTable from '@/components/Shop/Product/BulkColorTable';
 import BuyBox, { defaultQuantity } from '@/components/Shop/Product/BuyBox';
+import ProductSafety, { type ProductSafetyInfo } from '@/components/Shop/Product/ProductSafety';
 import Specs from '@/components/Shop/Product/Specs';
 import StickyBuyBar from '@/components/Shop/Product/StickyBuyBar';
 import SetCard from '@/components/Shop/Sets/SetCard';
@@ -25,6 +26,7 @@ type Props = {
     suggestions: { data: Product[] };
     print_variants: { data: Product[] };
     related_sets: Paginated<LegoSet>;
+    product_safety: ProductSafetyInfo;
 };
 
 /** "Leverbaar in 52 kleuren, waarvan 49 direct op voorraad." */
@@ -40,7 +42,7 @@ function availability(product: Product): string | null {
     return `Leverbaar in ${total} kleuren, waarvan ${inStock} direct op voorraad.`;
 }
 
-export default function ProductPage({ product: { data: product }, suggestions: { data: suggestions }, print_variants, related_sets }: Props) {
+export default function ProductPage({ product: { data: product }, suggestions: { data: suggestions }, print_variants, related_sets, product_safety }: Props) {
     const buyBoxRef = useRef<HTMLDivElement>(null);
     const [quantity, setQuantity] = useState<number | null>(defaultQuantity(product));
     const isPart = product.type === 'part';
@@ -56,7 +58,6 @@ export default function ProductPage({ product: { data: product }, suggestions: {
 
     return (
         <>
-            <Head title={label} />
             <Container className="pb-4 pt-4">
                 <Breadcrumbs
                     items={[
@@ -94,6 +95,7 @@ export default function ProductPage({ product: { data: product }, suggestions: {
                     </div>
                     <BuyBox ref={buyBoxRef} product={product} quantity={quantity} onQuantityChange={setQuantity} />
                     <Specs product={product} setCount={setCount} />
+                    <ProductSafety {...product_safety} />
                 </div>
             </Container>
 

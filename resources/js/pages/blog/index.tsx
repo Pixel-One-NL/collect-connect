@@ -1,5 +1,3 @@
-import { Head } from '@inertiajs/react';
-
 import ArticleCard from '@/components/Blog/ArticleCard';
 import Container from '@/components/Container';
 import { NewsletterForm } from '@/components/Home/NewsletterForm';
@@ -26,7 +24,6 @@ export default function BlogIndex({ articles, categories, activeCategory }: Prop
 
     return (
         <>
-            <Head title={activeName ? `Blog: ${activeName}` : 'Blog'} />
             <section className="bg-tint">
                 <Container className="pb-8 pt-4">
                     <Breadcrumbs items={[{ label: 'Home', href: home.url() }, { label: 'Blog', href: activeName ? blog.index.url() : undefined }, ...(activeName ? [{ label: activeName }] : [])]} />

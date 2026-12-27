@@ -6,7 +6,9 @@ namespace App\Http\Middleware;
 
 use App\Services\CartService;
 use App\Services\NavigationMenu;
+use App\Support\Seo;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -43,6 +45,9 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+
+            // Also on partial reloads, so the canonical URL follows the filters.
+            'head' => Inertia::always(fn (): array => app(Seo::class)->tags()),
 
             'shop' => fn (): array => [
                 'name' => config('shop.name'),

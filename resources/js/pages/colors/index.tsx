@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { useMemo, useState } from 'react';
 
@@ -41,7 +41,6 @@ export default function ColorsIndex({ colors }: { colors: ColorTile[] }) {
 
     return (
         <>
-            <Head title="Kleuren" />
             <section className="bg-tint">
                 <Container className="pb-8 pt-4">
                     <Breadcrumbs items={[{ label: 'Home', href: home.url() }, { label: 'Kleuren' }]} />

@@ -57,7 +57,8 @@ class OrderPaidMail extends Mailable implements ShouldQueueAfterCommit
     /** @return list<Attachment> */
     public function attachments(): array
     {
-        $attachments = [];
+        // Sellers must also provide the EU guarantee notice after the purchase.
+        $attachments = [Attachment::fromPath(public_path('documents/eu-wettelijke-garantie-nl.pdf'))->as('wettelijke-garantie.pdf')->withMime('application/pdf')];
         foreach (['algemene-voorwaarden', 'modelformulier-herroeping'] as $slug) {
             $html = PageDocument::html($slug);
             if ($html !== null) {

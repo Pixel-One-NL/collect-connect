@@ -1,5 +1,3 @@
-import { Head } from '@inertiajs/react';
-
 import ArticleCard from '@/components/Blog/ArticleCard';
 import ArticleCover from '@/components/Blog/ArticleCover';
 import ArticleMeta from '@/components/Blog/ArticleMeta';
@@ -31,11 +29,6 @@ export default function ArticlePage(props: Props) {
 
     return (
         <>
-            <Head title={article.meta_title || article.title}>
-                <meta name="description" content={article.meta_description || article.excerpt || ''} />
-                {article.image && <meta property="og:image" content={article.image} />}
-            </Head>
-
             <Container className="pb-6 pt-4">
                 <Breadcrumbs
                     items={[

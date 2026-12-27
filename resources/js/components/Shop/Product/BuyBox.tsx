@@ -1,7 +1,8 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowUUpLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check';
 import { InfoIcon } from '@phosphor-icons/react/dist/csr/Info';
+import { ShieldCheckIcon } from '@phosphor-icons/react/dist/csr/ShieldCheck';
 import { ShoppingCartIcon } from '@phosphor-icons/react/dist/csr/ShoppingCart';
 import { TruckIcon } from '@phosphor-icons/react/dist/csr/Truck';
 import { forwardRef, type ReactNode } from 'react';
@@ -13,10 +14,14 @@ import StockLabel from '@/components/UI/StockLabel';
 import { useCart } from '@/hooks/useCart';
 import { cn } from '@/lib/cn';
 import { formatCents, formatNumber } from '@/lib/format';
+import pages from '@/routes/pages';
 import type { Product } from '@/types';
 
 import ColorPicker from './ColorPicker';
+import GuaranteeNotice from './GuaranteeNotice';
 import NotifyForm from './NotifyForm';
+
+const linkClasses = 'cursor-pointer text-left underline underline-offset-2 hover:text-primary';
 
 const PRESETS = [10, 25, 50, 100];
 
@@ -28,21 +33,39 @@ export function defaultQuantity(product: Product): number {
 /** Shop promises under the buy button; only the configured ones show. */
 function TrustList() {
     const { shop } = usePage().props;
-    const items: { icon: ReactNode; text: string }[] = [
+    const items: { icon: ReactNode; text: ReactNode }[] = [
         { icon: <CheckIcon size={18} />, text: 'Echte voorraad: wat je ziet, ligt klaar' },
-        { icon: <TruckIcon size={18} />, text: shop.sameDayCutoff ? `Vóór ${shop.sameDayCutoff} besteld, vandaag verzonden` : 'Snel verzonden' },
+        {
+            icon: <TruckIcon size={18} />,
+            text: (
+                <>
+                    {shop.sameDayCutoff && `Vóór ${shop.sameDayCutoff} besteld, vandaag verzonden. `}
+                    <Link href={pages.show('verzending').url} className={linkClasses}>
+                        Verzendkosten en levertijd
+                    </Link>
+                </>
+            ),
+        },
         ...(shop.freeShippingFrom ? [{ icon: <CheckIcon size={18} />, text: `Gratis verzending vanaf ${formatCents(shop.freeShippingFrom)}` }] : []),
-        ...(shop.returnDays ? [{ icon: <ArrowUUpLeftIcon size={18} />, text: `${shop.returnDays} dagen retourrecht` }] : []),
+        {
+            icon: <ArrowUUpLeftIcon size={18} />,
+            text: (
+                <Link href={pages.show('retourneren').url} className={linkClasses}>
+                    {shop.returnDays} dagen bedenktijd en retourneren
+                </Link>
+            ),
+        },
+        { icon: <ShieldCheckIcon size={18} />, text: <GuaranteeNotice className={linkClasses} /> },
     ];
 
     return (
         <ul className="flex flex-col gap-2 border-t border-line pt-4 text-body text-text">
-            {items.map((item) => (
-                <li key={item.text} className="flex items-center gap-2.5">
+            {items.map((item, index) => (
+                <li key={index} className="flex items-center gap-2.5">
                     <span className="flex text-primary" aria-hidden="true">
                         {item.icon}
                     </span>
-                    {item.text}
+                    <span>{item.text}</span>
                 </li>
             ))}
         </ul>

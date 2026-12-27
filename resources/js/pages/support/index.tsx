@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowUUpLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
 import { CreditCardIcon } from '@phosphor-icons/react/dist/csr/CreditCard';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
@@ -45,7 +45,6 @@ export default function Support({ categories }: { categories: FaqCategory[] }) {
 
     return (
         <>
-            <Head title="Klantenservice" />
             <section className="bg-tint">
                 <Container className="flex items-end gap-6 pb-10 pt-4">
                     <div className="min-w-0 flex-1">

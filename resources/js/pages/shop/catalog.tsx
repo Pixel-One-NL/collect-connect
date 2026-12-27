@@ -1,4 +1,4 @@
-import { Head, InfiniteScroll, Link, router } from '@inertiajs/react';
+import { InfiniteScroll, Link, router } from '@inertiajs/react';
 import { FunnelSimpleIcon } from '@phosphor-icons/react/dist/csr/FunnelSimple';
 import { GridFourIcon } from '@phosphor-icons/react/dist/csr/GridFour';
 import { ListIcon } from '@phosphor-icons/react/dist/csr/List';
@@ -102,8 +102,6 @@ export default function Catalog({ title, type, query, total, sorts, filters, act
 
     return (
         <>
-            <Head title={title} />
-
             <section className="bg-tint">
                 <Container className="flex items-end gap-6 pb-8 pt-4">
                     <div className="min-w-0 flex-1">
