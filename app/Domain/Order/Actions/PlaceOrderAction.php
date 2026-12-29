@@ -31,7 +31,7 @@ class PlaceOrderAction
     public function handle(array $data, Collection $cartItems, array $allowedPaymentMethods): Order
     {
         if ($cartItems->isEmpty()) {
-            throw ValidationException::withMessages(['cart' => 'Je winkelwagen is leeg.']);
+            throw ValidationException::withMessages(['cart' => 'Je mandje is leeg.']);
         }
         if (! in_array($data['payment_method'], array_column($allowedPaymentMethods, 'id'), true)) {
             throw ValidationException::withMessages(['payment_method' => 'Betaalmethode niet beschikbaar voor dit land.']);
@@ -45,7 +45,7 @@ class PlaceOrderAction
             foreach ($cartItems as $item) {
                 $product = $products->get($item['id']);
                 if (! $product || ! $product->isPurchasable() || $product->stock < $item['quantity']) {
-                    throw ValidationException::withMessages(['cart' => 'De voorraad is gewijzigd. Controleer je winkelwagen.']);
+                    throw ValidationException::withMessages(['cart' => 'De voorraad is gewijzigd. Controleer je mandje.']);
                 }
                 if ((int) round($item['price'] * 100) !== $product->price) {
                     throw ValidationException::withMessages(['cart' => 'De prijs is gewijzigd. Controleer het overzicht opnieuw.']);

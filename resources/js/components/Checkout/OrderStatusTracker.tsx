@@ -16,7 +16,7 @@ export default function OrderStatusTracker({ order }: { order: Order }) {
                         <span className={cn('h-0.5 flex-1', index === 0 ? 'invisible' : steps[index - 1].done && step.done ? 'bg-success' : 'bg-line')} />
                         <span
                             className={cn(
-                                'flex size-8 shrink-0 items-center justify-center rounded-full text-caption font-bold transition-colors duration-(--duration-base)',
+                                'flex size-8 shrink-0 items-center justify-center rounded-full text-caption font-semibold transition-colors duration-(--duration-base)',
                                 step.done ? 'bg-success text-white' : step.current ? 'bg-primary text-white' : 'bg-line-soft text-muted',
                             )}
                         >

@@ -8,7 +8,7 @@ import OrderStatusTracker from '@/components/Checkout/OrderStatusTracker';
 import Button from '@/components/UI/Button';
 import Card from '@/components/UI/Card';
 import EmptyState from '@/components/UI/EmptyState';
-import { LinkArrow } from '@/components/UI/SectionHeading';
+import { TextLink } from '@/components/UI/SectionHeading';
 import { formatDate } from '@/lib/format';
 import accountRoutes from '@/routes/account';
 import catalog from '@/routes/catalog';
@@ -51,12 +51,12 @@ export default function AccountOverview({ openOrder, recentOrders, defaultAddres
             )}
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                <section aria-labelledby="recent-orders" className="flex flex-col gap-3">
+                <section aria-labelledby="recent-orders" className="flex flex-col gap-4">
                     <div className="flex items-baseline justify-between gap-2">
                         <h2 id="recent-orders" className="text-h3 text-ink">
                             Recente bestellingen
                         </h2>
-                        {orders.length > 0 && <LinkArrow href={accountRoutes.orders.index.url()}>Alle bestellingen</LinkArrow>}
+                        {orders.length > 0 && <TextLink href={accountRoutes.orders.index.url()}>Alle bestellingen</TextLink>}
                     </div>
                     {orders.length > 0 ? (
                         <OrdersTable orders={orders} />
@@ -74,7 +74,7 @@ export default function AccountOverview({ openOrder, recentOrders, defaultAddres
                     )}
                 </section>
 
-                <section aria-labelledby="default-address" className="flex flex-col gap-3">
+                <section aria-labelledby="default-address" className="flex flex-col gap-4">
                     <h2 id="default-address" className="text-h3 text-ink">
                         Standaardadres
                     </h2>
@@ -87,7 +87,7 @@ export default function AccountOverview({ openOrder, recentOrders, defaultAddres
                                 Nog geen adres opgeslagen.
                             </p>
                         )}
-                        <LinkArrow href={accountRoutes.addresses.index.url()}>{defaultAddress ? 'Adressen beheren' : 'Adres toevoegen'}</LinkArrow>
+                        <TextLink href={accountRoutes.addresses.index.url()}>{defaultAddress ? 'Adressen beheren' : 'Adres toevoegen'}</TextLink>
                     </Card>
                 </section>
             </div>

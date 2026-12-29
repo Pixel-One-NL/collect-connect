@@ -21,7 +21,7 @@ export default function Popover({ trigger, title, side = 'bottom', className, ch
             <BasePopover.Portal>
                 <BasePopover.Positioner sideOffset={8} side={side} className="z-50">
                     <BasePopover.Popup
-                        className={cn('max-w-xs origin-(--transform-origin) rounded-lg border border-line bg-surface p-4 text-body text-text shadow-float outline-none', popupMotion, className)}
+                        className={cn('max-w-xs origin-(--transform-origin) rounded-md border border-line bg-surface p-4 text-body text-text shadow-float outline-none', popupMotion, className)}
                     >
                         {title && <BasePopover.Title className="mb-1 text-h4 text-ink">{title}</BasePopover.Title>}
                         <BasePopover.Description render={<div />}>{children}</BasePopover.Description>

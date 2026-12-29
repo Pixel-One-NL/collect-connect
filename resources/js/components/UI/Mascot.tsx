@@ -42,7 +42,7 @@ export default function Mascot({
             decoding="async"
             fetchPriority={priority ? 'high' : undefined}
             onLoad={() => setLoaded(true)}
-            className={cn('h-auto object-contain transition-opacity duration-(--duration-slow)', loaded ? 'opacity-100' : 'opacity-0', className)}
+            className={cn('h-auto object-contain', name === 'raket' && '[mask-image:linear-gradient(black_80%,transparent_98%)]', ' transition-opacity duration-(--duration-slow)', loaded ? 'opacity-100' : 'opacity-0', className)}
         />
     );
 }

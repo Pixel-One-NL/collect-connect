@@ -66,8 +66,8 @@ export default function Select<V extends string = string>({
                     render={
                         <BaseSelect.Trigger
                             className={cn(
-                                'flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-line bg-surface px-3 text-left text-body text-ink',
-                                'transition-[border-color,box-shadow] duration-(--duration-fast) outline-none hover:border-line-strong',
+                                'flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-line-strong bg-surface px-3 text-left text-body text-ink',
+                                'transition-[border-color,box-shadow] duration-(--duration-fast) outline-none hover:border-ink',
                                 'focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 data-popup-open:border-primary data-invalid:border-danger',
                                 'data-disabled:cursor-not-allowed data-disabled:bg-surface-soft data-disabled:text-muted',
                                 size === 'sm' ? 'h-8' : 'h-9',
@@ -85,7 +85,7 @@ export default function Select<V extends string = string>({
                     <BaseSelect.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-50 outline-none">
                         <BaseSelect.Popup
                             className={cn(
-                                'max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-float outline-none',
+                                'max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-float outline-none',
                                 popupMotion,
                             )}
                         >

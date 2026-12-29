@@ -120,7 +120,7 @@ class CartService
             foreach ($items as $item) {
                 $product = $products->get($item['itemable_id']);
                 if ($product === null || ! $product->isPurchasable()) {
-                    $messages[] = 'Een artikel is niet meer beschikbaar en is uit je winkelwagen gehaald.';
+                    $messages[] = 'Een artikel is niet meer beschikbaar en is uit je mandje gehaald.';
 
                     continue;
                 }

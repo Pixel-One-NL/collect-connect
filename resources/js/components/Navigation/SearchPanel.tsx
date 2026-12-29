@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/csr/ArrowUpRight';
 import { CubeIcon } from '@phosphor-icons/react/dist/csr/Cube';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { PackageIcon } from '@phosphor-icons/react/dist/csr/Package';
@@ -8,7 +7,7 @@ import { Fragment, type ReactNode } from 'react';
 
 import Button from '@/components/UI/Button';
 import Mascot from '@/components/UI/Mascot';
-import { Kbd, Skeleton } from '@/components/UI/Primitives';
+import { Skeleton } from '@/components/UI/Primitives';
 import { SwatchDot } from '@/components/UI/Swatch';
 import { cn } from '@/lib/cn';
 import { formatCents, formatNumber } from '@/lib/format';
@@ -45,7 +44,7 @@ function priceAside(hit: ProductHit): ReactNode {
     const from = hit.priceMax !== null && hit.priceMax !== hit.priceMin;
 
     return (
-        <span className="text-body font-bold tabular-nums text-ink">
+        <span className="text-body font-semibold tabular-nums text-ink">
             {from && <small className="mr-1 text-caption font-normal text-muted">vanaf</small>}
             {formatCents(hit.priceMin)}
         </span>
@@ -132,7 +131,7 @@ function Highlight({ text, term }: { text: string; term: string }) {
         <>
             {parts.map((part, index) =>
                 index % 2 === 1 ? (
-                    <mark key={index} className="rounded-[2px] bg-yellow-soft px-px text-inherit shadow-[inset_0_-2px_0_var(--color-yellow)]">
+                    <mark key={index} className="bg-yellow-soft text-inherit">
                         {part}
                     </mark>
                 ) : (
@@ -145,13 +144,13 @@ function Highlight({ text, term }: { text: string; term: string }) {
 
 function OptionRow({ option, id, active, term, onPick, onHover }: { option: SearchOption; id: string; active: boolean; term: string; onPick: (query: string) => void; onHover: () => void }) {
     const classes = cn(
-        'mx-1 grid min-h-12 cursor-pointer grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 rounded-md px-2 py-1 text-ink transition-colors duration-(--duration-fast)',
-        active ? 'bg-tint shadow-[inset_0_0_0_1px_var(--color-tint-line)]' : 'hover:bg-surface-soft',
+        'grid min-h-14 cursor-pointer grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-1.5 text-ink transition-colors duration-(--duration-fast)',
+        active ? 'bg-tint' : 'hover:bg-surface-soft',
     );
     const content = (
         <>
-            <span className="flex size-10 items-center justify-center overflow-hidden rounded-md bg-surface-soft text-muted">
-                {option.image ? <img src={option.image} alt="" loading="lazy" className="max-h-8 max-w-8 mix-blend-multiply" /> : <CubeIcon size={18} aria-hidden="true" />}
+            <span className="flex size-11 items-center justify-center text-muted">
+                {option.image ? <img src={option.image} alt="" loading="lazy" className="max-h-11 max-w-11 mix-blend-multiply" /> : <CubeIcon size={18} aria-hidden="true" />}
             </span>
             <span className="min-w-0">
                 <span className="block truncate text-body font-semibold">
@@ -170,7 +169,7 @@ function OptionRow({ option, id, active, term, onPick, onHover }: { option: Sear
                     {content}
                 </Link>
             ) : (
-                <button type="button" tabIndex={-1} onClick={() => option.pick && onPick(option.pick)} className={cn(classes, 'w-[calc(100%-8px)] grid-cols-[24px_minmax(0,1fr)] text-left')}>
+                <button type="button" tabIndex={-1} onClick={() => option.pick && onPick(option.pick)} className={cn(classes, 'w-full min-h-10! grid-cols-[24px_minmax(0,1fr)] text-left')}>
                     <MagnifyingGlassIcon size={16} className="justify-self-center text-muted" aria-hidden="true" />
                     <span className="truncate text-body">{option.title}</span>
                 </button>
@@ -183,7 +182,7 @@ function SkeletonRows() {
     return (
         <div aria-hidden="true" className="py-1">
             {[0, 1, 2, 3].map((row) => (
-                <div key={row} className="mx-1 grid min-h-12 grid-cols-[40px_1fr_56px] items-center gap-3 px-2 py-1">
+                <div key={row} className="grid min-h-14 grid-cols-[44px_1fr_56px] items-center gap-3 px-4 py-1">
                     <Skeleton className="size-10 rounded-md" />
                     <div className="flex flex-col gap-1.5">
                         <Skeleton className="h-3.5 w-2/3" />
@@ -254,10 +253,10 @@ export default function SearchPanel({ listboxId, optionId, term, hits, options, 
 
                     return (
                         <li key={group.key} role="presentation" className="not-first:mt-1 not-first:border-t not-first:border-line-soft not-first:pt-1">
-                            <div className="flex items-center justify-between px-3 pb-1 pt-2 text-caption font-semibold uppercase tracking-[.4px] text-muted">
+                            <div className="flex items-center justify-between px-4 pb-1 pt-3 text-h4 text-ink">
                                 <span>{group.label}</span>
                                 {more > 0 && (
-                                    <button type="button" tabIndex={-1} onClick={() => onFilter(group.key as SearchFilter)} className="cursor-pointer font-semibold normal-case tracking-normal text-primary hover:underline">
+                                    <button type="button" tabIndex={-1} onClick={() => onFilter(group.key as SearchFilter)} className="cursor-pointer text-primary underline underline-offset-4 hover:text-primary-hover">
                                         Alle {counts[group.key as keyof typeof counts]}
                                     </button>
                                 )}
@@ -280,7 +279,7 @@ export default function SearchPanel({ listboxId, optionId, term, hits, options, 
     return (
         <div className={cn('flex flex-col overflow-hidden bg-surface', className)}>
             {showFilters && (
-                <div role="toolbar" aria-label="Filter resultaten" className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-3 py-2 [scrollbar-width:none]">
+                <div role="toolbar" aria-label="Filter resultaten" className="flex shrink-0 gap-5 overflow-x-auto border-b border-line px-4 [scrollbar-width:none]">
                     {(
                         [
                             ['all', 'Alles', total],
@@ -298,32 +297,20 @@ export default function SearchPanel({ listboxId, optionId, term, hits, options, 
                                 aria-pressed={filter === value}
                                 onClick={() => onFilter(value)}
                                 className={cn(
-                                    'h-7 shrink-0 cursor-pointer rounded-full px-2.5 text-caption font-semibold transition-colors duration-(--duration-fast)',
-                                    filter === value ? 'bg-ink text-white' : 'bg-surface-soft text-text hover:bg-line-soft hover:text-ink',
+                                    'h-10 shrink-0 cursor-pointer border-b-2 text-body font-semibold transition-colors duration-(--duration-fast)',
+                                    filter === value ? 'border-primary text-ink' : 'border-transparent text-text hover:text-ink',
                                 )}
                             >
-                                {label} <span className={filter === value ? 'text-on-dark-muted' : 'text-muted'}>{count}</span>
+                                {label} <span className="font-normal text-muted">{count}</span>
                             </button>
                         ))}
                 </div>
             )}
             <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain transition-opacity duration-(--duration-base)', loading && options.length > 0 && 'opacity-60')}>{body}</div>
             {term !== '' && (
-                <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-surface-soft px-3 py-2 text-caption text-muted">
-                    <span className="hidden items-center gap-1 md:flex">
-                        <Kbd>↑</Kbd>
-                        <Kbd>↓</Kbd>
-                        <span className="mr-2">kiezen</span>
-                        <Kbd>↵</Kbd>
-                        <span className="mr-2">openen</span>
-                        <Kbd>esc</Kbd>
-                        <span>sluiten</span>
-                    </span>
-                    <Link href={allUrl} className="ml-auto inline-flex items-center gap-1 text-body font-semibold text-primary hover:underline">
-                        Alle resultaten voor “{term}”
-                        <ArrowUpRightIcon size={14} aria-hidden="true" />
-                    </Link>
-                </div>
+                <Link href={allUrl} className="shrink-0 border-t border-line px-4 py-3 text-body font-semibold text-primary underline underline-offset-4 hover:bg-surface-soft">
+                    Alle resultaten voor “{term}”
+                </Link>
             )}
         </div>
     );

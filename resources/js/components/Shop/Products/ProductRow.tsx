@@ -38,7 +38,7 @@ export default function ProductRow({ product, defaultQuantity = 1 }: { product: 
             <span className="hidden text-right sm:block">
                 <Price cents={product.price} size="sm" />
             </span>
-            <AddToCartForm productId={product.id} stock={product.stock} purchasable={product.purchasable} name={label} defaultQuantity={defaultQuantity} size="sm" compact />
+            <AddToCartForm productId={product.id} stock={product.stock} purchasable={product.purchasable} name={label} defaultQuantity={defaultQuantity} size="sm" />
         </li>
     );
 }

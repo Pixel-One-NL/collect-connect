@@ -10,7 +10,7 @@ import type { Product } from '@/types';
 import AddToCartForm from './AddToCartForm';
 import ProductImage from './ProductImage';
 
-/** Grid card: photo, number + colour count, name, colour, price over stock, and quick add. */
+/** One compartment of a product grid (see the `compartments` utility): photo, number, name, colour, price, stock and quick add. */
 export default function ProductCard({
     product,
     defaultQuantity = 1,
@@ -28,48 +28,39 @@ export default function ProductCard({
     return (
         <article
             style={style}
-            className={cn(
-                'group relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-card',
-                'transition-[box-shadow,transform,border-color] duration-(--duration-base) hover:-translate-y-0.5 hover:border-tint-line hover:shadow-raised',
-                className,
-            )}
+            className={cn('group relative flex min-w-0 flex-col border border-line bg-surface p-3 transition-colors duration-(--duration-fast) hover:z-10 hover:border-primary sm:p-4', className)}
         >
-            <div className="flex h-32 items-center justify-center border-b border-line-soft p-3 sm:h-40 sm:p-4">
-                <ProductImage src={product.image} alt={label} type={product.type} className="size-full group-hover:scale-[1.02]" />
-            </div>
-            <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
-                <div className="flex min-h-4 items-center justify-between gap-2 text-caption text-muted">
-                    <span className="truncate">{product.lego_number}</span>
-                    {colorCount > 1 && <span className="shrink-0">{colorCount} kleuren</span>}
-                </div>
-                <h3 className="line-clamp-2 min-h-10 text-body font-semibold text-ink">
-                    <Link href={product.url} className="after:absolute after:inset-0 after:content-[''] hover:text-primary focus-visible:outline-none">
-                        {product.title}
-                    </Link>
-                </h3>
-                <p className="flex min-h-5 items-center gap-2 truncate text-body text-text">
-                    {product.color && (
-                        <>
-                            <SwatchDot color={product.color} />
-                            <span className="truncate">{product.color.name}</span>
-                        </>
-                    )}
+            <ProductImage src={product.image} alt={label} type={product.type} className="h-32 w-full sm:h-44" />
+            <p className="mt-3 flex justify-between gap-2 text-caption text-muted">
+                <span className="truncate">{product.lego_number}</span>
+                {colorCount > 1 && <span className="shrink-0">{colorCount} kleuren</span>}
+            </p>
+            <h3 className="mt-1 line-clamp-2 text-body font-semibold text-ink">
+                <Link
+                    href={product.url}
+                    className="after:absolute after:inset-0 after:content-[''] group-hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
+                >
+                    {product.title}
+                </Link>
+            </h3>
+            {product.color && (
+                <p className="mt-0.5 flex items-center gap-1.5 text-body text-text">
+                    <SwatchDot color={product.color} />
+                    <span className="truncate">{product.color.name}</span>
                 </p>
-                <div className="mt-auto flex flex-col items-start gap-0.5 border-t border-line-soft pt-3">
-                    <Price cents={product.price} size="card" />
-                    <StockLabel stock={product.stock} />
-                </div>
-                <AddToCartForm
-                    productId={product.id}
-                    stock={product.stock}
-                    purchasable={product.purchasable}
-                    name={label}
-                    defaultQuantity={defaultQuantity}
-                    size="sm"
-                    className="relative z-10 mt-1.5"
-                    fieldClassName="max-sm:hidden"
-                />
+            )}
+            <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-3">
+                <Price cents={product.price} size="card" />
+                <StockLabel stock={product.stock} />
             </div>
+            <AddToCartForm
+                productId={product.id}
+                stock={product.stock}
+                purchasable={product.purchasable}
+                name={label}
+                defaultQuantity={defaultQuantity}
+                className="relative z-10 mt-2"
+            />
         </article>
     );
 }

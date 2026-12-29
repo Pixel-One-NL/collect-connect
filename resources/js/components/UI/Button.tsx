@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'ghost' | 'dark' | 'danger' | 'link';
+export type ButtonVariant = 'primary' | 'outline' | 'success' | 'secondary' | 'quiet' | 'ghost' | 'dark' | 'danger' | 'link';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 type CommonProps = {
@@ -26,13 +26,15 @@ export type ButtonProps = AsButton | AsAnchor | AsLink;
 
 const base =
     'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold select-none cursor-pointer ' +
-    'transition-[background-color,border-color,color,box-shadow,transform] duration-(--duration-fast) active:scale-[0.98] ' +
+    'transition-[background-color,border-color,color] duration-(--duration-fast) ' +
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ' +
     'disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 
 const variants: Record<ButtonVariant, string> = {
     primary: 'bg-primary text-white hover:bg-primary-hover',
-    secondary: 'border border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-soft',
+    outline: 'border border-primary bg-surface text-primary hover:bg-primary hover:text-white',
+    success: 'bg-success text-white',
+    secondary: 'border border-line-strong bg-surface text-ink hover:border-ink',
     quiet: 'text-ink hover:bg-surface-soft',
     ghost: 'text-ink hover:bg-surface-soft',
     dark: 'bg-ink text-white hover:bg-ink-raised',

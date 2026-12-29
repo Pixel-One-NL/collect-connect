@@ -27,7 +27,7 @@ export default function Menu({ trigger, items, align = 'end' }: MenuProps) {
             <BaseMenu.Trigger render={trigger} />
             <BaseMenu.Portal>
                 <BaseMenu.Positioner sideOffset={6} align={align} className="z-50 outline-none">
-                    <BaseMenu.Popup className={cn('min-w-52 origin-(--transform-origin) rounded-lg border border-line bg-surface p-1 shadow-float outline-none', popupMotion)}>
+                    <BaseMenu.Popup className={cn('min-w-52 origin-(--transform-origin) rounded-md border border-line bg-surface p-1 shadow-float outline-none', popupMotion)}>
                         {items.map((entry, index) => {
                             if (entry.type === 'separator') {
                                 return <BaseMenu.Separator key={index} className="my-1 h-px bg-line" />;

@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+
 import Button from '@/components/UI/Button';
 import Drawer from '@/components/UI/Drawer';
 import EmptyState from '@/components/UI/EmptyState';
@@ -7,9 +9,9 @@ import checkout from '@/routes/checkout';
 
 import CartLines from './CartLines';
 import ShippingMeter from './ShippingMeter';
-import { CartActions, CartFilterBar, useCartUi } from './';
+import { CartFilterBar, useCartUi } from './';
 
-/** Right-hand cart drawer with the same tools as the cart page. */
+/** Right-hand cart drawer. Selecting and clearing lines happens on the cart page. */
 export default function CartDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
     const ui = useCartUi();
     const close = () => onOpenChange(false);
@@ -20,34 +22,22 @@ export default function CartDrawer({ open, onOpenChange }: { open: boolean; onOp
             open={open}
             onOpenChange={onOpenChange}
             side="right"
-            title={
-                <span className="flex items-baseline gap-2">
-                    Mandje
-                    {!empty && (
-                        <span className="text-body font-medium text-muted">
-                            {ui.items.length} {ui.items.length === 1 ? 'onderdeel' : 'onderdelen'} · {ui.pieces} stuks
-                        </span>
-                    )}
-                </span>
-            }
-            headerActions={!empty && <CartActions ui={ui} />}
-            bodyClassName="px-4"
+            title="Je mandje"
+            bodyClassName="px-5"
             footer={
                 !empty && (
-                    <div className="flex flex-col gap-3">
-                        <div className="flex items-baseline justify-between text-body">
-                            <span className="text-text">Subtotaal</span>
-                            <span className="text-h4 tabular-nums text-ink">{formatEuros(ui.total)}</span>
-                        </div>
-                        <p className="text-caption text-muted">Verzendkosten zie je bij het afrekenen.</p>
-                        <div className="grid grid-cols-2 gap-2">
-                            <Button as="link" href={cart.show().url} variant="secondary" size="lg" onClick={close}>
-                                Naar mandje
-                            </Button>
-                            <Button as="link" href={checkout.show().url} size="lg" onClick={close}>
-                                Bestellen
-                            </Button>
-                        </div>
+                    <div className="px-1 pb-1">
+                        <p className="flex items-baseline justify-between text-h3 text-ink">
+                            Subtotaal
+                            <span className="tabular-nums">{formatEuros(ui.total)}</span>
+                        </p>
+                        <p className="mt-0.5 text-body text-text">Verzendkosten zie je bij het afrekenen.</p>
+                        <Button as="link" href={checkout.show().url} size="lg" onClick={close} className="mt-4 w-full">
+                            Bestellen
+                        </Button>
+                        <Link href={cart.show().url} onClick={close} className="mt-3 block text-center text-body font-semibold text-primary underline underline-offset-4 hover:text-primary-hover">
+                            Naar mandje
+                        </Link>
                     </div>
                 )
             }
@@ -63,9 +53,12 @@ export default function CartDrawer({ open, onOpenChange }: { open: boolean; onOp
                     />
                 </div>
             ) : (
-                <div className="flex flex-col gap-3 py-3">
+                <div className="flex flex-col gap-3 py-4">
+                    <p className="text-body text-text">
+                        {ui.items.length} {ui.items.length === 1 ? 'onderdeel' : 'verschillende onderdelen'}, {ui.pieces} {ui.pieces === 1 ? 'stuk' : 'stuks'}
+                    </p>
                     <ShippingMeter subtotalEuros={ui.total} />
-                    {ui.items.length > 4 && <CartFilterBar ui={ui} />}
+                    {ui.items.length > 8 && <CartFilterBar ui={ui} />}
                     <CartLines ui={ui} compact />
                 </div>
             )}

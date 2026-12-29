@@ -40,6 +40,7 @@ class ProductResource extends JsonResource
                 ? $productable->partCategory?->name
                 : null,
             'category_link' => $this->categoryLink(),
+            'category_group' => $this->categoryGroup(),
             'color' => $this->shouldShowColor()
                 ? ColorResource::make($this->color)
                 : null,
@@ -57,6 +58,22 @@ class ProductResource extends JsonResource
                 ])
                 : [],
         ];
+    }
+
+    /**
+     * Menu group of the part's category, only where the page loaded it (product page).
+     *
+     * @return array{label: string, url: string, color: string|null}|null
+     */
+    protected function categoryGroup(): ?array
+    {
+        $category = $this->productable instanceof Part ? $this->productable->partCategory : null;
+
+        if ($category === null || ! $category->relationLoaded('group') || $category->group === null) {
+            return null;
+        }
+
+        return ['label' => $category->group->name, 'url' => $category->group->url(), 'color' => $category->group->color];
     }
 
     /**

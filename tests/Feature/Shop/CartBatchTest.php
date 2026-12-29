@@ -24,7 +24,7 @@ class CartBatchTest extends TestCase
         $this->post(route('cart.items.store-many'), ['items' => [
             ['product_id' => $red->id, 'quantity' => 20],
             ['product_id' => $blue->id, 'quantity' => 8],
-        ]])->assertRedirect()->assertInertiaFlash('toast.title', 'Toegevoegd aan je winkelwagen')->assertInertiaFlash('toast.message', '25 stuks in 2 kleuren');
+        ]])->assertRedirect()->assertInertiaFlash('toast.title', 'Toegevoegd aan je mandje')->assertInertiaFlash('toast.message', '25 stuks in 2 kleuren');
 
         $quantities = app(CartService::class)->getItems()->pluck('quantity', 'id');
         $this->assertSame(20, $quantities[$red->id]);
@@ -51,7 +51,8 @@ class CartBatchTest extends TestCase
 
         $this->post(route('cart.items.store-many'), ['items' => [['product_id' => $soldOut->id, 'quantity' => 1]]])
             ->assertRedirect()
-            ->assertInertiaFlash('toast.type', 'error');
+            ->assertInertiaFlash('toast.type', 'error')
+            ->assertInertiaFlash('toast.place', 'cart');
 
         $this->assertCount(0, app(CartService::class)->getItems());
     }

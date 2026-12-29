@@ -37,7 +37,7 @@ export default function AlertDialog({
             <BaseAlertDialog.Portal>
                 <BaseAlertDialog.Backdrop className={backdropClasses} />
                 <BaseAlertDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <BaseAlertDialog.Popup className={cn('w-full max-w-sm rounded-xl bg-surface p-5 shadow-float outline-none', dialogMotion)}>
+                    <BaseAlertDialog.Popup className={cn('w-full max-w-sm rounded-md bg-surface p-5 shadow-float outline-none', dialogMotion)}>
                         <BaseAlertDialog.Title className="text-h3 text-ink">{title}</BaseAlertDialog.Title>
                         <BaseAlertDialog.Description className="mt-2 text-body text-text">{description}</BaseAlertDialog.Description>
                         <div className="mt-5 flex justify-end gap-2">

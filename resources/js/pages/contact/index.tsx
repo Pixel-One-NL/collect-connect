@@ -2,9 +2,9 @@ import { Link, useForm, usePage } from '@inertiajs/react';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
 import { useState } from 'react';
 
+import PageHeader from '@/components/Layout/PageHeader';
 import Container from '@/components/Container';
 import ContactOptions from '@/components/Content/ContactOptions';
-import Breadcrumbs from '@/components/UI/Breadcrumbs';
 import Button from '@/components/UI/Button';
 import Card from '@/components/UI/Card';
 import Checkbox from '@/components/UI/Checkbox';
@@ -32,24 +32,24 @@ export default function Contact({ subjects, subject, prefill }: Props) {
 
     return (
         <>
-            <section className="bg-tint">
-                <Container className="pb-8 pt-4">
-                    <Breadcrumbs items={[{ label: 'Home', href: home.url() }, { label: 'Klantenservice', href: support.index.url() }, { label: 'Contact' }]} />
-                    <h1 className="mt-4 text-h1 text-ink max-sm:text-h2">Neem contact op</h1>
-                    <p className="mt-2 max-w-2xl text-body-lg text-text">
+            <PageHeader
+                breadcrumbs={[{ label: 'Home', href: home.url() }, { label: 'Klantenservice', href: support.index.url() }, { label: 'Contact' }]}
+                title="Neem contact op"
+                lead={
+                    <>
                         Misschien staat je antwoord al bij de{' '}
                         <Link href={support.index.url()} className="font-semibold text-primary hover:underline">
                             veelgestelde vragen
                         </Link>
                         . Anders helpen we je graag via het formulier.
-                    </p>
-                </Container>
-            </section>
+                    </>
+                }
+            />
 
             <Container className="grid gap-8 py-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Card padded className="p-6 sm:p-8">
                     {sent ? (
-                        <div role="status" className="flex animate-rise-in flex-col items-start gap-3">
+                        <div role="status" className="flex animate-rise-in flex-col items-start gap-4">
                             <CheckCircleIcon size={40} weight="fill" className="text-success" aria-hidden="true" />
                             <h2 className="text-h2 text-ink">Bedankt voor je bericht</h2>
                             <p className="text-body-lg text-text">We reageren meestal binnen één werkdag op {form.data.email}.</p>

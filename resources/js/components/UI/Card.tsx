@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 
 export type CardProps<T extends ElementType = 'div'> = {
     as?: T;
-    /** Raise on hover (for cards that are links). */
+    /** Blue border on hover (for cards that are links). */
     interactive?: boolean;
     padded?: boolean;
     className?: string;
@@ -18,8 +18,8 @@ export default function Card<T extends ElementType = 'div'>({ as, interactive = 
     return (
         <Component
             className={cn(
-                'rounded-lg border border-line bg-surface shadow-card',
-                interactive && 'transition-[box-shadow,transform,border-color] duration-(--duration-base) hover:-translate-y-0.5 hover:border-tint-line hover:shadow-raised',
+                'rounded-md border border-line bg-surface',
+                interactive && 'transition-colors duration-(--duration-fast) hover:border-primary',
                 padded && 'p-4 sm:p-6',
                 className,
             )}

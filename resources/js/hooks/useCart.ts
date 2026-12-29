@@ -34,11 +34,11 @@ export function useCart() {
                 onError: (errors) => {
                     const message = Object.values(errors).join(' ');
                     setError(message);
-                    toast({ type: 'error', title: 'Niet toegevoegd', message });
+                    toast({ type: 'error', title: 'Niet toegevoegd', message, place: 'cart' });
                 },
                 onHttpException: (response) => {
                     if (response.status === 429) {
-                        toast({ type: 'error', title: 'Even geduld', message: 'Je voegt te snel producten toe. Probeer het zo opnieuw.' });
+                        toast({ type: 'error', title: 'Even geduld', message: 'Je voegt te snel producten toe. Probeer het zo opnieuw.', place: 'cart' });
                         return false;
                     }
                 },

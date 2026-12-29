@@ -59,6 +59,7 @@ export function useCartUi() {
                         title: 'Verwijderd',
                         message: `${item.name}${item.color ? ` · ${item.color}` : ''}`,
                         onAction: { label: 'Ongedaan maken', run: () => cart.addItem(item.id, item.quantity) },
+                        place: 'cart',
                     }),
             });
         },

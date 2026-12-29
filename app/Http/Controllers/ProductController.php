@@ -27,7 +27,7 @@ class ProductController extends Controller
         $suggestions = collect();
 
         if ($product->productable instanceof Part) {
-            $product->productable->load(['elements', 'bricklinkSiblings.elements']);
+            $product->productable->load(['elements', 'bricklinkSiblings.elements', 'partCategory.group']);
 
             $bricklinkId = str($product->productable->bricklink_id)
                 ->replaceMatches('/[a-zA-Z].*/', '')
@@ -60,7 +60,7 @@ class ProductController extends Controller
 
         $relatedSets = Set::query()->whereHas('latestInventory', function ($inventory) use ($product): void {
             if ($product->productable instanceof Part) {
-                $inventory->whereHas('parts', fn ($parts) => $parts->where('parts.id', $product->productable_id)->where('inventory_parts.color_id', $product->color_id));
+                $inventory->whereHas('parts', fn ($parts) => $parts->where('parts.id', $product->productable_id)->where('inventory_parts.color_id', $product->color_id)->where('inventory_parts.is_spare', false));
             } else {
                 $inventory->whereHas('minifigs', fn ($minifigs) => $minifigs->where('minifigs.id', $product->productable_id));
             }
@@ -109,6 +109,7 @@ class ProductController extends Controller
             StructuredData::product($product, $name, $path, $data['image'], $description),
             StructuredData::breadcrumbs([
                 ...($isPart ? ['Onderdelen' => route('catalog.parts', absolute: false)] : []),
+                ...(($data['category_group'] ?? null) === null ? [] : [$data['category_group']['label'] => $data['category_group']['url']]),
                 ...($data['category_link'] === null ? [] : [$data['category_link']['label'] => $data['category_link']['url']]),
                 $name => $path,
             ]),

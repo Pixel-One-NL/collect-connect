@@ -24,8 +24,9 @@ class CartFlashMessageTest extends TestCase
             ->post(route('cart.items.store'), ['product_id' => $product->id, 'quantity' => 2])
             ->assertRedirect(route('product.show', $product))
             ->assertSessionHas(SessionKey::FLASH_DATA.'.toast', fn (array $toast): bool => $toast['type'] === 'success'
-                && $toast['title'] === 'Toegevoegd aan je winkelwagen'
+                && $toast['title'] === 'Toegevoegd aan je mandje'
                 && $toast['message'] === 'Brick 2x4 Rood'
+                && $toast['place'] === 'cart'
                 && $toast['action']['href'] === route('cart.show', absolute: false));
 
         $this->assertSame(2, app(CartService::class)->getItems()->firstOrFail()['quantity']);
@@ -37,7 +38,8 @@ class CartFlashMessageTest extends TestCase
 
         $this->post(route('cart.items.store'), ['product_id' => $product->id, 'quantity' => 1])
             ->assertRedirect()
-            ->assertSessionHas(SessionKey::FLASH_DATA.'.toast.type', 'error');
+            ->assertSessionHas(SessionKey::FLASH_DATA.'.toast.type', 'error')
+            ->assertSessionHas(SessionKey::FLASH_DATA.'.toast.place', 'cart');
 
         $this->assertCount(0, app(CartService::class)->getItems());
     }

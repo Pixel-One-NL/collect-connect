@@ -16,8 +16,8 @@ export default function AuthCard({ title, lead, footer, children }: { title: str
             <div className="bg-tint">
                 <Container className="flex items-center justify-center gap-12 py-12 lg:py-16">
                     <Card padded className="w-full max-w-md animate-rise-in p-6 sm:p-8">
-                        <h1 className="text-h2 text-ink">{title}</h1>
-                        {lead && <p className="mt-1 text-body text-text">{lead}</p>}
+                        <h1 className="text-h1 text-ink">{title}</h1>
+                        {lead && <p className="mt-2 text-body text-text">{lead}</p>}
                         {flash.status && (
                             <Alert tone="success" className="mt-4">
                                 {flash.status}

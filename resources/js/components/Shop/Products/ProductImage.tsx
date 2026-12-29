@@ -12,7 +12,7 @@ export default function ProductImage({ src, alt, type = 'part', className }: { s
     if (!src || failed) {
         const Icon = type === 'minifig' ? UserIcon : CubeIcon;
         return (
-            <span className={cn('flex items-center justify-center bg-surface-soft text-line-strong', className)} aria-hidden="true">
+            <span className={cn('flex items-center justify-center rounded-md bg-surface-soft text-line-strong', className)} aria-hidden="true">
                 <Icon size={32} />
             </span>
         );

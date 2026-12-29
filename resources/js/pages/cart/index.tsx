@@ -36,9 +36,9 @@ export default function CartPage({ messages, cross_sell }: Props) {
 
                 <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h1 className="text-h1 text-ink max-sm:text-h2">Je mandje</h1>
+                        <h1 className="text-h1 text-ink">Je mandje</h1>
                         {!empty && (
-                            <p className="mt-1 text-body text-text">
+                            <p className="mt-2 text-body text-text">
                                 {ui.items.length} {ui.items.length === 1 ? 'onderdeel' : 'onderdelen'} · {ui.pieces} stuks
                             </p>
                         )}
@@ -73,12 +73,12 @@ export default function CartPage({ messages, cross_sell }: Props) {
                                 <CartFilterBar ui={ui} />
                                 <CartActions ui={ui} />
                             </div>
-                            <div className="rounded-lg border border-line bg-surface px-4">
+                            <div className="rounded-md border border-line bg-surface px-4">
                                 <CartLines ui={ui} />
                             </div>
                         </section>
 
-                        <aside aria-label="Overzicht" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 shadow-raised lg:sticky lg:top-40">
+                        <aside aria-label="Overzicht" className="flex flex-col gap-4 rounded-md border border-line bg-surface p-5 lg:sticky lg:top-40">
                             <h2 className="text-h3 text-ink">Overzicht</h2>
                             <dl className="flex flex-col gap-2 text-body">
                                 <div className="flex justify-between">
@@ -109,9 +109,9 @@ export default function CartPage({ messages, cross_sell }: Props) {
                 )}
 
                 {cross_sell && cross_sell.data.length > 0 && (
-                    <section className="mt-12 border-t border-line pt-10">
+                    <section className="mt-14 border-t border-line pt-10">
                         <SectionHeading title="Nog iets vergeten?" lead="Veel besteld, direct leverbaar." />
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        <div className="compartments grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
                             {cross_sell.data.map((product) => (
                                 <ProductCard key={product.id} product={product} />
                             ))}

@@ -33,7 +33,7 @@ export function OrderStatusTag({ order }: { order: Order }) {
 /** Orders as a table on desktop and stacked rows on mobile. */
 export default function OrdersTable({ orders }: { orders: Order[] }) {
     return (
-        <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
+        <div className="overflow-hidden rounded-md border border-line bg-surface">
             <table className="w-full text-left text-body">
                 <thead className="hidden bg-surface-soft text-caption font-semibold text-muted sm:table-header-group">
                     <tr>

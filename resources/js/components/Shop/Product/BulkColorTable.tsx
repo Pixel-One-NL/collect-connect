@@ -66,7 +66,7 @@ export default function BulkColorTable({ product }: { product: Product }) {
                 <p className="text-body text-muted">{rows.length} kleuren</p>
             </div>
 
-            <div className="mt-4 overflow-x-auto rounded-lg border border-line">
+            <div className="mt-4 overflow-x-auto rounded-md border border-line">
                 <table className="w-full text-left text-body">
                     <thead className="bg-surface-soft text-caption font-semibold text-muted">
                         <tr>

@@ -31,7 +31,8 @@ class CartManagementTest extends TestCase
 
         $this->delete(route('cart.items.destroy-many'), ['ids' => [$a->id, $c->id, $notInCart->id]])
             ->assertRedirect()
-            ->assertInertiaFlash('toast.message', '2 onderdelen verwijderd uit je mandje.');
+            ->assertInertiaFlash('toast.message', '2 onderdelen verwijderd uit je mandje.')
+            ->assertInertiaFlash('toast.place', 'cart');
 
         $this->assertSame([$b->id], app(CartService::class)->getItems()->pluck('id')->all());
     }
@@ -45,7 +46,7 @@ class CartManagementTest extends TestCase
     {
         app(CartService::class)->addItem($this->product(), 3);
 
-        $this->delete(route('cart.clear'))->assertRedirect();
+        $this->delete(route('cart.clear'))->assertRedirect()->assertInertiaFlash('toast.place', 'cart');
 
         $this->assertCount(0, app(CartService::class)->getItems());
     }

@@ -35,6 +35,8 @@ export type Product = {
     type: 'part' | 'minifig';
     category: string | null;
     category_link: { label: string; url: string } | null;
+    /** Menu group above the category; only filled on the product page. */
+    category_group: { label: string; url: string; color: string | null } | null;
     color: Color | null;
     url: string;
     attributes: ProductAttribute[];
@@ -63,6 +65,22 @@ export type LegoSet = {
     num_parts: number | null;
     image: string | null;
     url: string;
+};
+
+/** One part or minifigure in a set, from App\Http\Controllers\SetController. */
+export type SetItem = {
+    /** Product id; null when we do not carry the item. */
+    id: number | null;
+    title: string;
+    lego_number: string | null;
+    image: string | null;
+    stock: number;
+    /** Price in cents. */
+    price: number | null;
+    url: string | null;
+    color: { name: string; hex: string } | null;
+    quantity_in_set: number;
+    type: 'part' | 'minifig';
 };
 
 export type OrderItem = {

@@ -90,7 +90,7 @@ const BuyBox = forwardRef<HTMLDivElement, BuyBoxProps>(function BuyBox({ product
     const presets = PRESETS.filter((preset) => preset <= product.stock);
 
     return (
-        <div ref={ref} className="flex flex-col gap-4 rounded-xl border-line sm:border sm:p-5">
+        <div ref={ref} className="flex flex-col gap-4 rounded-md border-line sm:border sm:p-5">
             {hasColors && <ColorPicker product={product} />}
 
             <div className={cn('flex flex-wrap items-end justify-between gap-3', hasColors && 'border-t border-line pt-4')}>

@@ -145,6 +145,15 @@ class CatalogFiltersTest extends TestCase
         }
     }
 
+    public function test_a_search_keeps_its_mode_when_filters_are_added(): void
+    {
+        $this->get(route('catalog.search', ['q' => '3024', 'mode' => 'nummer']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('active.mode', 'nummer'));
+
+        $this->get(route('catalog.search', ['q' => 'plate']))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('active.mode', null));
+    }
+
     public function test_a_category_group_filters_on_all_its_categories(): void
     {
         $group = PartCategoryGroup::factory()->create(['name' => 'Basisstenen', 'slug' => 'basisstenen']);

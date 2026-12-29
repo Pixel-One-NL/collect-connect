@@ -67,7 +67,7 @@ function splitName(name?: string | null): { first: string; last: string } {
 function StepHeading({ number, title }: { number: number; title: string }) {
     return (
         <span className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-ink text-caption font-bold text-white">
+            <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-ink text-caption font-semibold text-white">
                 {number}
             </span>
             {title}
@@ -189,7 +189,7 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
             <Head title="Afrekenen" />
             <Container className="max-w-6xl pb-16 pt-6">
                 <StepNav steps={CHECKOUT_STEPS} current={1} className="mb-6" />
-                <h1 className="mb-6 text-h1 text-ink max-sm:text-h2">Afrekenen</h1>
+                <h1 className="mb-6 text-h1 text-ink">Afrekenen</h1>
 
                 <form onSubmit={submit} noValidate className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
                     <div className="flex flex-col gap-6">
@@ -201,7 +201,7 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
                             </div>
                         )}
 
-                        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+                        <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
                             <Fieldset legend={<StepHeading number={1} title="Je gegevens" />}>
                                 {!user && <div className="-mt-2">{<LoginDialog />}</div>}
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -222,7 +222,7 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
                             </Fieldset>
                         </section>
 
-                        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+                        <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
                             <Fieldset legend={<StepHeading number={2} title="Bezorgadres" />}>
                                 {addresses.length > 0 && (
                                     <Select
@@ -264,7 +264,7 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
                                     trigger={(open) => <span className="text-body font-semibold text-primary">{open ? 'Factuuradres is gelijk aan bezorgadres' : 'Factuuradres is anders'}</span>}
                                     panelClassName="pt-4"
                                 >
-                                    <Fieldset legend="Factuuradres" className="rounded-lg bg-surface-soft p-4">
+                                    <Fieldset legend="Factuuradres" className="rounded-md bg-surface-soft p-4">
                                         <div className="grid gap-4 sm:grid-cols-2">
                                             <Input label="Naam" autoComplete="billing name" {...billing('name')} />
                                             <Input label="Bedrijfsnaam" optional autoComplete="billing organization" {...billing('company')} />
@@ -290,7 +290,7 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
                             </Fieldset>
                         </section>
 
-                        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+                        <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
                             <Fieldset legend={<StepHeading number={3} title="Verzending" />}>
                                 {shippingError ? (
                                     <Alert tone="warning">{shippingError}</Alert>
@@ -318,7 +318,7 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
                             </Fieldset>
                         </section>
 
-                        <section className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+                        <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
                             <Fieldset legend={<StepHeading number={4} title="Betalen" />}>
                                 <RadioGroup value={form.data.payment_method} onValueChange={(id) => form.setData('payment_method', id)} aria-label="Betaalmethode" className="grid gap-2 sm:grid-cols-2">
                                     {paymentMethods.map((method) => (
@@ -385,7 +385,7 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
                     <aside aria-label="Je bestelling" className="lg:sticky lg:top-6">
                         <Collapsible
                             defaultOpen
-                            className="rounded-xl border border-line bg-surface p-5 shadow-raised"
+                            className="rounded-md border border-line bg-surface p-5"
                             triggerClassName="flex w-full items-baseline justify-between text-left"
                             trigger={(open) => (
                                 <>
@@ -401,7 +401,7 @@ export default function CheckoutPage({ checkoutToken, addresses, countries, ship
                                             <ProductImage src={item.image} alt="" className="size-full p-0.5" />
                                         </span>
                                         <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-body font-medium text-ink">{item.name}</span>
+                                            <span className="block truncate text-body font-semibold text-ink">{item.name}</span>
                                             <span className="text-caption text-muted">
                                                 {item.color ? `${item.color} · ` : ''}
                                                 {item.quantity} × {formatEuros(item.price)}

@@ -136,7 +136,7 @@ export default function Profile({ profile, preferences, pendingStockNotification
                     <h2 id="preferences-title" className="text-h3 text-ink">
                         Mailvoorkeuren
                     </h2>
-                    <p className="text-body text-muted">Wijzigingen worden direct opgeslagen.</p>
+                    <p className="mt-1 text-body text-muted">Wijzigingen worden direct opgeslagen.</p>
                 </div>
                 <PreferenceSwitches initial={preferences} pending={pendingStockNotifications} />
             </Card>

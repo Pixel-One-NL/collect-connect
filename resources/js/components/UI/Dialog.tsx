@@ -34,7 +34,7 @@ export default function Dialog({ open, onOpenChange, trigger, title, description
                 <BaseDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <BaseDialog.Popup
                         className={cn(
-                            'flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-xl bg-surface shadow-float outline-none',
+                            'flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-md bg-surface shadow-float outline-none',
                             widths[size],
                             dialogMotion,
                             className,

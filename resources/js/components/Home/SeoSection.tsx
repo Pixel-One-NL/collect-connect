@@ -19,20 +19,17 @@ const BLOCKS = [
     },
 ];
 
-/** Descriptive copy for search engines and new visitors, lined up under the FAQ list. */
+/** Descriptive copy for search engines and new visitors. */
 export default function SeoSection() {
     return (
         <section aria-label="Over Collect2Connect" className="pb-14">
-            <Container className="grid gap-x-16 lg:grid-cols-[1fr_2fr]">
-                <div className="hidden lg:block" />
-                <div className="grid gap-x-10 gap-y-6 border-t border-line pt-10 sm:grid-cols-2">
-                    {BLOCKS.map((block) => (
-                        <div key={block.title}>
-                            <h2 className="mb-2 text-h4 text-ink">{block.title}</h2>
-                            <p className="text-body text-muted">{block.body}</p>
-                        </div>
-                    ))}
-                </div>
+            <Container className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+                {BLOCKS.map((block) => (
+                    <div key={block.title}>
+                        <h2 className="mb-1 text-h4 text-ink">{block.title}</h2>
+                        <p className="text-body text-muted">{block.body}</p>
+                    </div>
+                ))}
             </Container>
         </section>
     );

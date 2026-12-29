@@ -106,7 +106,7 @@ class CheckoutController extends Controller
             return redirect()->route('cart.show');
         }
         if ($messages !== [] || (session()->has('checkout.review') && session('checkout.review') !== $this->fingerprint($items))) {
-            return redirect()->route('checkout.show')->withErrors(['cart' => 'Je winkelwagen of prijzen zijn gewijzigd. Controleer het overzicht en bevestig opnieuw.']);
+            return redirect()->route('checkout.show')->withErrors(['cart' => 'Je mandje of prijzen zijn gewijzigd. Controleer het overzicht en bevestig opnieuw.']);
         }
         $validated = $request->validated();
         $validated['checkout_token'] = $token;

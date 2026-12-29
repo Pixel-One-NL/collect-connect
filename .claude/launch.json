@@ -1,0 +1,16 @@
+{
+    "version": "0.0.1",
+    "configurations": [
+        {
+            "name": "app",
+            "url": "http://localhost:8181",
+            "port": 8181
+        },
+        {
+            "name": "design",
+            "runtimeExecutable": "python3",
+            "runtimeArgs": ["-I", "-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "/Users/pukjennekens/Downloads/collect2connect-frontend"],
+            "port": 8765
+        }
+    ]
+}

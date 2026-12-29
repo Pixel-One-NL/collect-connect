@@ -29,7 +29,7 @@ export default function ArticlePage(props: Props) {
 
     return (
         <>
-            <Container className="pb-6 pt-4">
+            <Container className="pb-8 pt-4">
                 <Breadcrumbs
                     items={[
                         { label: 'Home', href: home.url() },
@@ -37,9 +37,9 @@ export default function ArticlePage(props: Props) {
                         ...(article.category ? [{ label: article.category.name, href: blog.index.url({ query: { categorie: article.category.slug } }) }] : []),
                     ]}
                 />
-                <header className="mx-auto mt-6 flex max-w-3xl flex-col gap-3">
+                <header className="mx-auto mt-4 flex max-w-3xl flex-col gap-2">
                     <ArticleMeta article={article} />
-                    <h1 className="text-display text-ink max-sm:text-h1">{article.title}</h1>
+                    <h1 className="text-h1 text-ink">{article.title}</h1>
                     {article.author && (
                         <p className="text-body text-text">
                             Door <span className="font-semibold text-ink">{article.author.name}</span>
@@ -47,7 +47,7 @@ export default function ArticlePage(props: Props) {
                         </p>
                     )}
                 </header>
-                {article.image && <ArticleCover image={article.image} alt="" loading="eager" className="mt-8 aspect-[2/1] rounded-xl shadow-card" />}
+                {article.image && <ArticleCover image={article.image} alt="" loading="eager" className="mt-8 aspect-[2/1] rounded-md" />}
             </Container>
 
             <Container className="grid gap-8 pb-12 lg:grid-cols-[220px_minmax(0,1fr)_220px] lg:gap-12">
@@ -56,11 +56,11 @@ export default function ArticlePage(props: Props) {
                     <article className={richTextClasses} dangerouslySetInnerHTML={{ __html: article.content ?? '' }} />
 
                     {products.length > 0 && (
-                        <section aria-labelledby="article-products" className="mt-12 flex flex-col gap-4">
+                        <section aria-labelledby="article-products" className="mt-14 flex flex-col gap-4">
                             <h2 id="article-products" className="text-h2 text-ink">
                                 Onderdelen uit dit artikel
                             </h2>
-                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                            <div className="compartments grid grid-cols-2 md:grid-cols-3">
                                 {products.map((product) => (
                                     <ProductCard key={product.id} product={product} />
                                 ))}
@@ -72,7 +72,7 @@ export default function ArticlePage(props: Props) {
                         <ShareButtons title={article.title} url={article.url} />
                         {article.author && (
                             <Card padded className="flex items-center gap-4">
-                                <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tint text-h3 font-bold text-primary">
+                                <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-tint text-h3 text-primary">
                                     {article.author.name.charAt(0)}
                                 </span>
                                 <div>
@@ -83,11 +83,13 @@ export default function ArticlePage(props: Props) {
                         )}
                     </div>
                 </div>
-                <aside className="flex flex-col gap-3 lg:sticky lg:top-28 lg:self-start" aria-labelledby="article-newsletter">
-                    <h2 id="article-newsletter" className="text-h4 text-ink">
-                        Meer van dit?
-                    </h2>
-                    <p className="text-body text-text">Nieuwe artikelen en bouwtips in je mail.</p>
+                <aside className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start" aria-labelledby="article-newsletter">
+                    <div>
+                        <h2 id="article-newsletter" className="text-h3 text-ink">
+                            Meer van dit?
+                        </h2>
+                        <p className="mt-1 text-body text-text">Nieuwe artikelen en bouwtips in je mail.</p>
+                    </div>
                     <NewsletterForm source="blog" stacked />
                 </aside>
             </Container>
@@ -95,7 +97,7 @@ export default function ArticlePage(props: Props) {
             {related.length > 0 && (
                 <section aria-labelledby="related-articles" className="bg-surface-soft py-12">
                     <Container>
-                        <h2 id="related-articles" className="mb-6 text-h2 text-ink">
+                        <h2 id="related-articles" className="mb-4 text-h2 text-ink">
                             Lees ook
                         </h2>
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

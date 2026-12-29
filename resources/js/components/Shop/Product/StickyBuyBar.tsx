@@ -36,7 +36,7 @@ export default function StickyBuyBar({ product, quantity, target }: { product: P
         >
             <div className="min-w-0 tabular-nums">
                 <p className="text-caption text-muted">{soldOut ? 'Uitverkocht' : `${quantity} × ${formatCents(product.price)}`}</p>
-                <p className="text-h3 font-bold text-ink">{formatCents(product.price * quantity)}</p>
+                <p className="text-h3 text-ink">{formatCents(product.price * quantity)}</p>
             </div>
             <Button size="lg" disabled={soldOut} loading={processing === product.id} onClick={() => addItem(product.id, quantity)} className="flex-1">
                 <ShoppingCartIcon size={18} />

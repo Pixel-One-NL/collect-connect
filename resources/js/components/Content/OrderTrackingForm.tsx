@@ -43,7 +43,7 @@ export default function OrderTrackingForm() {
                 </Button>
             </form>
             {result && (
-                <div role="status" className="flex animate-rise-in flex-col gap-4 rounded-lg border border-line bg-surface-soft p-4">
+                <div role="status" className="flex animate-rise-in flex-col gap-4 rounded-md border border-line bg-surface-soft p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-body font-semibold text-ink">Bestelling {result.number}</p>
                         <OrderStatusTag order={result as Order} />

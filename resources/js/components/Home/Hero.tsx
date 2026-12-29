@@ -1,22 +1,14 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { CubeIcon } from '@phosphor-icons/react/dist/csr/Cube';
-import { PaletteIcon } from '@phosphor-icons/react/dist/csr/Palette';
-import { StackIcon } from '@phosphor-icons/react/dist/csr/Stack';
-import { TagIcon } from '@phosphor-icons/react/dist/csr/Tag';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 import Container from '@/components/Container';
 import { SearchBox } from '@/components/Navigation/HeaderSearch';
 import { buttonClasses } from '@/components/UI/Button';
 import Mascot from '@/components/UI/Mascot';
 import Popover from '@/components/UI/Popover';
-import Stats from '@/components/UI/Stats';
 import Tabs from '@/components/UI/Tabs';
 import { cn } from '@/lib/cn';
-import { formatCents, formatNumber } from '@/lib/format';
 import catalog from '@/routes/catalog';
-
-import type { HomeStats } from './types';
 
 type SearchMode = 'nummer' | 'naam' | 'kleur' | 'set';
 
@@ -32,21 +24,13 @@ const QUESTIONS = ['Mis je een steentje?', 'Zoek je een set?', 'Zoek je een mini
 const ROTATE_MS = 3600;
 
 /**
- * Cycles through phrases and remembers the one that just left, so it can slide out.
+ * Cycles through phrases and remembers the one that just left, so it can roll out.
  * Does not advance on its own when the visitor prefers reduced motion.
  */
 function useRotatingPhrase(count: number, paused: boolean): { current: number; previous: number | null; show: (index: number) => void } {
-    const [current, setCurrent] = useState(0);
-    const previous = useRef<number | null>(null);
+    const [{ current, previous }, setPhrase] = useState<{ current: number; previous: number | null }>({ current: 0, previous: null });
 
-    const show = (index: number) =>
-        setCurrent((active) => {
-            if (index !== active) {
-                previous.current = active;
-            }
-
-            return index;
-        });
+    const show = (index: number) => setPhrase((phrase) => (index === phrase.current ? phrase : { current: index, previous: phrase.current }));
 
     useEffect(() => {
         if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -58,16 +42,17 @@ function useRotatingPhrase(count: number, paused: boolean): { current: number; p
         return () => window.clearTimeout(timer);
     }, [paused, current, count]);
 
-    return { current, previous: previous.current, show };
+    return { current, previous, show };
 }
 
-/** Home hero: rotating question, search card with modes, mascot and stock figures. */
-export default function Hero({ stats }: { stats: HomeStats }) {
+/** Home hero: sliding question, search with modes and the diver. */
+export default function Hero() {
     const { shop } = usePage().props;
     const [mode, setMode] = useState<SearchMode>('nummer');
     const [query, setQuery] = useState('');
     const [paused, setPaused] = useState(false);
-    const phrase = useRotatingPhrase(QUESTIONS.length, paused);
+    const [stopped, setStopped] = useState(false);
+    const phrase = useRotatingPhrase(QUESTIONS.length, paused || stopped);
     const active = MODES.find((item) => item.value === mode) ?? MODES[0];
 
     const submit = (event: FormEvent) => {
@@ -79,57 +64,60 @@ export default function Hero({ stats }: { stats: HomeStats }) {
     };
 
     return (
-        <section aria-labelledby="hero-title" className="bg-tint">
-            <Container className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-12 gap-y-6 py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-14">
+        <section aria-labelledby="hero-title" className="overflow-hidden bg-tint">
+            <Container className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-10 py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-6">
                 <div className="max-w-2xl">
-                    <p className="eyebrow mb-2 text-primary">Losse LEGO® onderdelen, per stuk</p>
-                    <h1 id="hero-title" className="text-h2 text-ink min-[400px]:text-h1 sm:text-display" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-                        <span className="grid overflow-hidden text-primary">
+                    <h1 id="hero-title" className="text-display text-ink" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+                        {/* All questions share one grid cell, so the heading keeps its height. The padding leaves room for descenders. */}
+                        <span className="-mb-[0.15em] grid overflow-hidden pb-[0.15em] text-primary">
                             {QUESTIONS.map((question, index) => (
                                 <span
                                     key={question}
                                     aria-hidden={index !== phrase.current}
                                     className={cn(
                                         'col-start-1 row-start-1',
-                                        index === phrase.current && 'translate-y-0 opacity-100 transition-[opacity,transform] duration-700',
-                                        index !== phrase.current && index === phrase.previous && '-translate-y-3/4 opacity-0 transition-[opacity,transform] duration-500',
-                                        index !== phrase.current && index !== phrase.previous && 'translate-y-3/4 opacity-0',
+                                        // Tailwind moves with the `translate` property, so that is what has to transition.
+                                        (index === phrase.current || index === phrase.previous) && 'transition-[translate] duration-600',
+                                        index === phrase.current ? 'translate-y-0' : index === phrase.previous ? '-translate-y-[125%]' : 'translate-y-[125%]',
                                     )}
                                 >
                                     {question}
                                 </span>
                             ))}
                         </span>
-                        <span className="block">Grote kans dat wij ’m hebben.</span>
+                        <span className="block text-balance">Grote kans dat wij ’m hebben.</span>
                     </h1>
 
-                    <div role="group" aria-label="Kies een kopregel" className="mt-2 -ml-2 flex">
+                    {/* Picking a question also stops the sliding (WCAG 2.2.2). */}
+                    <div role="group" aria-label="Kies een kopregel" className="mt-3 -ml-1 flex">
                         {QUESTIONS.map((question, index) => (
                             <button
                                 key={question}
                                 type="button"
                                 aria-pressed={index === phrase.current}
                                 aria-label={question}
-                                onClick={() => phrase.show(index)}
-                                className="group flex size-7 cursor-pointer items-center justify-center"
+                                onClick={() => {
+                                    setStopped(true);
+                                    phrase.show(index);
+                                }}
+                                className="group flex h-6 w-8 cursor-pointer items-center justify-center"
                             >
-                                <span className="block h-2 w-2 rounded-full bg-primary/25 transition-[width,background-color] duration-(--duration-base) group-hover:bg-primary/60 group-aria-pressed:w-5 group-aria-pressed:bg-primary" />
+                                <span className="block h-1 w-6 rounded-sm bg-line-strong transition-colors duration-(--duration-base) group-hover:bg-primary group-aria-pressed:bg-primary" />
                             </button>
                         ))}
                     </div>
-
                     <p className="mt-3 max-w-xl text-body-lg text-text">
                         Zoek op onderdeelnummer, naam, kleur of set en bestel precies wat je nodig hebt. Je ziet direct prijs en voorraad.
                     </p>
 
-                    <div onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} className="mt-6 flex max-w-xl flex-col gap-3 rounded-xl bg-surface p-4 shadow-float">
+                    <div onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
                         <Tabs
-                            look="pill"
                             aria-label="Zoeken op"
                             items={MODES.map(({ value, label }) => ({ value, label }))}
                             value={mode}
                             onValueChange={setMode}
-                            listClassName="max-w-full overflow-x-auto bg-surface-soft shadow-none"
+                            className="mt-8 max-w-xl"
+                            listClassName="overflow-x-auto border-transparent [scrollbar-width:none]"
                         />
                         <SearchBox
                             size="lg"
@@ -138,31 +126,31 @@ export default function Hero({ stats }: { stats: HomeStats }) {
                             onSubmit={submit}
                             aria-label={`Zoek op ${active.label.toLowerCase()}`}
                             placeholder={active.placeholder}
+                            formClassName="mt-2 max-w-xl"
                             submit={
                                 <button type="submit" className={cn(buttonClasses({ size: 'lg' }), '-mr-px h-[calc(100%+2px)] shrink-0 rounded-l-none')}>
                                     Zoeken
                                 </button>
                             }
                         />
-                        {shop.popularSearches.length > 0 && (
-                            <p className="text-body text-muted">
-                                Vaak gezocht:{' '}
-                                {shop.popularSearches.map((term, index) => (
-                                    <span key={term}>
-                                        {index > 0 && ', '}
-                                        <Link href={catalog.search.url({ query: { q: term } })} className="text-text underline decoration-line-strong underline-offset-2 hover:text-primary">
-                                            {term}
-                                        </Link>
-                                    </span>
-                                ))}
-                            </p>
-                        )}
                     </div>
-
+                    {shop.popularSearches.length > 0 && (
+                        <p className="mt-3 text-body text-text">
+                            Vaak gezocht:{' '}
+                            {shop.popularSearches.map((term, index) => (
+                                <span key={term}>
+                                    {index > 0 && ', '}
+                                    <Link href={catalog.search.url({ query: { q: term } })} className="text-ink underline underline-offset-2 hover:text-primary">
+                                        {term}
+                                    </Link>
+                                </span>
+                            ))}
+                        </p>
+                    )}
                     <Popover
                         title="Waar vind ik het onderdeelnummer?"
                         trigger={
-                            <button type="button" className="mt-4 cursor-pointer text-body font-medium text-primary underline-offset-4 hover:text-primary-hover hover:underline">
+                            <button type="button" className="mt-2 cursor-pointer text-body text-ink underline underline-offset-2 hover:text-primary">
                                 Waar vind ik het onderdeelnummer?
                             </button>
                         }
@@ -171,18 +159,7 @@ export default function Hero({ stats }: { stats: HomeStats }) {
                     </Popover>
                 </div>
 
-                <Mascot name="duiker" width={656} height={720} priority decorative className="mx-auto -my-4 hidden w-80 lg:block xl:w-[28rem]" />
-            </Container>
-
-            <Container className="pb-10 lg:pb-14">
-                <Stats
-                    items={[
-                        { icon: <CubeIcon size={24} aria-hidden="true" />, label: 'onderdelen op voorraad', value: formatNumber(stats.pieces) },
-                        { icon: <StackIcon size={24} aria-hidden="true" />, label: 'categorieën', value: formatNumber(stats.categories) },
-                        { icon: <PaletteIcon size={24} aria-hidden="true" />, label: 'kleuren', value: formatNumber(stats.colors) },
-                        { icon: <TagIcon size={24} aria-hidden="true" />, label: 'laagste prijs per stuk', value: formatCents(stats.lowest_price) },
-                    ]}
-                />
+                <Mascot name="duiker" width={656} height={720} priority decorative className="hidden w-96 lg:block xl:w-[33rem]" />
             </Container>
         </section>
     );

@@ -19,9 +19,9 @@ export type FieldProps = {
 };
 
 export const controlClasses =
-    'h-9 w-full min-w-0 rounded-md border border-line bg-surface px-3 text-body text-ink placeholder:text-muted ' +
+    'h-9 w-full min-w-0 rounded-md border border-line-strong bg-surface px-3 text-body text-ink placeholder:text-muted ' +
     'transition-[border-color,box-shadow] duration-(--duration-fast) outline-none ' +
-    'hover:border-line-strong focus:border-primary focus:ring-2 focus:ring-primary/20 ' +
+    'hover:border-ink focus:border-primary focus:ring-2 focus:ring-primary/20 ' +
     'data-invalid:border-danger data-invalid:focus:ring-danger/20 aria-invalid:border-danger ' +
     'disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-muted';
 
@@ -41,7 +41,7 @@ export default function Field({ label, description, error, optional, hideLabel, 
             {children}
             {description && !error && <BaseField.Description className="text-caption text-muted">{description}</BaseField.Description>}
             {error && (
-                <BaseField.Error match className="flex items-center gap-1 text-caption font-medium text-danger">
+                <BaseField.Error match className="flex items-center gap-1 text-caption font-semibold text-danger">
                     {error}
                 </BaseField.Error>
             )}

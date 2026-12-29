@@ -12,15 +12,15 @@ export default function ArticleCard({ article, featured = false }: { article: Ar
     return (
         <article
             className={cn(
-                'group relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-card transition-[box-shadow,transform,border-color] duration-(--duration-base) hover:-translate-y-0.5 hover:border-tint-line hover:shadow-raised',
+                'group relative flex flex-col overflow-hidden rounded-md border border-line bg-surface transition-colors duration-(--duration-fast) hover:border-primary',
                 featured && 'lg:grid lg:grid-cols-5',
             )}
         >
             <ArticleCover image={article.image} alt="" zoomOnHover loading={featured ? 'eager' : 'lazy'} className={featured ? 'aspect-video lg:col-span-3 lg:aspect-auto lg:min-h-80' : 'aspect-video'} />
             <div className={cn('flex flex-1 flex-col gap-2', featured ? 'p-6 lg:col-span-2 lg:justify-center lg:p-8' : 'p-5')}>
-                {featured && <p className="eyebrow text-primary">Nieuwste artikel</p>}
+                {featured && <p className="text-caption font-semibold text-primary">Nieuwste artikel</p>}
                 <ArticleMeta article={article} />
-                <h2 className={cn('text-ink transition-colors duration-(--duration-fast) group-hover:text-primary', featured ? 'text-h2' : 'text-h4')}>
+                <h2 className={cn('text-ink transition-colors duration-(--duration-fast) group-hover:text-primary', featured ? 'text-h2' : 'text-h3')}>
                     <Link href={article.url} className="after:absolute after:inset-0 after:content-['']">
                         {article.title}
                     </Link>

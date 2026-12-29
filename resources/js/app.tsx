@@ -21,9 +21,10 @@ createInertiaApp({
     // The server describes most pages itself (App\Support\Seo); its titles already end with the shop name.
     serverHead: true,
     title: (title, page) => {
-        const { name } = (page.props as unknown as SharedProps).shop;
+        // Error pages can render before the shared props exist.
+        const name = (page.props as unknown as Partial<SharedProps>).shop?.name;
 
-        return !title || title.endsWith(name) ? title : `${title} – ${name}`;
+        return !title || !name || title.endsWith(name) ? title : `${title} – ${name}`;
     },
     resolve: async (name) => {
         const load = pages[`./pages/${name}.tsx`] ?? pages[`./pages/${name}.jsx`];

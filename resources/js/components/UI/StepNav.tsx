@@ -18,7 +18,7 @@ export default function StepNav({ steps, current, className }: { steps: StepNavI
                             <span
                                 aria-hidden="true"
                                 className={cn(
-                                    'flex size-6 shrink-0 items-center justify-center rounded-full text-caption font-bold transition-colors duration-(--duration-base)',
+                                    'flex size-6 shrink-0 items-center justify-center rounded-full text-caption font-semibold transition-colors duration-(--duration-base)',
                                     done && 'bg-success text-white',
                                     active && 'bg-primary text-white',
                                     !done && !active && 'bg-line-soft text-muted',

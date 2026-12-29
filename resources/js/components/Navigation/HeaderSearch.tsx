@@ -5,7 +5,7 @@ import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGl
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { forwardRef, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 
-import { Kbd } from '@/components/UI/Primitives';
+import { buttonClasses } from '@/components/UI/Button';
 import { cn } from '@/lib/cn';
 import { search as searchRoute } from '@/routes/catalog';
 
@@ -19,8 +19,6 @@ type SearchBoxProps = Omit<ComponentProps<'input'>, 'size' | 'value' | 'onChange
     onValueChange: (value: string) => void;
     size?: 'md' | 'lg';
     loading?: boolean;
-    /** Show the "/" shortcut hint while empty and unfocused. */
-    shortcut?: boolean;
     /** Button glued to the right edge, e.g. "Zoeken" in the hero. */
     submit?: ReactNode;
     onClear?: () => void;
@@ -29,11 +27,11 @@ type SearchBoxProps = Omit<ComponentProps<'input'>, 'size' | 'value' | 'onChange
 };
 
 /**
- * The search field from the design: 1px strong border, 6px radius, search icon,
- * spinner while loading, clear button with a value, "/" hint when idle.
+ * The search field: strong border, spinner while loading, clear button with a
+ * value, and an optional submit button in place of the search icon.
  */
 export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function SearchBox(
-    { value, onValueChange, size = 'md', loading = false, shortcut = false, submit, onClear, formClassName, onSubmit, className, ...inputProps },
+    { value, onValueChange, size = 'md', loading = false, submit, onClear, formClassName, onSubmit, className, ...inputProps },
     ref,
 ) {
     const lg = size === 'lg';
@@ -43,14 +41,15 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function S
             role="search"
             onSubmit={onSubmit}
             className={cn(
-                'group/search flex items-center gap-2 rounded-md border border-line-strong bg-surface pl-3',
+                'flex items-center gap-2 rounded-md border border-line-strong bg-surface pl-3',
                 'transition-[border-color,box-shadow] duration-(--duration-fast) hover:border-ink',
                 'focus-within:border-primary focus-within:shadow-[0_0_0_1px_var(--color-primary)] focus-within:hover:border-primary',
-                lg ? 'h-11 pr-0' : 'h-9 pr-1',
+                lg ? 'h-11' : 'h-10',
+                submit ? 'pr-0' : 'pr-1',
                 formClassName,
             )}
         >
-            <MagnifyingGlassIcon size={18} className="shrink-0 text-muted" aria-hidden="true" />
+            {!submit && <MagnifyingGlassIcon size={18} className="shrink-0 text-muted" aria-hidden="true" />}
             <input
                 ref={ref}
                 type="search"
@@ -81,7 +80,6 @@ export const SearchBox = forwardRef<HTMLInputElement, SearchBoxProps>(function S
                     <XIcon size={16} />
                 </button>
             )}
-            {shortcut && value === '' && <Kbd className="pointer-events-none mr-1 hidden group-focus-within/search:hidden md:inline-flex">/</Kbd>}
             {submit}
         </form>
     );
@@ -260,7 +258,11 @@ export default function HeaderSearch() {
                     onSubmit={onSubmit}
                     onClear={() => inputRef.current?.focus()}
                     loading={search.loading}
-                    shortcut
+                    submit={
+                        <button type="submit" aria-label="Zoeken" className={cn(buttonClasses({ iconOnly: true }), '-mr-px h-[calc(100%+2px)]! w-12! rounded-l-none!')}>
+                            <MagnifyingGlassIcon size={20} weight="bold" aria-hidden="true" />
+                        </button>
+                    }
                     onFocus={() => setOpen(true)}
                     onKeyDown={(event) => {
                         if (event.key === 'Escape') {
@@ -276,7 +278,7 @@ export default function HeaderSearch() {
                 {open && hasPanelContent && (
                     <SearchPanel
                         {...panelProps}
-                        className="absolute left-0 top-full z-30 mt-1 max-h-[min(72vh,600px)] w-[max(100%,560px)] max-w-[calc(100vw-32px)] animate-rise-in rounded-lg border border-line shadow-float"
+                        className="absolute left-0 top-full z-30 max-h-[min(72vh,600px)] w-[max(100%,560px)] max-w-[calc(100vw-32px)] rounded-b-md shadow-float"
                     />
                 )}
             </div>
@@ -287,7 +289,7 @@ export default function HeaderSearch() {
                     render={
                         <button
                             type="button"
-                            className="flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-left text-body text-muted transition-colors duration-(--duration-fast) hover:border-ink md:hidden"
+                            className="flex h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-left text-body text-muted transition-colors duration-(--duration-fast) hover:border-ink md:hidden"
                         />
                     }
                 >

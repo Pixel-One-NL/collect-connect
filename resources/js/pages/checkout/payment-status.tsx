@@ -21,11 +21,13 @@ export default function PaymentStatus({ number, status }: Props) {
     return (
         <Container className="max-w-xl py-16">
             <Head title={title} />
-            <Card padded className="flex flex-col items-start gap-3">
-                <h1 className="text-h2 text-ink">{title}</h1>
-                <p className="text-body text-text">
+            <Card padded className="flex flex-col items-start gap-4">
+                <div>
+                <h1 className="text-h1 text-ink">{title}</h1>
+                <p className="mt-2 text-body text-text">
                     Bestelling <strong className="text-ink">{number}</strong>. {text}
                 </p>
+                </div>
                 <Button as="link" href={home().url} variant="secondary">
                     Naar de winkel
                 </Button>

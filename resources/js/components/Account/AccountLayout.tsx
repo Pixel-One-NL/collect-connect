@@ -45,7 +45,7 @@ export function AccountNav() {
                             >
                                 {item.icon}
                                 <span className="whitespace-nowrap">{item.label}</span>
-                                {item.count !== undefined && <span className="ml-auto rounded-full bg-surface-soft px-2 text-caption tabular-nums text-muted">{item.count}</span>}
+                                {item.count !== undefined && <span className="ml-auto rounded-sm bg-surface-soft px-2 text-caption tabular-nums text-muted">{item.count}</span>}
                             </Link>
                         </li>
                     );
@@ -83,7 +83,7 @@ export default function AccountLayout({
     return (
         <>
             <Head title={title} />
-            <Container className="py-8 lg:py-10">
+            <Container className="pb-12 pt-4">
                 <Breadcrumbs items={[{ label: 'Home', href: home.url() }, { label: 'Mijn account', href: account.url() }, ...breadcrumbs]} className="mb-4" />
                 <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
                     <aside className="lg:sticky lg:top-28 lg:self-start">
@@ -93,7 +93,7 @@ export default function AccountLayout({
                         <header className="flex flex-wrap items-end justify-between gap-4">
                             <div>
                                 <h1 className="text-h1 text-ink">{title}</h1>
-                                {lead && <p className="mt-1 text-body-lg text-text">{lead}</p>}
+                                {lead && <p className="mt-2 text-body-lg text-text">{lead}</p>}
                             </div>
                             {actions}
                         </header>

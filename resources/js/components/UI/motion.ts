@@ -1,17 +1,18 @@
 /**
  * Shared motion classes. Every transition uses the global ease-in-out curve
- * (see `--ease-in-out` in app.css); only opacity and transform are animated.
+ * (see `--ease-in-out` in app.css); only opacity, translate and scale are
+ * animated. Tailwind sets those last two as their own CSS properties, so `transform` would not animate them.
  */
 
 /** Menus, selects, popovers, tooltips: fade + 4px rise + scale from 0.98. */
 export const popupMotion =
-    'transition-[opacity,transform] duration-(--duration-base) ' +
+    'transition-[opacity,translate,scale] duration-(--duration-base) ' +
     'data-starting-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:scale-[0.98] ' +
     'data-ending-style:opacity-0 data-ending-style:translate-y-1 data-ending-style:scale-[0.98]';
 
 /** Dialog panels: fade + scale from 0.98. */
 export const dialogMotion =
-    'transition-[opacity,transform] duration-(--duration-slow) ' +
+    'transition-[opacity,translate,scale] duration-(--duration-slow) ' +
     'data-starting-style:opacity-0 data-starting-style:scale-[0.98] ' +
     'data-ending-style:opacity-0 data-ending-style:scale-[0.98]';
 

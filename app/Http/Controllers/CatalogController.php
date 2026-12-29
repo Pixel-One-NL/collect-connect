@@ -211,8 +211,24 @@ class CatalogController extends Controller
             index: $clean && $filters->type !== 'search' && $products->isNotEmpty(),
         )->schema(StructuredData::breadcrumbs([
             $label => route($route, absolute: false),
+            ...$this->groupCrumb($landing),
             ...($landing === [] ? [] : [$name => $path]),
         ]));
+    }
+
+    /**
+     * The group above a category's own page.
+     *
+     * @param  array<string, int|string>  $landing
+     * @return array<string, string>
+     */
+    private function groupCrumb(array $landing): array
+    {
+        $group = isset($landing['category_id'])
+            ? PartCategory::query()->with('group')->find($landing['category_id'])?->group
+            : null;
+
+        return $group === null ? [] : [$group->name => $group->url()];
     }
 
     private function title(CatalogFilters $filters): string
@@ -241,7 +257,7 @@ class CatalogController extends Controller
     }
 
     /**
-     * @return array<int, array{id: int, name: string, slug: string, category_ids: array<int, int>}>
+     * @return array<int, array{id: int, name: string, slug: string, color: string|null, category_ids: array<int, int>}>
      */
     private function groups(): array
     {
@@ -254,6 +270,7 @@ class CatalogController extends Controller
                 'id' => $group->id,
                 'name' => $group->name,
                 'slug' => $group->slug,
+                'color' => $group->color,
                 'category_ids' => $group->categories->pluck('id')->map(fn (mixed $id): int => (int) $id)->values()->all(),
             ])
             ->values()

@@ -6,7 +6,7 @@ type SwatchColor = { hex: string; name?: string; is_transparent?: boolean } | nu
 
 export function swatchStyle(color: SwatchColor): CSSProperties {
     const hex = color?.hex ? `#${color.hex.replace('#', '')}` : '#e3e8ef';
-    const transparent = color?.is_transparent || color?.name?.toLowerCase().startsWith('trans');
+    const transparent = color?.is_transparent || /\btrans-/i.test(color?.name ?? '');
 
     return transparent
         ? { backgroundImage: `linear-gradient(135deg, ${hex} 0 50%, color-mix(in srgb, ${hex} 45%, white) 50% 100%)` }

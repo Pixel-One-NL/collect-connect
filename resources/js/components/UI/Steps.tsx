@@ -11,10 +11,10 @@ export default function Steps({ items, look = 'plain', className }: { items: Ste
     return (
         <ol className={cn('flex flex-col', card ? 'gap-3' : 'gap-4', className)}>
             {items.map((item, index) => (
-                <li key={index} className={cn('flex gap-3', card && 'items-center rounded-lg bg-surface px-4 py-3.5')}>
+                <li key={index} className={cn('flex gap-3', card && 'items-center rounded-md bg-surface px-4 py-3.5')}>
                     <span
                         aria-hidden="true"
-                        className={cn('flex shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white', card ? 'size-9 text-body' : 'size-7 text-caption')}
+                        className={cn('flex shrink-0 items-center justify-center rounded-full bg-ink font-semibold text-white', card ? 'size-9 text-body' : 'size-7 text-caption')}
                     >
                         {index + 1}
                     </span>

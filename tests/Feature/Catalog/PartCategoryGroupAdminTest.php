@@ -39,6 +39,33 @@ class PartCategoryGroupAdminTest extends TestCase
         $this->assertDatabaseHas(PartCategoryGroup::class, ['name' => 'Details & speciaal', 'slug' => 'details-speciaal', 'sort_order' => 2]);
     }
 
+    public function test_group_colour_must_be_a_hex_colour(): void
+    {
+        $group = PartCategoryGroup::factory()->create(['color' => null]);
+
+        Livewire::test(EditPartCategoryGroup::class, ['record' => $group->id])
+            ->fillForm(['color' => 'rood'])
+            ->call('save')
+            ->assertHasFormErrors(['color'])
+            ->fillForm(['color' => '#c4281c'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('#c4281c', $group->fresh()->color);
+    }
+
+    public function test_admin_can_set_the_place_of_a_category_in_the_menu(): void
+    {
+        $group = PartCategoryGroup::factory()->create();
+        $category = PartCategory::factory()->create(['part_category_group_id' => $group->id]);
+
+        Livewire::test(CategoriesRelationManager::class, ['ownerRecord' => $group, 'pageClass' => EditPartCategoryGroup::class])
+            ->call('updateTableColumnState', 'menu_order', (string) $category->id, '3')
+            ->assertHasNoErrors();
+
+        $this->assertSame(3, (int) $category->fresh()->menu_order);
+    }
+
     public function test_slug_must_be_unique(): void
     {
         PartCategoryGroup::factory()->create(['slug' => 'technic']);

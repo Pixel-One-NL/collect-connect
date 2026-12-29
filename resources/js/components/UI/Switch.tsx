@@ -28,7 +28,7 @@ export default function Switch({ label, description, className, ...props }: Swit
             aria-labelledby={label && !props['aria-label'] ? labelId : undefined}
             {...props}
         >
-            <BaseSwitch.Thumb className="size-4 rounded-full bg-white shadow-card transition-transform duration-(--duration-fast) data-checked:translate-x-4" />
+            <BaseSwitch.Thumb className="size-4 rounded-full bg-white transition-transform duration-(--duration-fast) data-checked:translate-x-4" />
         </BaseSwitch.Root>
     );
 
@@ -40,7 +40,7 @@ export default function Switch({ label, description, className, ...props }: Swit
         <label className={cn('flex cursor-pointer items-start gap-3 text-body text-ink', className)}>
             <span className="flex h-5 items-center">{control}</span>
             <span className="flex flex-col">
-                <span id={labelId} className="font-medium">{label}</span>
+                <span id={labelId} className="font-semibold text-ink">{label}</span>
                 {description && <span className="text-caption text-muted">{description}</span>}
             </span>
         </label>

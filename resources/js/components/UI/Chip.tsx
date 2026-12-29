@@ -5,11 +5,11 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 const base =
-    'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-body font-medium transition-[background-color,border-color,color] duration-(--duration-fast) ' +
+    'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-body font-semibold transition-[background-color,border-color,color] duration-(--duration-fast) ' +
     'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 const looks = {
-    idle: 'border-line bg-surface text-ink hover:border-line-strong',
+    idle: 'border-line-strong bg-surface text-ink hover:border-ink',
     active: 'border-primary bg-tint text-primary',
 };
 
@@ -25,7 +25,7 @@ export type ChipProps = {
     className?: string;
 };
 
-/** Rounded pill: a link, a toggle, or a removable active filter. */
+/** Small label: a link, a toggle, or a removable active filter. */
 export default function Chip({ children, active = false, href, onClick, onRemove, removeLabel = 'filter verwijderen', leading, className }: ChipProps) {
     const classes = cn(base, looks[active || onRemove ? 'active' : 'idle'], 'cursor-pointer', className);
 

@@ -6,6 +6,10 @@ export type NavigationItem = {
     id: string;
     label: string;
     href?: string | null;
+    /** Products behind the item, for its "Alle ..." link. */
+    count?: number;
+    /** Colour of the group's brick; empty means neutral. */
+    color?: string | null;
     children?: NavigationItem[];
 };
 

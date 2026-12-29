@@ -7,17 +7,16 @@ namespace Tests\Feature\Shop;
 use App\Filament\Resources\Faqs\Pages\CreateFaq;
 use App\Filament\Resources\NewsletterSubscribers\Pages\ListNewsletterSubscribers;
 use App\Filament\Resources\NewsletterSubscribers\Tables\NewsletterSubscribersTable;
-use App\Http\Controllers\HomeController;
 use App\Models\Color;
 use App\Models\Faq;
 use App\Models\FaqCategory;
 use App\Models\NewsletterSubscriber;
 use App\Models\Part;
 use App\Models\PartCategory;
+use App\Models\Pivots\PartColor;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -26,7 +25,7 @@ class HomeRedesignTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_shares_stock_stats_colours_and_featured_faqs(): void
+    public function test_home_shares_colours_and_featured_faqs(): void
     {
         $red = Color::factory()->create(['name' => 'Red']);
         $this->part($red, stock: 40, price: 3);
@@ -35,16 +34,45 @@ class HomeRedesignTest extends TestCase
         Faq::factory()->featured()->create(['question' => 'Hoe vind ik het onderdeelnummer?']);
         Faq::factory()->create(['question' => 'Niet uitgelicht']);
         Faq::factory()->featured()->unpublished()->create();
-        Cache::forget(HomeController::STATS_CACHE_KEY);
 
         $this->get(route('home'))->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('stats.pieces', 50)
-            ->where('stats.colors', 1)
-            ->where('stats.lowest_price', 3)
+            ->missing('stats')
             ->has('colors', 1)
             ->where('colors.0.name', 'Red')
+            ->where('colors.0.count', 2)
             ->has('faqs', 1)
             ->where('faqs.0.question', 'Hoe vind ik het onderdeelnummer?'));
+    }
+
+    public function test_placeholder_colours_are_left_out_of_the_storefront(): void
+    {
+        $this->part(Color::factory()->create(['name' => 'Red']));
+        $this->part(Color::factory()->create(['name' => '(Not Applicable)']));
+        $this->part(Color::factory()->create(['name' => '[Unknown]']));
+
+        $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('colors', 1)
+            ->where('colors.0.name', 'Red'));
+        $this->get(route('colors.index'))->assertInertia(fn (AssertableInertia $page) => $page->has('colors', 1)->where('colors.0.name', 'Red')->has('colors.0.image'));
+    }
+
+    public function test_colours_show_the_preferred_brick_and_fill_gaps_with_another(): void
+    {
+        $red = Color::factory()->create(['name' => 'Red']);
+        $gold = Color::factory()->create(['name' => 'Pearl Gold']);
+        $plain = Color::factory()->create(['name' => 'Tan']);
+        $small = $this->part($red, number: '3005')->productable;
+        $brick = $this->part($plain, number: '3004')->productable;
+        $this->part($gold);
+        foreach ([[$small, $red, 'small-red'], [$brick, $red, 'brick-red'], [$brick, $plain, 'brick-tan'], [$small, $gold, 'small-gold']] as [$part, $color, $image]) {
+            PartColor::factory()->create(['part_id' => $part->id, 'color_id' => $color->id, 'cloudflare_image_id' => $image]);
+        }
+
+        $images = collect($this->get(route('home'))->assertOk()->inertiaProps('colors'))->pluck('image', 'name');
+
+        $this->assertStringContainsString('brick-red', $images['Red']);
+        $this->assertStringContainsString('brick-tan', $images['Tan']);
+        $this->assertStringContainsString('small-gold', $images['Pearl Gold']);
     }
 
     public function test_search_mode_set_redirects_to_the_set_finder(): void

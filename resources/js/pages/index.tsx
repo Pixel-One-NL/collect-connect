@@ -7,20 +7,18 @@ import SeoSection from '@/components/Home/SeoSection';
 import SetCompleteBand from '@/components/Home/SetCompleteBand';
 import ShopByColor from '@/components/Home/ShopByColor';
 import type { HomeProps } from '@/components/Home/types';
-import UspBand from '@/components/Home/UspBand';
 
-export default function Home({ trendingProducts, popularCategories, stats, colors, faqs, minifigThemes }: HomeProps) {
+export default function Home({ trendingProducts, popularCategories, colors, faqs, minifigThemes }: HomeProps) {
     const products = Array.isArray(trendingProducts) ? trendingProducts : trendingProducts.data;
 
     return (
         <>
-            <Hero stats={stats} />
+            <Hero />
             <SearchRoutes />
             <BasicParts products={products} categories={popularCategories} />
             <ShopByColor colors={colors} />
             <SetCompleteBand />
             <Promos themes={minifigThemes} />
-            <UspBand />
             <FaqSection faqs={faqs} />
             <SeoSection />
         </>

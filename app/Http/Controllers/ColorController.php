@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Catalog\Queries\ColorBrickImagesQuery;
 use App\Models\Color;
 use App\Models\Part;
 use App\Models\Product;
@@ -27,17 +28,21 @@ class ColorController extends Controller
             path: $path,
         )->schema(StructuredData::breadcrumbs(['Kleuren' => $path]));
 
+        $colors = Color::query()->real()
+            ->whereHas('products', self::purchasableParts(...))
+            ->withCount(['products' => self::purchasableParts(...)])
+            ->orderBy('name')
+            ->get();
+        $images = ColorBrickImagesQuery::get($colors->modelKeys());
+
         return inertia('colors/index', [
-            'colors' => Color::query()
-                ->whereHas('products', self::purchasableParts(...))
-                ->withCount(['products' => self::purchasableParts(...)])
-                ->orderBy('name')
-                ->get()
+            'colors' => $colors
                 ->map(fn (Color $color): array => [
                     'id' => $color->id,
                     'name' => $color->name,
                     'hex' => $color->hex,
                     'is_transparent' => (bool) $color->is_transparent,
+                    'image' => $images[$color->id] ?? null,
                     'count' => (int) $color->products_count,
                 ])
                 ->values()

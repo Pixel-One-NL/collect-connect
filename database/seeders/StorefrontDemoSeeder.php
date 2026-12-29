@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\Article;
-use App\Models\ArticleCategory;
 use App\Models\Color;
 use App\Models\Inventory;
 use App\Models\Minifig;
@@ -113,33 +111,7 @@ class StorefrontDemoSeeder extends Seeder
         Product::query()->inRandomOrder()->where('stock', '>', 0)->limit(6)->get()
             ->each(fn (Product $product, int $index) => TrendingProduct::query()->firstOrCreate(['product_id' => $product->id], ['sort_order' => $index]));
 
-        $categoryIds = [];
-        foreach (['Bouwtips', 'Verzamelen'] as $index => $name) {
-            $categoryIds[$name] = ArticleCategory::query()->firstOrCreate(['slug' => str($name)->slug()->toString()], ['name' => $name, 'sort_order' => $index])->id;
-        }
-
-        $featuredProducts = Product::query()->purchasable()->where('productable_type', (new Part)->getMorphClass())->orderByDesc('stock')->limit(3)->pluck('id')->all();
-
-        $articles = [
-            ['Zo vind je het onderdeelnummer op een steentje', 'Bouwtips'],
-            ['Je oude set van zolder weer compleet maken', 'Verzamelen'],
-            ['Plates, tiles en bricks: wat is het verschil?', 'Bouwtips'],
-        ];
-        foreach ($articles as $index => [$title, $category]) {
-            Article::query()->updateOrCreate(
-                ['slug' => str($title)->slug()->toString()],
-                [
-                    'title' => $title,
-                    'content' => '<h2>Waar begin je?</h2>'.collect(range(1, 3))->map(fn (): string => '<p>'.fake()->paragraph(6).'</p>')->implode('').'<h2>Handige tips</h2><p>'.fake()->paragraph(6).'</p>',
-                    'is_published' => true,
-                    'published_at' => now()->subDays($index * 7),
-                    'article_category_id' => $categoryIds[$category],
-                    'author_name' => 'Sanne de Vries',
-                    'author_role' => 'Bouwer bij Collect2Connect',
-                    'product_ids' => $featuredProducts,
-                ],
-            );
-        }
+        $this->call(BlogDemoSeeder::class);
 
         Artisan::call('content:install');
     }

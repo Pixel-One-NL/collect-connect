@@ -138,6 +138,11 @@ final readonly class CatalogFilters
             'year_to' => $this->yearTo,
             'sort' => $this->sort,
             'q' => $this->query,
+            'mode' => match ($this->match) {
+                'number' => 'nummer',
+                'name' => 'naam',
+                default => null,
+            },
             // Single-value keys kept for existing links and tests.
             'category_id' => $this->categories[0] ?? null,
             'color_id' => $this->colors[0] ?? null,

@@ -12,7 +12,7 @@ export default function NotifyForm({ productId, label }: { productId: number; la
     const form = useForm({ email: '' });
 
     return (
-        <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface-soft p-4">
+        <div className="flex flex-col gap-3 rounded-md border border-line bg-surface-soft p-4">
             <p className="text-body text-ink">
                 <strong>{label}</strong> is uitverkocht. Laat je e-mailadres achter, dan mailen we je zodra hij weer leverbaar is.
             </p>

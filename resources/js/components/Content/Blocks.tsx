@@ -18,7 +18,7 @@ function TableBlock({ data }: { data: Data }) {
     const rows = list<{ cells?: string[] }>(data.rows);
 
     return (
-        <figure className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <figure className="overflow-x-auto rounded-md border border-line bg-surface">
             <table className="w-full text-left text-body">
                 {text(data.caption) && <caption className="caption-bottom px-4 py-2 text-left text-caption text-muted">{text(data.caption)}</caption>}
                 <thead className="bg-surface-soft text-caption font-semibold text-ink">
@@ -60,9 +60,9 @@ function StatsBlock({ data }: { data: Data }) {
     return (
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {list<{ value?: string; label?: string }>(data.items).map((item, index) => (
-                <div key={index} className="flex flex-col-reverse rounded-lg border border-line bg-surface p-4 shadow-card">
+                <div key={index} className="flex flex-col-reverse rounded-md border border-line bg-surface p-4">
                     <dt className="text-caption text-muted">{item.label}</dt>
-                    <dd className="text-h2 font-bold tabular-nums text-primary">{item.value}</dd>
+                    <dd className="text-h2 tabular-nums text-primary">{item.value}</dd>
                 </div>
             ))}
         </dl>
@@ -73,9 +73,9 @@ function CtaBlock({ data }: { data: Data }) {
     const url = text(data.button_url);
 
     return (
-        <section className="flex flex-col items-start gap-3 rounded-xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <section className="flex flex-col items-start gap-3 rounded-md bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
-                <h2 className="text-h3 text-white">{text(data.title)}</h2>
+                <h2 className="text-h2 text-white">{text(data.title)}</h2>
                 {text(data.text) && <p className="mt-1 text-body text-on-dark-muted">{text(data.text)}</p>}
             </div>
             {url &&
@@ -98,11 +98,11 @@ function TeamBlock({ data }: { data: Data }) {
             {text(data.title) && <h2 className="text-h2 text-ink">{text(data.title)}</h2>}
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {list<{ name?: string; role?: string; photo?: string; bio?: string }>(data.members).map((member, index) => (
-                    <li key={index} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-card">
+                    <li key={index} className="flex flex-col gap-3 rounded-md border border-line bg-surface p-4">
                         {member.photo && /^https:\/\//.test(member.photo) ? (
                             <img src={member.photo} alt="" loading="lazy" width={64} height={64} className="size-16 rounded-full object-cover" />
                         ) : (
-                            <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-tint text-h3 font-bold text-primary">
+                            <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-tint text-h3 text-primary">
                                 {member.name?.charAt(0)}
                             </span>
                         )}
@@ -132,14 +132,14 @@ export function ContentBlock({ block }: { block: CmsBlock }) {
         case 'html':
             return <div className={richTextClasses} dangerouslySetInnerHTML={{ __html: text(data.html) }} />;
         case 'image':
-            return /^https:\/\//i.test(text(data.src)) ? <img loading="lazy" src={text(data.src)} alt={text(data.alt)} className="max-w-full rounded-lg" /> : null;
+            return /^https:\/\//i.test(text(data.src)) ? <img loading="lazy" src={text(data.src)} alt={text(data.alt)} className="max-w-full rounded-md" /> : null;
         case 'table':
             return <TableBlock data={data} />;
         case 'callout':
             return <CalloutBlock data={data} />;
         case 'faq':
             return (
-                <section className="flex flex-col gap-3">
+                <section className="flex flex-col gap-4">
                     {text(data.title) && <h2 className="text-h2 text-ink">{text(data.title)}</h2>}
                     <FaqList faqs={list<FaqItem>(data.faqs)} />
                 </section>
@@ -170,7 +170,7 @@ const columnClasses = ['md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3', 'md
 /** Renders a page's blocks, including legacy multi-column rows. */
 export default function Blocks({ blocks }: { blocks: CmsBlock[] }) {
     return (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-10 [&>h2]:-mb-6">
             {blocks.map((block, index) =>
                 block.columns ? (
                     <div key={index} className={cn('grid grid-cols-1 gap-6', columnClasses[Math.min(block.columns.length, 4) - 1] ?? columnClasses[0])}>

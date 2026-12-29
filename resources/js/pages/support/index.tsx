@@ -6,11 +6,11 @@ import { PackageIcon } from '@phosphor-icons/react/dist/csr/Package';
 import { TruckIcon } from '@phosphor-icons/react/dist/csr/Truck';
 import { useMemo, useState, type ReactNode } from 'react';
 
+import PageHeader from '@/components/Layout/PageHeader';
 import Container from '@/components/Container';
 import ContactOptions from '@/components/Content/ContactOptions';
 import FaqList, { type FaqItem } from '@/components/Content/FaqList';
 import OrderTrackingForm from '@/components/Content/OrderTrackingForm';
-import Breadcrumbs from '@/components/UI/Breadcrumbs';
 import Card from '@/components/UI/Card';
 import EmptyState from '@/components/UI/EmptyState';
 import IconTile from '@/components/UI/IconTile';
@@ -45,29 +45,26 @@ export default function Support({ categories }: { categories: FaqCategory[] }) {
 
     return (
         <>
-            <section className="bg-tint">
-                <Container className="flex items-end gap-6 pb-10 pt-4">
-                    <div className="min-w-0 flex-1">
-                        <Breadcrumbs items={[{ label: 'Home', href: home.url() }, { label: 'Klantenservice' }]} />
-                        <h1 className="mt-4 text-h1 text-ink max-sm:text-h2">Hoe kunnen we helpen?</h1>
-                        <p className="mt-2 max-w-2xl text-body-lg text-text">Zoek in de veelgestelde vragen, volg je bestelling of neem contact met ons op.</p>
-                        <Input
-                            type="search"
-                            label="Zoek in de veelgestelde vragen"
-                            hideLabel
-                            placeholder="Waar heb je een vraag over?"
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                            leading={<MagnifyingGlassIcon size={18} aria-hidden="true" />}
-                            size="lg"
-                            className="mt-5 max-w-xl"
-                        />
-                    </div>
-                    <Mascot name="ontdekker" width={180} height={180} priority decorative className="-mb-10 hidden w-40 shrink-0 md:block" />
-                </Container>
-            </section>
+            <PageHeader
+                breadcrumbs={[{ label: 'Home', href: home.url() }, { label: 'Klantenservice' }]}
+                title="Hoe kunnen we helpen?"
+                lead="Zoek in de veelgestelde vragen, volg je bestelling of neem contact met ons op."
+                figure={<Mascot name="ontdekker" width={180} height={180} priority decorative className="-mb-8 hidden w-40 shrink-0 md:block" />}
+            >
+                <Input
+                    type="search"
+                    label="Zoek in de veelgestelde vragen"
+                    hideLabel
+                    placeholder="Waar heb je een vraag over?"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    leading={<MagnifyingGlassIcon size={18} aria-hidden="true" />}
+                    size="lg"
+                    className="mt-5 max-w-xl"
+                />
+            </PageHeader>
 
-            <Container className="flex flex-col gap-12 py-10">
+            <Container className="flex flex-col gap-14 py-10">
                 {term === '' && (
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Onderwerpen">
                         {TOPICS.map((topic) => (
@@ -75,7 +72,7 @@ export default function Support({ categories }: { categories: FaqCategory[] }) {
                                 <Link
                                     // Falls back to all questions when the payment category has none.
                                     href={topic.href === '#betalen' && !categories.some((category) => category.slug === 'betalen') ? '#veelgestelde-vragen' : topic.href}
-                                    className="flex h-full items-start gap-3 rounded-lg border border-line bg-surface p-4 shadow-card transition-[box-shadow,transform,border-color] duration-(--duration-base) hover:-translate-y-0.5 hover:border-tint-line hover:shadow-raised"
+                                    className="flex h-full items-start gap-3 rounded-md border border-line bg-surface p-4 transition-colors duration-(--duration-fast) hover:border-primary"
                                 >
                                     <IconTile>{topic.icon}</IconTile>
                                     <span>
@@ -89,8 +86,8 @@ export default function Support({ categories }: { categories: FaqCategory[] }) {
                 )}
 
                 <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                    <section id="veelgestelde-vragen" aria-labelledby="faq-title" className="flex scroll-mt-28 flex-col gap-8">
-                        <h2 id="faq-title" className="text-h2 text-ink">
+                    <section id="veelgestelde-vragen" aria-labelledby="faq-title" className="scroll-mt-28">
+                        <h2 id="faq-title" className="mb-4 text-h2 text-ink">
                             Veelgestelde vragen
                         </h2>
                         {filtered.length === 0 ? (
@@ -106,9 +103,11 @@ export default function Support({ categories }: { categories: FaqCategory[] }) {
                             />
                         ) : (
                             filtered.map((category) => (
-                                <div key={category.id} id={category.slug} className="flex scroll-mt-28 flex-col gap-3">
-                                    <h3 className="text-h3 text-ink">{category.name}</h3>
-                                    {category.description && <p className="-mt-2 text-body text-muted">{category.description}</p>}
+                                <div key={category.id} id={category.slug} className="mt-10 scroll-mt-28 first-of-type:mt-0">
+                                    <div className="mb-4">
+                                        <h3 className="text-h3 text-ink">{category.name}</h3>
+                                        {category.description && <p className="mt-1 text-body text-muted">{category.description}</p>}
+                                    </div>
                                     <FaqList faqs={category.faqs} headingLevel="h4" />
                                 </div>
                             ))
@@ -116,11 +115,13 @@ export default function Support({ categories }: { categories: FaqCategory[] }) {
                     </section>
 
                     <aside className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
-                        <Card padded as="section" id="bestelling-volgen" aria-labelledby="tracking-title" className="flex scroll-mt-28 flex-col gap-3">
-                            <h2 id="tracking-title" className="text-h3 text-ink">
-                                Bestelling volgen
-                            </h2>
-                            <p className="text-body text-text">Vul je bestelnummer en de postcode van het bezorgadres in.</p>
+                        <Card padded as="section" id="bestelling-volgen" aria-labelledby="tracking-title" className="flex scroll-mt-28 flex-col gap-4">
+                            <div>
+                                <h2 id="tracking-title" className="text-h3 text-ink">
+                                    Bestelling volgen
+                                </h2>
+                                <p className="mt-1 text-body text-text">Vul je bestelnummer en de postcode van het bezorgadres in.</p>
+                            </div>
                             <OrderTrackingForm />
                         </Card>
                         <Card padded as="section" aria-labelledby="contact-title" className="flex flex-col gap-4">

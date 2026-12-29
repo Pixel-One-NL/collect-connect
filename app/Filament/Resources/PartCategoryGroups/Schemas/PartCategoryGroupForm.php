@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\PartCategoryGroups\Schemas;
 
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -26,6 +27,10 @@ class PartCategoryGroupForm
                     ->alphaDash()
                     ->unique(ignoreRecord: true)
                     ->maxLength(100),
+                ColorPicker::make('color')
+                    ->label('Kleur')
+                    ->helperText('Kleur van het steentje in het menu en de catalogus. Leeg = neutraal grijs.')
+                    ->regex('/^#[0-9a-f]{6}$/i'),
                 TextInput::make('sort_order')
                     ->label('Volgorde')
                     ->numeric()

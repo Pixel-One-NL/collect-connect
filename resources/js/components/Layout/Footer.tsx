@@ -127,7 +127,7 @@ function useColumns(): FooterColumn[] {
 }
 
 /** Badges for the configured payment methods. */
-export function PaymentBadges({ onDark = false }: { onDark?: boolean }) {
+export function PaymentBadges() {
     const { shop } = usePage().props;
 
     return (
@@ -135,11 +135,7 @@ export function PaymentBadges({ onDark = false }: { onDark?: boolean }) {
             {shop.paymentBadges.map((badge) => (
                 <li
                     key={badge}
-                    className={
-                        onDark
-                            ? 'flex h-7 items-center rounded-md bg-white px-2.5 text-caption font-semibold text-ink'
-                            : 'flex h-7 items-center rounded-md border border-tint-line bg-surface px-2.5 text-caption font-semibold text-ink'
-                    }
+                    className="flex h-7 items-center rounded-md border border-line bg-surface px-2.5 text-caption font-semibold text-ink"
                 >
                     {badge}
                 </li>
@@ -157,25 +153,22 @@ export function WithdrawalLink() {
     );
 }
 
-/** Blue sign-up card that opens the footer on every page. */
-function NewsletterCard() {
+/** Newsletter sign-up, the first row of the footer on every page. */
+function Newsletter() {
     return (
-        <section aria-labelledby="newsletter-title" className="flex flex-col gap-x-12 gap-y-6 rounded-xl bg-primary p-6 text-white sm:p-9 lg:flex-row lg:items-center lg:justify-between">
-            <div className="min-w-0 flex-1">
-                <p className="eyebrow mb-2 text-on-primary-muted">Nieuwsbrief</p>
-                <h2 id="newsletter-title" className="text-h2 text-white">
+        <section aria-labelledby="newsletter-title" className="grid items-start gap-x-16 gap-y-5 border-b border-tint-line pb-10 lg:grid-cols-2">
+            <div>
+                <h2 id="newsletter-title" className="text-h2 text-ink">
                     Als eerste nieuwe voorraad zien?
                 </h2>
-                <p className="mt-2 text-body-lg text-on-primary-muted">Nieuwe onderdelen, zeldzame minifiguren en acties, hooguit één keer per maand in je inbox.</p>
+                <p className="mt-1 max-w-lg text-body-lg text-text">Nieuwe onderdelen, zeldzame minifiguren en acties, hooguit één keer per maand in je inbox.</p>
             </div>
-            <div className="min-w-0 flex-1">
-                <NewsletterForm source="footer" onPrimary />
-            </div>
+            <NewsletterForm source="footer" showPrivacy />
         </section>
     );
 }
 
-/** Site footer: newsletter card, about + link columns (accordions on phones), payment and legal bar. */
+/** Site footer: newsletter, about + link columns (accordions on phones), payment and legal bar. */
 export default function Footer() {
     const { shop } = usePage().props;
     const columns = useColumns();
@@ -185,7 +178,7 @@ export default function Footer() {
         <footer className="mt-16 bg-tint">
             <StudDivider tone="tint" className="-mt-3" />
             <Container className="pt-10 sm:pt-14">
-                <NewsletterCard />
+                <Newsletter />
 
                 <div className="grid gap-x-8 gap-y-6 py-10 md:grid-cols-2 md:gap-y-10 md:py-14 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
                     <div className="flex flex-col items-start gap-4">
@@ -198,7 +191,7 @@ export default function Footer() {
                     {/* Desktop columns */}
                     {columns.map((column) => (
                         <nav key={column.title} aria-label={column.title} className="hidden md:block">
-                            <h2 className="mb-3.5 text-body font-bold text-ink">{column.title}</h2>
+                            <h2 className="mb-3 text-h4 text-ink">{column.title}</h2>
                             {column.content}
                         </nav>
                     ))}

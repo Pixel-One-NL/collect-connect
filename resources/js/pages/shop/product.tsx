@@ -10,7 +10,7 @@ import ProductSafety, { type ProductSafetyInfo } from '@/components/Shop/Product
 import Specs from '@/components/Shop/Product/Specs';
 import StickyBuyBar from '@/components/Shop/Product/StickyBuyBar';
 import SetCard from '@/components/Shop/Sets/SetCard';
-import Breadcrumbs from '@/components/UI/Breadcrumbs';
+import Breadcrumbs, { GroupCrumb } from '@/components/UI/Breadcrumbs';
 import Chip from '@/components/UI/Chip';
 import Mascot from '@/components/UI/Mascot';
 import Pagination from '@/components/UI/Pagination';
@@ -63,6 +63,7 @@ export default function ProductPage({ product: { data: product }, suggestions: {
                     items={[
                         { label: 'Home', href: home().url },
                         isPart ? { label: 'Onderdelen', href: catalog.parts().url } : { label: 'Minifiguren', href: catalog.minifigs().url },
+                        ...(product.category_group ? [{ label: <GroupCrumb name={product.category_group.label} color={product.category_group.color} />, href: product.category_group.url }] : []),
                         ...(isPart && product.category_link ? [{ label: product.category_link.label, href: product.category_link.url }] : []),
                         { label: product.title },
                     ]}
@@ -70,10 +71,10 @@ export default function ProductPage({ product: { data: product }, suggestions: {
             </Container>
 
             <Container className="grid items-start gap-x-10 gap-y-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-xl bg-surface-soft md:sticky md:top-44 md:h-[27.5rem]">
+                <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-md bg-surface-soft md:sticky md:top-44 md:h-[27.5rem]">
                     <ProductImage key={product.id} src={product.image} alt={label} type={product.type} className="size-3/5 mix-blend-multiply" />
                     {product.color && (
-                        <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-caption font-semibold text-ink">
+                        <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-sm bg-surface px-3 py-1.5 text-caption font-semibold text-ink">
                             <SwatchDot color={product.color} />
                             {product.color.name}
                         </span>
@@ -82,7 +83,7 @@ export default function ProductPage({ product: { data: product }, suggestions: {
 
                 <div className="flex min-w-0 flex-col gap-5">
                     <div>
-                        <div className="mb-2.5 flex flex-wrap gap-2">
+                        <div className="mb-2 flex flex-wrap gap-2">
                             {product.lego_number && <Tag tone="primary">{isPart ? `LEGO-nr. ${product.lego_number}` : product.lego_number}</Tag>}
                             {product.category_link && (
                                 <Link href={product.category_link.url} className="rounded-sm hover:brightness-95">
@@ -90,8 +91,8 @@ export default function ProductPage({ product: { data: product }, suggestions: {
                                 </Link>
                             )}
                         </div>
-                        <h1 className="text-h1 text-ink sm:text-display">{product.title}</h1>
-                        {sub && <p className="mt-1.5 text-body-lg text-text">{sub}</p>}
+                        <h1 className="text-h1 text-ink">{product.title}</h1>
+                        {sub && <p className="mt-2 text-body-lg text-text">{sub}</p>}
                     </div>
                     <BuyBox ref={buyBoxRef} product={product} quantity={quantity} onQuantityChange={setQuantity} />
                     <Specs product={product} setCount={setCount} />
@@ -105,17 +106,19 @@ export default function ProductPage({ product: { data: product }, suggestions: {
                 {print_variants.data.length > 0 && (
                     <section className="pt-14">
                         <SectionHeading title={`${product.title} met print`} lead="Zelfde vorm, met ogen, gezichtjes of een andere opdruk." />
-                        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+                        <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0">
+                            <div className="compartments flex w-max sm:grid sm:w-auto sm:grid-cols-3 lg:grid-cols-5">
                             {print_variants.data.map((variant) => (
-                                <ProductCard key={variant.id} product={variant} className="w-44 shrink-0 snap-start sm:w-auto" />
+                                <ProductCard key={variant.id} product={variant} className="w-44 shrink-0 sm:w-auto" />
                             ))}
+                            </div>
                         </div>
                     </section>
                 )}
 
                 {related.length > 0 && (
-                    <section aria-labelledby="suggestions-heading" className="mt-12 rounded-xl bg-surface-soft p-6">
-                        <h2 id="suggestions-heading" className="mb-3 text-h3 text-ink">
+                    <section aria-labelledby="suggestions-heading" className="mt-14 rounded-md bg-surface-soft p-6">
+                        <h2 id="suggestions-heading" className="mb-4 text-h2 text-ink">
                             {isPart ? 'Andere onderdelen die je vaak nodig hebt' : 'Andere minifiguren'}
                         </h2>
                         <ul className="flex flex-wrap gap-2">

@@ -12,15 +12,17 @@ export type PaginationProps = {
     pagination: { meta?: PaginationMeta } | PaginationMeta | null | undefined;
     label?: string;
     preserveScroll?: boolean;
+    /** Id of the list on the page; page links jump to it. */
+    fragment?: string;
     className?: string;
 };
 
-function toPath(url: string | null): string | null {
+function toPath(url: string | null, fragment?: string): string | null {
     if (!url) {
         return null;
     }
     const parsed = new URL(url, window.location.origin);
-    return `${parsed.pathname}${parsed.search}`;
+    return `${parsed.pathname}${parsed.search}${fragment ? `#${fragment}` : ''}`;
 }
 
 const base =
@@ -30,7 +32,7 @@ const idle = 'border-line bg-surface text-ink hover:border-primary hover:bg-tint
 const disabled = 'cursor-not-allowed border-line-soft bg-surface-soft text-muted/60';
 
 /** Previous / numbered / next page links for Laravel paginators. */
-export default function Pagination({ pagination, label = 'Paginering', preserveScroll = false, className }: PaginationProps) {
+export default function Pagination({ pagination, label = 'Paginering', preserveScroll = false, fragment, className }: PaginationProps) {
     const meta = (pagination && 'meta' in pagination && pagination.meta ? pagination.meta : pagination) as PaginationMeta | null | undefined;
 
     if (!meta || meta.last_page <= 1) {
@@ -39,8 +41,8 @@ export default function Pagination({ pagination, label = 'Paginering', preserveS
 
     const links = meta.links ?? [];
     const pages = links.slice(1, -1);
-    const previous = toPath(links[0]?.url ?? null);
-    const next = toPath(links.at(-1)?.url ?? null);
+    const previous = toPath(links[0]?.url ?? null, fragment);
+    const next = toPath(links.at(-1)?.url ?? null, fragment);
 
     return (
         <nav aria-label={label} className={cn('mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-between', className)}>
@@ -56,7 +58,7 @@ export default function Pagination({ pagination, label = 'Paginering', preserveS
                 )}
 
                 {pages.map((link, index) => {
-                    const href = toPath(link.url);
+                    const href = toPath(link.url, fragment);
 
                     if (link.active) {
                         return (

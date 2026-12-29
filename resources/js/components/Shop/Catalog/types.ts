@@ -3,7 +3,7 @@ export type CatalogType = 'part' | 'minifig' | 'search' | 'new';
 export type CategoryFacet = { id: number; name: string; group_id: number | null; count: number };
 export type ColorFacet = { id: number; name: string; hex: string; is_transparent: boolean; count: number };
 export type ThemeOption = { id: number; name: string; parent_id: number | null };
-export type CategoryGroup = { id: number; name: string; slug: string; category_ids: number[] };
+export type CategoryGroup = { id: number; name: string; slug: string; color: string | null; category_ids: number[] };
 
 export type CatalogFilterOptions = {
     groups: CategoryGroup[];
@@ -27,8 +27,23 @@ export type ActiveFilters = {
     year_to: number | null;
     sort: string;
     q: string;
+    /** What a search looks in: part number ("nummer"), name ("naam") or both. */
+    mode: string | null;
     count: number;
 };
+
+export type FilterProps = {
+    options: CatalogFilterOptions;
+    active: ActiveFilters;
+    onChange: (changes: Partial<ActiveFilters>) => void;
+};
+
+/** The chosen group, or the one that holds every ticked category. */
+export function currentGroup(options: CatalogFilterOptions, active: ActiveFilters): CategoryGroup | undefined {
+    return options.groups.find((group) =>
+        active.group ? group.slug === active.group : active.categories.length > 0 && active.categories.every((id) => group.category_ids.includes(id)),
+    );
+}
 
 export type SortOption = { value: string; label: string };
 
@@ -48,6 +63,7 @@ export function toQuery(active: ActiveFilters): Record<string, string | number |
     if (active.year_to !== null) query.year_to = active.year_to;
     if (active.sort) query.sort = active.sort;
     if (active.q) query.q = active.q;
+    if (active.mode) query.mode = active.mode;
 
     return query;
 }

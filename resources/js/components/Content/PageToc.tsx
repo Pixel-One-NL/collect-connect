@@ -66,11 +66,11 @@ export default function PageToc({ entries, className }: { entries: TocEntry[]; c
     return (
         <nav aria-label="Inhoudsopgave" className={className}>
             <div className="hidden lg:block">
-                <p className="eyebrow mb-3 text-muted">Op deze pagina</p>
+                <p className="mb-3 text-body font-semibold text-ink">Op deze pagina</p>
                 <TocLinks entries={entries} active={active} />
             </div>
             <Collapsible
-                className="rounded-lg border border-line bg-surface p-3 lg:hidden"
+                className="rounded-md border border-line bg-surface p-3 lg:hidden"
                 triggerClassName="flex w-full items-center justify-between text-body font-semibold text-ink"
                 trigger={(open) => (
                     <>

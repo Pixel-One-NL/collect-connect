@@ -1,7 +1,5 @@
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
-import { MinusIcon } from '@phosphor-icons/react/dist/csr/Minus';
-import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
@@ -21,7 +19,7 @@ export type AccordionProps = {
     value?: string[];
     onValueChange?: (value: string[]) => void;
     multiple?: boolean;
-    /** `card` = bordered list, `line` = ruled list with a +/− toggle (FAQ), `plain` = compact (filters, footer). */
+    /** `card` = bordered list, `line` = ruled list (FAQ), `plain` = compact (filters, footer). */
     look?: 'card' | 'line' | 'plain';
     headingLevel?: 'h2' | 'h3' | 'h4';
     className?: string;
@@ -48,7 +46,7 @@ export default function Accordion({
             value={value}
             onValueChange={(next) => onValueChange?.(next as string[])}
             multiple={multiple}
-            className={cn(card ? 'divide-y divide-line rounded-lg border border-line bg-surface' : 'flex flex-col', line && 'border-t border-line', className)}
+            className={cn(card ? 'divide-y divide-line rounded-md border border-line bg-surface' : 'flex flex-col', line && 'border-t border-line', className)}
         >
             {items.map((item) => (
                 <BaseAccordion.Item key={item.value} value={item.value} id={item.id} className={cn(!card && 'border-b border-line', look === 'plain' && 'last:border-b-0')}>
@@ -64,14 +62,7 @@ export default function Accordion({
                         >
                             <span className="min-w-0 flex-1">{item.title}</span>
                             {item.meta && <span className="text-caption font-normal text-muted">{item.meta}</span>}
-                            {line ? (
-                                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line text-primary">
-                                    <PlusIcon size={14} weight="bold" className="group-data-panel-open:hidden" />
-                                    <MinusIcon size={14} weight="bold" className="hidden group-data-panel-open:block" />
-                                </span>
-                            ) : (
-                                <CaretDownIcon size={16} className="shrink-0 text-muted transition-transform duration-(--duration-base) group-data-panel-open:rotate-180" aria-hidden="true" />
-                            )}
+                            <CaretDownIcon size={16} className="shrink-0 text-muted transition-transform duration-(--duration-base) group-data-panel-open:rotate-180" aria-hidden="true" />
                         </BaseAccordion.Trigger>
                     </BaseAccordion.Header>
                     <BaseAccordion.Panel

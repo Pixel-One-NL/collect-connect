@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Pivots\PartColor;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -32,6 +34,17 @@ class Color extends Model
             'bricqer_color_id' => 'integer',
             'is_transparent' => 'boolean',
         ];
+    }
+
+    /**
+     * Real colours only: leaves out Rebrickable's placeholders such as "(Not Applicable)" and "[Unknown]".
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function real(Builder $query): void
+    {
+        $query->where('name', 'not like', '(%')->where('name', 'not like', '[%');
     }
 
     /**

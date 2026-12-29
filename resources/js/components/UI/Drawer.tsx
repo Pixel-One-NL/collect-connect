@@ -12,6 +12,10 @@ export type DrawerSide = 'left' | 'right' | 'bottom';
 export type DrawerProps = {
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    /** Runs once the open or close transition is done. */
+    onOpenChangeComplete?: (open: boolean) => void;
+    /** Return false to leave focus alone after closing, e.g. when another dialog takes over. */
+    finalFocus?: () => boolean;
     trigger?: ReactElement;
     side?: DrawerSide;
     title: ReactNode;
@@ -36,7 +40,7 @@ const viewport: Record<DrawerSide, string> = {
 const popup: Record<DrawerSide, string> = {
     left: 'h-full w-[min(24rem,calc(100vw-3rem))] [transform:translateX(var(--drawer-swipe-movement-x))] data-starting-style:[transform:translateX(-100%)] data-ending-style:[transform:translateX(-100%)]',
     right: 'h-full w-[min(28rem,calc(100vw-3rem))] [transform:translateX(var(--drawer-swipe-movement-x))] data-starting-style:[transform:translateX(100%)] data-ending-style:[transform:translateX(100%)]',
-    bottom: 'max-h-[85dvh] w-full rounded-t-xl [transform:translateY(var(--drawer-swipe-movement-y))] data-starting-style:[transform:translateY(100%)] data-ending-style:[transform:translateY(100%)]',
+    bottom: 'max-h-[85dvh] w-full rounded-t-md [transform:translateY(var(--drawer-swipe-movement-y))] data-starting-style:[transform:translateY(100%)] data-ending-style:[transform:translateY(100%)]',
 };
 
 const swipe: Record<DrawerSide, 'left' | 'right' | 'down'> = { left: 'left', right: 'right', bottom: 'down' };
@@ -45,6 +49,8 @@ const swipe: Record<DrawerSide, 'left' | 'right' | 'down'> = { left: 'left', rig
 export default function Drawer({
     open,
     onOpenChange,
+    onOpenChangeComplete,
+    finalFocus,
     trigger,
     side = 'right',
     title,
@@ -57,12 +63,13 @@ export default function Drawer({
     children,
 }: DrawerProps) {
     return (
-        <BaseDrawer.Root open={open} onOpenChange={onOpenChange} swipeDirection={swipe[side]}>
+        <BaseDrawer.Root open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete} swipeDirection={swipe[side]}>
             {trigger && <BaseDrawer.Trigger render={trigger} />}
             <BaseDrawer.Portal>
                 <BaseDrawer.Backdrop className={cn(backdropClasses, 'data-swiping:duration-0')} />
                 <BaseDrawer.Viewport className={cn('fixed inset-0 z-50 flex', viewport[side])}>
                     <BaseDrawer.Popup
+                        finalFocus={finalFocus}
                         className={cn(
                             'flex flex-col bg-surface shadow-float outline-none transition-transform duration-(--duration-slow) data-swiping:duration-0 data-swiping:select-none',
                             popup[side],

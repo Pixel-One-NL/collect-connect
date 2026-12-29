@@ -58,7 +58,7 @@ export function RadioCard({ value, disabled, className, children }: { value: str
             nativeButton
             render={<button type="button" />}
             className={cn(
-                'group relative flex w-full cursor-pointer rounded-lg border border-line bg-surface p-4 text-left',
+                'group relative flex w-full cursor-pointer rounded-md border border-line bg-surface p-4 text-left',
                 'transition-[border-color,box-shadow,background-color] duration-(--duration-fast) hover:border-line-strong',
                 'outline-none focus-visible:ring-2 focus-visible:ring-primary/30',
                 'data-checked:border-primary data-checked:bg-tint/40 data-checked:ring-1 data-checked:ring-primary',

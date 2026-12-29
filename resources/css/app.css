@@ -52,37 +52,43 @@
     /* Legacy aliases, removed once every component uses the tokens above */
     --color-secondary: #26c6ff;
 
+    /* One corner radius for everything; `sm` only for small parts inside another element (tags, checkboxes). */
+    --radius-*: initial;
     --radius-sm: 4px;
     --radius-md: 6px;
-    --radius-lg: 10px;
-    --radius-xl: 16px;
 
-    --shadow-card: 0 1px 2px rgb(15 27 45 / 0.06);
-    --shadow-raised: 0 1px 2px rgb(15 27 45 / 0.04), 0 6px 16px rgb(11 111 184 / 0.08);
-    --shadow-float: 0 4px 12px rgb(15 27 45 / 0.08), 0 16px 40px rgb(11 111 184 / 0.16);
+    /* Only things that float above the page cast a shadow. */
+    --shadow-float: 0 8px 24px rgb(15 27 45 / 0.18);
 
     --container-site: 1320px;
 
-    /* Type scale (font-size / line-height / letter-spacing / weight) */
-    --text-display: 40px;
-    --text-display--line-height: 44px;
-    --text-display--letter-spacing: -0.5px;
+    /*
+     * Type scale. Headings bring their own weight (700) and shrink on phones, see `:root` below.
+     * Running text is 400, or `font-semibold` for labels and emphasis. No other sizes or weights exist.
+     */
+    --font-weight-*: initial;
+    --font-weight-normal: 400;
+    --font-weight-semibold: 600;
+    --text-*: initial;
+    --text-display: 60px;
+    --text-display--line-height: 60px;
+    --text-display--letter-spacing: -0.025em;
     --text-display--font-weight: 700;
     --text-h1: 32px;
-    --text-h1--line-height: 36px;
-    --text-h1--letter-spacing: -0.4px;
+    --text-h1--line-height: 40px;
+    --text-h1--letter-spacing: -0.015em;
     --text-h1--font-weight: 700;
     --text-h2: 24px;
     --text-h2--line-height: 32px;
-    --text-h2--letter-spacing: -0.3px;
+    --text-h2--letter-spacing: -0.0125em;
     --text-h2--font-weight: 700;
-    --text-h3: 20px;
-    --text-h3--line-height: 28px;
-    --text-h3--letter-spacing: -0.2px;
-    --text-h3--font-weight: 600;
+    --text-h3: 18px;
+    --text-h3--line-height: 24px;
+    --text-h3--letter-spacing: -0.01em;
+    --text-h3--font-weight: 700;
     --text-h4: 16px;
     --text-h4--line-height: 24px;
-    --text-h4--font-weight: 600;
+    --text-h4--font-weight: 700;
     --text-body-lg: 16px;
     --text-body-lg--line-height: 24px;
     --text-body: 14px;
@@ -118,12 +124,37 @@
     }
 }
 
-@utility eyebrow {
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+/*
+ * The parts drawer: cells that share their dividing lines, inside one rounded frame.
+ * Put it on the grid; the cells bring a 1px border.
+ */
+@utility compartments {
+    position: relative;
+    gap: 0;
+    padding: 1px 0 0 1px;
+    overflow: clip;
+    border-radius: var(--radius-md);
+
+    & > * {
+        margin: -1px 0 0 -1px;
+    }
+
+    /* A highlighted cell gets the same corners as the frame. */
+    & > :hover,
+    & > :focus-within {
+        border-radius: var(--radius-md);
+    }
+
+    /* The frame, over the square outer borders of the cells. */
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border: 1px solid var(--color-line);
+        border-radius: inherit;
+        pointer-events: none;
+    }
 }
 
 @utility container-site {
@@ -138,6 +169,27 @@
 }
 
 @layer base {
+    :root {
+        @media (width < 64rem) {
+            --text-display: 40px;
+            --text-display--line-height: 44px;
+        }
+
+        @media (width < 40rem) {
+            --text-display: 32px;
+            --text-display--line-height: 36px;
+            --text-h1: 24px;
+            --text-h1--line-height: 32px;
+            --text-h2: 20px;
+            --text-h2--line-height: 28px;
+        }
+    }
+
+    b,
+    strong {
+        font-weight: var(--font-weight-semibold);
+    }
+
     *, ::before, ::after {
         transition-timing-function: var(--ease-in-out);
         animation-timing-function: var(--ease-in-out);

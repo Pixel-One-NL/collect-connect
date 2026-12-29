@@ -9,7 +9,7 @@ export type ProductSafetyInfo = {
 export default function ProductSafety({ manufacturer, warning }: ProductSafetyInfo) {
     return (
         <section aria-labelledby="safety-heading" className="border-t border-line pt-5 text-body text-text">
-            <h2 id="safety-heading" className="mb-2 text-h4 text-ink">
+            <h2 id="safety-heading" className="mb-3 text-h4 text-ink">
                 Productveiligheid
             </h2>
             {warning && (

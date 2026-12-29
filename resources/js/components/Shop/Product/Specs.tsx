@@ -29,7 +29,7 @@ export default function Specs({ product, setCount }: { product: Product; setCoun
     };
 
     return (
-        <section aria-labelledby="specs-heading" className="max-md:rounded-lg max-md:border max-md:border-line max-md:px-4 max-md:py-3">
+        <section aria-labelledby="specs-heading" className="max-md:rounded-md max-md:border max-md:border-line max-md:px-4 max-md:py-3">
             <h2 id="specs-heading" className="sr-only">
                 Specificaties
             </h2>

@@ -37,14 +37,14 @@ export default function CheckoutConfirmation({ order: orderProp, canCreateAccoun
     return (
         <>
             <Head title={`Bestelling ${order.number}`} />
-            <Container className="max-w-5xl pb-16 pt-8">
-                <section className="flex items-center gap-6 rounded-xl bg-tint p-6 sm:p-8">
+            <Container className="max-w-5xl pb-16 pt-6">
+                <section className="flex items-center gap-6 rounded-md bg-tint p-6 sm:p-8">
                     <div className="flex-1">
                         <p className={`flex items-center gap-2 text-body font-semibold ${paid ? 'text-success' : cancelled ? 'text-danger' : 'text-warning'}`}>
                             {paid ? <CheckCircleIcon size={20} weight="fill" /> : <ClockIcon size={20} weight="fill" />}
                             {paid ? 'Bestelling geplaatst en betaald' : cancelled ? 'Bestelling geannuleerd' : 'Wacht op betaling'}
                         </p>
-                        <h1 className="mt-2 text-h1 text-ink max-sm:text-h2">{paid ? `Bedankt, ${firstName}! We gaan je steentjes pakken.` : cancelled ? 'Deze bestelling gaat niet door' : 'Je betaling is nog niet afgerond'}</h1>
+                        <h1 className="mt-2 text-h1 text-ink">{paid ? `Bedankt, ${firstName}! We gaan je steentjes pakken.` : cancelled ? 'Deze bestelling gaat niet door' : 'Je betaling is nog niet afgerond'}</h1>
                         <p className="mt-2 text-body-lg text-text">
                             Je ordernummer is <strong className="text-ink">{order.number}</strong>.{' '}
                             {paid ? (
@@ -91,7 +91,7 @@ export default function CheckoutConfirmation({ order: orderProp, canCreateAccoun
                     <div className="flex flex-col gap-6">
                         {!cancelled && (
                             <Card padded>
-                                <h2 className="mb-5 text-h3 text-ink">Status</h2>
+                                <h2 className="mb-4 text-h3 text-ink">Status</h2>
                                 <OrderStatusTracker order={order} />
                             </Card>
                         )}
@@ -102,7 +102,7 @@ export default function CheckoutConfirmation({ order: orderProp, canCreateAccoun
                                     <UserIcon size={20} />
                                 </IconTile>
                                 <div className="flex-1">
-                                    <h2 className="text-h4 text-ink">Account aanmaken met één klik</h2>
+                                    <h2 className="text-h3 text-ink">Account aanmaken met één klik</h2>
                                     <p className="mt-1 text-body text-text">Je gegevens staan al klaar. Met een account zie je je bestellingen terug en bestel je de volgende keer sneller.</p>
                                     {errors.email && (
                                         <Alert tone="warning" className="mt-3">
@@ -130,7 +130,7 @@ export default function CheckoutConfirmation({ order: orderProp, canCreateAccoun
                                 {items.map((item) => (
                                     <li key={item.id} className="flex justify-between gap-4 py-2 text-body">
                                         <span className="min-w-0">
-                                            <span className="block truncate font-medium text-ink">{item.title}</span>
+                                            <span className="block truncate font-semibold text-ink">{item.title}</span>
                                             <span className="text-caption text-muted">
                                                 {[item.color_name, item.lego_number].filter(Boolean).join(' · ')} · {item.quantity} × {formatCents(item.unit_price_cents)}
                                             </span>
@@ -164,7 +164,7 @@ export default function CheckoutConfirmation({ order: orderProp, canCreateAccoun
 
                     <aside className="flex flex-col gap-4">
                         <Card padded>
-                            <h2 className="mb-2 text-h4 text-ink">Bezorgadres</h2>
+                            <h2 className="mb-4 text-h3 text-ink">Bezorgadres</h2>
                             <address className="text-body not-italic text-text">
                                 {order.name}
                                 {order.shipping_company && <><br />{order.shipping_company}</>}
@@ -175,7 +175,7 @@ export default function CheckoutConfirmation({ order: orderProp, canCreateAccoun
                             </address>
                         </Card>
                         <Card padded>
-                            <h2 className="mb-2 text-h4 text-ink">Betaling</h2>
+                            <h2 className="mb-4 text-h3 text-ink">Betaling</h2>
                             <p className="flex items-center justify-between text-body text-text">
                                 {order.payment_method_label}
                                 <Tag tone={payment === 'paid' ? 'success' : cancelled || payment === 'failed' || payment === 'expired' ? 'danger' : 'warning'}>
@@ -185,7 +185,7 @@ export default function CheckoutConfirmation({ order: orderProp, canCreateAccoun
                             {order.customer_note && <p className="mt-3 text-caption text-muted">Opmerking: {order.customer_note}</p>}
                         </Card>
                         {!cancelled && <Card padded>
-                            <h2 className="mb-2 text-h4 text-ink">Iets aanpassen?</h2>
+                            <h2 className="mb-4 text-h3 text-ink">Iets aanpassen?</h2>
                             <p className="text-body text-text">Tot het inpakken kunnen we je adres of aantallen nog wijzigen. Neem contact op met je ordernummer erbij.</p>
                             {shop.contact.email && <p className="mt-2 text-body">{shop.contact.email}</p>}
                             {shop.contact.phone && <p className="text-body">{shop.contact.phone}</p>}

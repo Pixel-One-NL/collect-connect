@@ -39,7 +39,7 @@ class CartController extends Controller
         }
 
         if ($added->isEmpty()) {
-            Toast::error('Geen van deze kleuren is nog op voorraad.', 'Niet toegevoegd');
+            Toast::error('Geen van deze kleuren is nog op voorraad.', 'Niet toegevoegd', place: 'cart');
 
             return back();
         }
@@ -47,11 +47,7 @@ class CartController extends Controller
         $pieces = $added->sum(fn (Product $product): int => min($quantities[$product->id] ?? 0, $product->stock));
         $colors = $added->count();
 
-        Toast::success(
-            sprintf('%d stuks in %d %s', $pieces, $colors, $colors === 1 ? 'kleur' : 'kleuren'),
-            'Toegevoegd aan je winkelwagen',
-            ['label' => 'Bekijk winkelwagen', 'href' => route('cart.show', absolute: false)],
-        );
+        Toast::addedToCart(sprintf('%d stuks in %d %s', $pieces, $colors, $colors === 1 ? 'kleur' : 'kleuren'));
 
         return back();
     }
@@ -66,18 +62,14 @@ class CartController extends Controller
         $product = Product::query()->whereKey($validated['product_id'])->firstOrFail();
 
         if (! $product->isPurchasable()) {
-            Toast::error('Dit product is helaas niet meer op voorraad.', 'Niet toegevoegd');
+            Toast::error('Dit product is helaas niet meer op voorraad.', 'Niet toegevoegd', place: 'cart');
 
             return back();
         }
 
         $this->cartService->addItem($product, $validated['quantity']);
 
-        Toast::success(
-            (string) ($product->commerce_title ?: $product->productable?->name),
-            'Toegevoegd aan je winkelwagen',
-            ['label' => 'Bekijk winkelwagen', 'href' => route('cart.show', absolute: false)],
-        );
+        Toast::addedToCart((string) ($product->commerce_title ?: $product->productable?->name));
 
         return back();
     }
@@ -108,7 +100,7 @@ class CartController extends Controller
         $this->cartService->removeItems($ids);
         $removed = $before - $this->cartService->getItems()->count();
 
-        Toast::success(sprintf('%d %s verwijderd uit je mandje.', $removed, $removed === 1 ? 'onderdeel' : 'onderdelen'));
+        Toast::success(sprintf('%d %s verwijderd uit je mandje.', $removed, $removed === 1 ? 'onderdeel' : 'onderdelen'), place: 'cart');
 
         return back();
     }
@@ -117,7 +109,7 @@ class CartController extends Controller
     {
         $this->cartService->clear();
 
-        Toast::success('Je mandje is leeg.');
+        Toast::success('Je mandje is leeg.', place: 'cart');
 
         return back();
     }

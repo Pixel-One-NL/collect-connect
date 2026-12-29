@@ -14,16 +14,13 @@ export type AddToCartFormProps = {
     /** Used for the quantity field's accessible name. */
     name: string;
     defaultQuantity?: number;
+    /** `md` fills a product card; `sm` is for list rows. */
     size?: 'sm' | 'md';
-    /** Show only the cart icon on the button. */
-    compact?: boolean;
     className?: string;
-    /** Classes for the quantity field, e.g. to hide it on phones. */
-    fieldClassName?: string;
 };
 
-/** Quantity + "In mandje" button. Shows a short ✓ state after a successful add. */
-export default function AddToCartForm({ productId, stock, purchasable, name, defaultQuantity = 1, size = 'md', compact = false, className, fieldClassName }: AddToCartFormProps) {
+/** Quantity + cart button. Shows a short ✓ state after a successful add. */
+export default function AddToCartForm({ productId, stock, purchasable, name, defaultQuantity = 1, size = 'md', className }: AddToCartFormProps) {
     const { addItem, processing } = useCart();
     const [quantity, setQuantity] = useState<number | null>(Math.min(defaultQuantity, Math.max(stock, 1)));
     const [added, setAdded] = useState(false);
@@ -55,26 +52,27 @@ export default function AddToCartForm({ productId, stock, purchasable, name, def
                 max={Math.max(stock, 1)}
                 disabled={disabled}
                 size={size}
-                hideButtons={size === 'sm'}
+                hideButtons
                 aria-label={`Aantal ${name}`}
-                className={cn(size === 'sm' ? 'w-14' : 'w-28', fieldClassName)}
+                className={size === 'sm' ? 'w-14' : 'w-20'}
             />
             <Button
                 type="submit"
                 size={size}
+                variant={added ? 'success' : size === 'md' ? 'primary' : 'outline'}
                 disabled={disabled}
                 loading={busy}
-                iconOnly={compact}
-                aria-label={compact ? `${name} in mandje` : undefined}
-                className={cn(compact ? '' : 'flex-1', added && 'bg-success hover:bg-success')}
+                iconOnly
+                aria-label={`${name} in mandje`}
+                title="In mandje"
+                className={size === 'md' ? 'flex-1' : undefined}
             >
                 {!busy && (
-                    <span className="relative flex size-4 items-center justify-center">
-                        <ShoppingCartIcon size={16} className={cn('absolute transition-[opacity,transform] duration-(--duration-base)', added ? 'scale-75 opacity-0' : 'opacity-100')} aria-hidden="true" />
-                        <CheckIcon size={16} weight="bold" className={cn('absolute transition-[opacity,transform] duration-(--duration-base)', added ? 'opacity-100' : 'scale-75 opacity-0')} aria-hidden="true" />
+                    <span className="relative flex size-5 items-center justify-center">
+                        <ShoppingCartIcon size={20} className={cn('absolute transition-[opacity,scale] duration-(--duration-base)', added ? 'scale-75 opacity-0' : 'opacity-100')} aria-hidden="true" />
+                        <CheckIcon size={20} weight="bold" className={cn('absolute transition-[opacity,scale] duration-(--duration-base)', added ? 'opacity-100' : 'scale-75 opacity-0')} aria-hidden="true" />
                     </span>
                 )}
-                {!compact && (added ? 'Toegevoegd' : 'In mandje')}
             </Button>
         </form>
     );

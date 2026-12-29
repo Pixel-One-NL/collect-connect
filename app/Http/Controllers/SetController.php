@@ -30,11 +30,13 @@ class SetController extends Controller
         $categoryId = $request->integer('category_id') ?: null;
         $colorId = $request->integer('color_id') ?: null;
         $inventoryId = $inventory?->id;
-        $parts = InventoryPart::query()->where('inventory_id', $inventoryId)
+        // Spare parts are left out everywhere on the page, filters included.
+        $allParts = InventoryPart::query()->where('inventory_id', $inventoryId)->where('is_spare', false);
+        $parts = (clone $allParts)
             ->with(['part.partColors', 'color'])
             ->when($colorId, fn ($query) => $query->where('color_id', $colorId))
             ->when($categoryId, fn ($query) => $query->whereHas('part', fn ($part) => $part->where('part_category_id', $categoryId)))
-            ->orderBy('part_id')->orderBy('color_id')->orderBy('is_spare')
+            ->orderBy('part_id')->orderBy('color_id')
             ->paginate(48, ['*'], 'parts_page')->withQueryString();
         $minifigs = InventoryMinifig::query()->where('inventory_id', $inventoryId)->with('minifig')->orderBy('minifig_id')->paginate(24, ['*'], 'minifigs_page')->withQueryString();
         $products = Product::query()->where(function ($query) use ($parts, $minifigs): void {
@@ -49,7 +51,7 @@ class SetController extends Controller
             abort_if($part === null, 404);
             $product = $products->first(fn (Product $product): bool => $product->productable_type === (new Part)->getMorphClass() && $product->productable_id === $row->part_id && $product->color_id === $row->color_id);
 
-            return $this->item($product, $part, $row->quantity, ImageUrl::forPart($part, $row->color_id), $row->color, (bool) $row->is_spare);
+            return $this->item($product, $part, $row->quantity, ImageUrl::forPart($part, $row->color_id), $row->color);
         });
         $minifigItems = $minifigs->getCollection()->map(function (InventoryMinifig $row) use ($products): array {
             $minifig = $row->minifig;
@@ -59,7 +61,6 @@ class SetController extends Controller
             return $this->item($product, $minifig, $row->quantity, ImageUrl::forMinifig($minifig));
         });
         $items = $partItems->merge($minifigItems);
-        $allParts = InventoryPart::query()->where('inventory_id', $inventoryId);
 
         $path = route('sets.show', $set, absolute: false);
         $contents = $set->num_parts > 0 ? "de {$set->num_parts} onderdelen" : 'de onderdelen';
@@ -89,7 +90,7 @@ class SetController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function item(?Product $product, Part|Minifig $entity, int $quantity, ?string $image, ?Color $color = null, bool $spare = false): array
+    private function item(?Product $product, Part|Minifig $entity, int $quantity, ?string $image, ?Color $color = null): array
     {
         return [
             'id' => $product?->id,
@@ -101,7 +102,6 @@ class SetController extends Controller
             'url' => $product ? route('product.show', $product) : null,
             'color' => $color ? ['name' => $color->name, 'hex' => $color->hex] : null,
             'quantity_in_set' => $quantity,
-            'is_spare' => $spare,
             'type' => $entity instanceof Part ? 'part' : 'minifig',
         ];
     }

@@ -44,7 +44,7 @@ export default function NumberField({
         <BaseNumberField.Root min={min} max={max} step={step} format={{ maximumFractionDigits: 0 }} className={cn('inline-flex', className)} {...props}>
             <BaseNumberField.Group
                 className={cn(
-                    'flex w-full overflow-hidden rounded-md border border-line bg-surface transition-[border-color,box-shadow] duration-(--duration-fast)',
+                    'flex w-full overflow-hidden rounded-md border border-line-strong bg-surface transition-[border-color,box-shadow] duration-(--duration-fast)',
                     'focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
                     heights[size],
                 )}

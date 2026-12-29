@@ -2,32 +2,41 @@ import { Link, usePage } from '@inertiajs/react';
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check';
 
 import Container from '@/components/Container';
+import { cn } from '@/lib/cn';
+import { formatCents } from '@/lib/format';
 import { contact } from '@/routes';
 
-/** Thin blue bar with the shop's promises. Only shows promises that are configured. */
+/** One promise with a checkmark, for the blue bars. */
+export function ShopPromise({ children, className }: { children: string; className?: string }) {
+    return (
+        <span className={cn('items-center gap-1.5 whitespace-nowrap', className)}>
+            <CheckIcon size={14} weight="bold" className="shrink-0" aria-hidden="true" />
+            {children}
+        </span>
+    );
+}
+
+/** Thin bar above the header with delivery and returns. The main promise is in the navigation bar, or here on phones. */
 export default function TopBar() {
     const { shop } = usePage().props;
-
     const promises = [
-        'Per stuk bestellen, echte voorraad',
-        shop.sameDayCutoff ? `Vóór ${shop.sameDayCutoff} besteld, vandaag verzonden` : null,
-        shop.freeShippingFrom
-            ? `Gratis verzending vanaf ${new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(shop.freeShippingFrom / 100)}`
-            : null,
+        shop.sameDayCutoff ? `Vóór ${shop.sameDayCutoff} besteld, vandaag verzonden` : 'Verzending naar Nederland en België',
+        shop.freeShippingFrom ? `Gratis verzending vanaf ${formatCents(shop.freeShippingFrom)}` : null,
+        shop.returnDays ? `Retour binnen ${shop.returnDays} dagen` : null,
     ].filter((promise): promise is string => Boolean(promise));
 
     return (
-        <div className="bg-primary text-caption text-white">
+        <div className="bg-primary-hover text-caption text-white">
             <Container className="flex h-8 items-center justify-between gap-6">
-                <ul className="flex min-w-0 items-center gap-6 overflow-hidden">
-                    {promises.map((promise, index) => (
-                        <li key={promise} className={index === 0 ? 'flex items-center gap-1.5 truncate' : 'hidden items-center gap-1.5 md:flex'}>
-                            <CheckIcon size={12} weight="bold" className="shrink-0 text-accent" aria-hidden="true" />
-                            {promise}
+                <ShopPromise className="flex lg:hidden">Per stuk bestellen, echte voorraad</ShopPromise>
+                <ul className="hidden items-center gap-6 lg:flex">
+                    {promises.map((promise) => (
+                        <li key={promise}>
+                            <ShopPromise className="flex">{promise}</ShopPromise>
                         </li>
                     ))}
                 </ul>
-                <Link href={contact()} className="shrink-0 font-semibold underline-offset-4 hover:underline">
+                <Link href={contact()} className="shrink-0 font-semibold underline-offset-4 hover:underline focus-visible:outline-white">
                     Contact
                 </Link>
             </Container>

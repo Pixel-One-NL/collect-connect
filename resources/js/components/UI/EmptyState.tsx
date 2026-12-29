@@ -19,7 +19,7 @@ export default function EmptyState({
     className?: string;
 }) {
     return (
-        <div role="status" className={cn('flex flex-col items-center gap-3 rounded-lg border border-dashed border-line-strong/60 p-8 text-center sm:flex-row sm:text-left', className)}>
+        <div role="status" className={cn('flex flex-col items-center gap-3 rounded-md border border-dashed border-line-strong/60 p-8 text-center sm:flex-row sm:text-left', className)}>
             {mascot && <Mascot name={mascot} width={96} height={96} decorative className="w-20 shrink-0 sm:w-24" />}
             <div className="flex flex-col items-center gap-1 sm:items-start">
                 <p className="text-h4 text-ink">{title}</p>

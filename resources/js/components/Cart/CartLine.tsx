@@ -18,12 +18,10 @@ import type { CartItem } from '@/types';
 export default function CartLine({
     item,
     selecting = false,
-    compact = false,
     onRemove,
 }: {
     item: CartItem;
     selecting?: boolean;
-    compact?: boolean;
     onRemove: (item: CartItem) => void;
 }) {
     const { updateQuantity, processing } = useCart();
@@ -44,11 +42,11 @@ export default function CartLine({
                 href={item.url}
                 tabIndex={-1}
                 aria-hidden="true"
-                className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-surface-soft', compact ? 'size-12' : 'size-14')}
+                className="flex shrink-0"
             >
-                <ProductImage src={item.image} alt="" className="size-full p-1" />
+                <ProductImage src={item.image} alt="" className="size-16" />
             </Link>
-            <div className={cn('flex min-w-0 flex-1 flex-col gap-2', !compact && 'sm:flex-row sm:items-center sm:gap-4')}>
+            <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                 <div className="min-w-0 flex-1">
                     <Link href={item.url} className="line-clamp-2 text-body font-semibold text-ink hover:text-primary">
                         {item.name}
@@ -63,7 +61,7 @@ export default function CartLine({
                         {item.lego_number && <span>{item.lego_number} ·</span>}
                         <span className="tabular-nums">{formatEuros(item.price)} /st</span>
                     </p>
-                    {item.quantity >= item.stock && <p className="mt-1 text-caption font-medium text-warning">Maximaal {item.stock}: meer is er niet op voorraad</p>}
+                    {item.quantity >= item.stock && <p className="mt-1 text-caption font-semibold text-warning">Maximaal {item.stock}: meer is er niet op voorraad</p>}
                 </div>
                 <div className="flex items-center justify-between gap-3">
                     <NumberField
@@ -76,12 +74,10 @@ export default function CartLine({
                         aria-label={`Aantal ${label}`}
                         className="w-28"
                     />
-                    {!compact && (
-                        <span className="hidden w-28 sm:block">
+                    <span className="hidden w-28 sm:block">
                             <StockLabel stock={item.stock} short />
                         </span>
-                    )}
-                    <span className="w-20 text-right text-body font-bold tabular-nums text-ink">{formatEuros(item.price * item.quantity)}</span>
+                    <span className="w-20 text-right text-body font-semibold tabular-nums text-ink">{formatEuros(item.price * item.quantity)}</span>
                 </div>
             </div>
             <Tooltip label="Verwijderen">

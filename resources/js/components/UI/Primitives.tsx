@@ -2,11 +2,6 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
-/** Uppercase label above headings. */
-export function Eyebrow({ className, children }: { className?: string; children: ReactNode }) {
-    return <p className={cn('eyebrow text-primary', className)}>{children}</p>;
-}
-
 /** Keyboard key hint, e.g. "/". */
 export function Kbd({ className, children }: { className?: string; children: ReactNode }) {
     return (

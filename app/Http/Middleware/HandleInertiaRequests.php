@@ -29,7 +29,11 @@ class HandleInertiaRequests extends Middleware
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        // Inertia only looks at ASSET_URL when that is set, so open tabs would not notice a new build
+        // and links in them would load page files that no longer exist.
+        $manifest = public_path('build/manifest.json');
+
+        return is_file($manifest) ? (hash_file('xxh128', $manifest) ?: null) : parent::version($request);
     }
 
     /**

@@ -1,29 +1,65 @@
+import { usePage } from '@inertiajs/react';
+import { ArrowUUpLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowUUpLeft';
+import { CubeIcon } from '@phosphor-icons/react/dist/csr/Cube';
+import { StackIcon } from '@phosphor-icons/react/dist/csr/Stack';
+import { TruckIcon } from '@phosphor-icons/react/dist/csr/Truck';
+
 import Container from '@/components/Container';
 import FaqList from '@/components/Content/FaqList';
-import { LinkArrow } from '@/components/UI/SectionHeading';
+import IconTile from '@/components/UI/IconTile';
+import { TextLink } from '@/components/UI/SectionHeading';
+import { formatCents } from '@/lib/format';
 import { contact } from '@/routes';
 
 import type { HomeFaq } from './types';
 
-/** Featured FAQs (managed in Filament) with a contact call to action. */
+/** How ordering works, next to the featured FAQs (managed in Filament). */
 export default function FaqSection({ faqs }: { faqs: HomeFaq[] }) {
-    if (faqs.length === 0) {
-        return null;
-    }
+    const { shop } = usePage().props;
+
+    const shipping = [
+        shop.sameDayCutoff ? `Vóór ${shop.sameDayCutoff} besteld, vandaag verzonden.` : 'Naar Nederland en België.',
+        shop.freeShippingFrom ? `Gratis vanaf ${formatCents(shop.freeShippingFrom)}.` : null,
+    ]
+        .filter(Boolean)
+        .join(' ');
+
+    const facts = [
+        { icon: <CubeIcon size={28} />, title: 'Per stuk bestellen', text: 'Eén steentje of duizend: je kiest zelf het aantal per kleur.' },
+        { icon: <StackIcon size={28} />, title: 'Echte voorraad', text: 'Bij elk onderdeel zie je hoeveel stuks er nu klaarliggen.' },
+        { icon: <TruckIcon size={28} />, title: 'Verzending', text: shipping },
+        { icon: <ArrowUUpLeftIcon size={28} />, title: shop.returnDays ? `Retour binnen ${shop.returnDays} dagen` : 'Retourneren', text: 'Klopt er iets niet? Je stuurt het eenvoudig terug.' },
+    ];
 
     return (
-        <section id="veelgestelde-vragen" aria-labelledby="faq-title" className="scroll-mt-24 pt-14 pb-10">
-            <Container className="grid items-start gap-x-16 gap-y-6 lg:grid-cols-[1fr_2fr]">
-                <div className="flex flex-col items-start">
-                    <p className="eyebrow mb-1 text-primary">Vragen</p>
-                    <h2 id="faq-title" className="text-h2 text-ink">
+        <Container className="grid items-start gap-x-20 gap-y-12 py-12 lg:grid-cols-[2fr_3fr] lg:py-16">
+            <section aria-labelledby="usp-title">
+                <h2 id="usp-title" className="text-h2 text-ink">
+                    Zo bestel je bij {shop.name}
+                </h2>
+                <dl className="mt-4 flex flex-col gap-5 text-body-lg">
+                    {facts.map((fact) => (
+                        <div key={fact.title} className="grid grid-cols-[auto_1fr] gap-x-4">
+                            <dt className="contents font-semibold text-ink">
+                                <IconTile className="row-span-2">{fact.icon}</IconTile>
+                                {fact.title}
+                            </dt>
+                            <dd className="col-start-2 text-text">{fact.text}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </section>
+            {faqs.length > 0 && (
+                <section aria-labelledby="faq-title">
+                    <h2 id="faq-title" className="mb-4 text-h2 text-ink">
                         Veelgestelde vragen
                     </h2>
-                    <p className="mt-1 mb-4 text-body-lg text-muted">Staat je vraag er niet bij? We helpen je graag verder.</p>
-                    <LinkArrow href={contact.url()}>Neem contact op</LinkArrow>
-                </div>
-                <FaqList faqs={faqs} defaultOpenFirst />
-            </Container>
-        </section>
+                    <FaqList faqs={faqs} />
+                    <p className="mt-4 text-body-lg text-text">
+                        Staat je vraag er niet bij? <TextLink href={contact.url()} className="text-body-lg!">Neem contact op</TextLink>
+                    </p>
+                </section>
+            )}
+        </Container>
     );
 }

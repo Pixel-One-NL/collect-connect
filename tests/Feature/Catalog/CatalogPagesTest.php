@@ -174,13 +174,12 @@ class CatalogPagesTest extends TestCase
         DB::table('inventory_parts')->insert([
             ['inventory_id' => $old->id, 'part_id' => $part->id, 'color_id' => $red->id, 'quantity' => 99, 'is_spare' => false],
             ['inventory_id' => $latest->id, 'part_id' => $part->id, 'color_id' => $red->id, 'quantity' => 2, 'is_spare' => false],
-            ['inventory_id' => $latest->id, 'part_id' => $part->id, 'color_id' => $blue->id, 'quantity' => 3, 'is_spare' => true],
+            ['inventory_id' => $latest->id, 'part_id' => $part->id, 'color_id' => $blue->id, 'quantity' => 3, 'is_spare' => false],
         ]);
         $this->get(route('sets.show', $set))->assertOk()->assertInertia(fn ($page) => $page
             ->has('in_stock_parts', 1)->has('out_of_stock_parts', 1)
             ->where('in_stock_parts.0.id', $product->id)->where('in_stock_parts.0.quantity_in_set', 2)
-            ->where('out_of_stock_parts.0.url', null)->where('out_of_stock_parts.0.quantity_in_set', 3)
-            ->where('out_of_stock_parts.0.is_spare', true));
+            ->where('out_of_stock_parts.0.url', null)->where('out_of_stock_parts.0.quantity_in_set', 3));
         $this->get(route('product.show', $product))->assertOk()->assertInertia(fn ($page) => $page->has('related_sets.data', 1)->where('related_sets.data.0.id', $set->id));
         $this->get(route('sets.show', [$set, 'color_id' => $blue->id]))->assertOk()->assertInertia(fn ($page) => $page->has('in_stock_parts', 0)->has('out_of_stock_parts', 1));
     }

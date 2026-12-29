@@ -72,7 +72,7 @@ export default function UiShowcase() {
         <Container className="py-8">
             <Head title="UI kit" />
             <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'UI kit' }]} />
-            <h1 className="mt-2 text-h1 text-ink">UI kit</h1>
+            <h1 className="mt-4 text-h1 text-ink">UI kit</h1>
             <p className="text-body-lg text-text">Every storefront primitive, for visual and keyboard checks.</p>
 
             <Section title="Buttons">
@@ -276,7 +276,7 @@ export default function UiShowcase() {
             </Section>
 
             <Section title="Content blocks">
-                <SectionHeading eyebrow="Direct leverbaar" title="Basisonderdelen, ruim op voorraad" lead="Kies je aantal en zet ze direct in je mandje." href="/onderdelen" linkLabel="Alle onderdelen" className="w-full" />
+                <SectionHeading title="Basisonderdelen, ruim op voorraad" lead="Kies je aantal en zet ze direct in je mandje." href="/onderdelen" linkLabel="Alle onderdelen" className="w-full" />
                 <Stats
                     className="w-full"
                     items={[
@@ -307,9 +307,9 @@ export default function UiShowcase() {
                     All transitions use one ease-in-out curve with 120 / 200 / 280 ms. Hover the card, open the popups and drawer above, add a toast, and toggle the
                     OS “reduce motion” setting to compare.
                 </p>
-                <div className="animate-rise-in rounded-lg bg-tint p-4 text-body">rise-in</div>
-                <div className="animate-fade-in rounded-lg bg-tint p-4 text-body">fade-in</div>
-                <div key={String(qty)} className="animate-pulse-once rounded-full bg-primary px-3 py-1 text-caption font-bold text-white">
+                <div className="animate-rise-in rounded-md bg-tint p-4 text-body">rise-in</div>
+                <div className="animate-fade-in rounded-md bg-tint p-4 text-body">fade-in</div>
+                <div key={String(qty)} className="animate-pulse-once rounded-full bg-primary px-3 py-1 text-caption font-semibold text-white">
                     {qty}
                 </div>
             </Section>

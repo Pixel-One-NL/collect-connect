@@ -76,8 +76,8 @@ export default function OrderShow({ order: orderProp }: { order: { data: Order }
             </Card>
 
             <div className="grid gap-6 md:grid-cols-2">
-                <Card padded className="flex flex-col gap-2">
-                    <h2 className="text-h4 text-ink">Bezorgadres</h2>
+                <Card padded className="flex flex-col gap-4">
+                    <h2 className="text-h3 text-ink">Bezorgadres</h2>
                     <address className="text-body not-italic text-text">
                         <span className="font-semibold text-ink">{order.name}</span>
                         {order.shipping_company && <span className="block">{order.shipping_company}</span>}
@@ -90,8 +90,8 @@ export default function OrderShow({ order: orderProp }: { order: { data: Order }
                     </address>
                     {order.shipping_method_name && <p className="text-caption text-muted">{order.shipping_method_name}</p>}
                 </Card>
-                <Card padded className="flex flex-col gap-2">
-                    <h2 className="text-h4 text-ink">Factuuradres</h2>
+                <Card padded className="flex flex-col gap-4">
+                    <h2 className="text-h3 text-ink">Factuuradres</h2>
                     {billing ? (
                         <address className="text-body not-italic text-text">
                             <span className="font-semibold text-ink">{billing.name}</span>
@@ -111,13 +111,13 @@ export default function OrderShow({ order: orderProp }: { order: { data: Order }
 
             {order.customer_note && (
                 <Card padded>
-                    <h2 className="text-h4 text-ink">Opmerking</h2>
-                    <p className="mt-1 text-body whitespace-pre-line text-text">{order.customer_note}</p>
+                    <h2 className="text-h3 text-ink">Opmerking</h2>
+                    <p className="mt-4 text-body whitespace-pre-line text-text">{order.customer_note}</p>
                 </Card>
             )}
 
-            <Card padded className="flex flex-col gap-3">
-                <h2 className="text-h4 text-ink">Artikelen</h2>
+            <Card padded className="flex flex-col gap-4">
+                <h2 className="text-h3 text-ink">Artikelen</h2>
                 <ul className="divide-y divide-line">
                     {items.map((item) => (
                         <li key={item.id} className="flex justify-between gap-4 py-2.5">
@@ -150,7 +150,7 @@ export default function OrderShow({ order: orderProp }: { order: { data: Order }
                         <dt className="text-text">Verzending</dt>
                         <dd>{order.shipping_cents === 0 ? <span className="font-semibold text-success">Gratis</span> : <Price cents={order.shipping_cents} />}</dd>
                     </div>
-                    <div className="flex justify-between text-body-lg font-bold">
+                    <div className="flex justify-between text-h4 text-ink">
                         <dt className="text-ink">Totaal</dt>
                         <dd>
                             <Price cents={order.total_cents} size="lg" />

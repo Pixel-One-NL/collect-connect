@@ -23,6 +23,7 @@ class PartCategoryGroupFactory extends Factory
         return [
             'name' => Str::ucfirst($name),
             'slug' => Str::slug($name),
+            'color' => fake()->hexColor(),
             'sort_order' => fake()->numberBetween(0, 20),
         ];
     }

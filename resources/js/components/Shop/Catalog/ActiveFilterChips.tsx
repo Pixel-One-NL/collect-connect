@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import Button from '@/components/UI/Button';
+import CategoryMark from '@/components/UI/CategoryMark';
 import Chip from '@/components/UI/Chip';
 import { SwatchDot } from '@/components/UI/Swatch';
 import { formatCents } from '@/lib/format';
@@ -19,6 +20,7 @@ export default function ActiveFilterChips({
     onChange: (changes: Partial<ActiveFilters>) => void;
     onClear: () => void;
 }) {
+    const activeGroup = options.groups.find((group) => group.slug === active.group);
     const chips = [
         ...active.categories.map((id) => ({
             key: `category-${id}`,
@@ -41,7 +43,8 @@ export default function ActiveFilterChips({
         })),
         active.group && {
             key: 'group',
-            label: options.groups.find((group) => group.slug === active.group)?.name ?? active.group,
+            label: activeGroup?.name ?? active.group,
+            leading: <CategoryMark color={activeGroup?.color} />,
             remove: () => onChange({ group: null }),
         },
         !active.in_stock && { key: 'stock', label: 'Ook uitverkocht', remove: () => onChange({ in_stock: true }) },

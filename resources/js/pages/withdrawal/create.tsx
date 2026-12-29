@@ -2,9 +2,9 @@ import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
 import { useEffect, useRef, useState } from 'react';
 
+import PageHeader from '@/components/Layout/PageHeader';
 import Container from '@/components/Container';
 import Alert from '@/components/UI/Alert';
-import Breadcrumbs from '@/components/UI/Breadcrumbs';
 import Button from '@/components/UI/Button';
 import Card from '@/components/UI/Card';
 import Input from '@/components/UI/Input';
@@ -72,22 +72,22 @@ export default function CreateWithdrawal({ prefill, orderNumbers }: Props) {
     return (
         <>
             <Head title="Overeenkomst ontbinden" />
-            <section className="bg-tint">
-                <Container className="pb-8 pt-4">
-                    <Breadcrumbs items={[{ label: 'Home', href: home.url() }, { label: 'Retourneren & herroepen', href: pages.show.url('retourneren') }, { label: 'Overeenkomst ontbinden' }]} />
-                    <h1 className="mt-4 text-h1 text-ink max-sm:text-h2">Hier de overeenkomst ontbinden</h1>
-                    <p className="mt-2 max-w-2xl text-body-lg text-text">
+            <PageHeader
+                breadcrumbs={[{ label: 'Home', href: home.url() }, { label: 'Retourneren & herroepen', href: pages.show.url('retourneren') }, { label: 'Overeenkomst ontbinden' }]}
+                title="Hier de overeenkomst ontbinden"
+                lead={
+                    <>
                         Maak je bestelling ongedaan binnen {shop.returnDays} dagen na de dag van ontvangst. Je hebt geen account nodig en hoeft geen reden te geven.
-                    </p>
-                </Container>
-            </section>
+                    </>
+                }
+            />
 
             <Container className="max-w-3xl py-10">
                 <Card padded className="p-6 sm:p-8">
                     {step === 'details' && (
                         <form
                             noValidate
-                            className="grid gap-5 sm:grid-cols-2"
+                            className="grid gap-4 sm:grid-cols-2"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 review();
@@ -164,14 +164,14 @@ export default function CreateWithdrawal({ prefill, orderNumbers }: Props) {
                     )}
 
                     {step === 'confirm' && (
-                        <div className="flex flex-col items-start gap-5">
+                        <div className="flex flex-col items-start gap-4">
                             <h2 ref={heading} tabIndex={-1} className="text-h2 text-ink outline-none">
                                 Stap 2: controleer en bevestig
                             </h2>
                             <p className="text-body-lg text-text">
                                 {form.data.scope === 'whole' ? 'Ik ontbind de overeenkomst voor mijn hele bestelling.' : 'Ik ontbind de overeenkomst voor de artikelen hieronder.'}
                             </p>
-                            <dl className="grid w-full gap-x-6 gap-y-2 rounded-lg border border-line bg-surface-soft p-4 text-body sm:grid-cols-[auto_1fr]">
+                            <dl className="grid w-full gap-x-6 gap-y-2 rounded-md border border-line bg-surface-soft p-4 text-body sm:grid-cols-[auto_1fr]">
                                 {[
                                     ['Naam', form.data.name],
                                     ['E-mailadres', form.data.email],
@@ -196,7 +196,7 @@ export default function CreateWithdrawal({ prefill, orderNumbers }: Props) {
                     )}
 
                     {step === 'done' && (
-                        <div role="status" className="flex animate-rise-in flex-col items-start gap-3">
+                        <div role="status" className="flex animate-rise-in flex-col items-start gap-4">
                             <CheckCircleIcon size={40} weight="fill" className="text-success" aria-hidden="true" />
                             <h2 ref={heading} tabIndex={-1} className="text-h2 text-ink outline-none">
                                 We hebben je herroeping ontvangen

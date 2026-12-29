@@ -4,6 +4,7 @@ import { GridFourIcon } from '@phosphor-icons/react/dist/csr/GridFour';
 import { ListIcon } from '@phosphor-icons/react/dist/csr/List';
 import { useEffect, useState, type FormEvent } from 'react';
 
+import PageHeader from '@/components/Layout/PageHeader';
 import Container from '@/components/Container';
 import { SearchBox } from '@/components/Navigation/HeaderSearch';
 import ProductCard from '@/components/Shop/Products/ProductCard';
@@ -11,10 +12,11 @@ import ProductRow from '@/components/Shop/Products/ProductRow';
 import ActiveFilterChips from '@/components/Shop/Catalog/ActiveFilterChips';
 import FilterPanel from '@/components/Shop/Catalog/FilterPanel';
 import LoadMore from '@/components/Shop/Catalog/LoadMore';
-import type { ActiveFilters, CatalogFilterOptions, CatalogType, SortOption } from '@/components/Shop/Catalog/types';
+import { currentGroup, type ActiveFilters, type CatalogFilterOptions, type CatalogType, type SortOption } from '@/components/Shop/Catalog/types';
 import { useCatalogFilters } from '@/components/Shop/Catalog/useCatalogFilters';
-import Breadcrumbs from '@/components/UI/Breadcrumbs';
 import Button, { buttonClasses } from '@/components/UI/Button';
+import { GroupCrumb } from '@/components/UI/Breadcrumbs';
+import CategoryMark from '@/components/UI/CategoryMark';
 import Chip from '@/components/UI/Chip';
 import Drawer from '@/components/UI/Drawer';
 import EmptyState from '@/components/UI/EmptyState';
@@ -68,7 +70,7 @@ function CatalogSearch({ type, initial }: { type: CatalogType; initial: string }
             onSubmit={submit}
             aria-label={type === 'minifig' ? 'Zoek een minifiguur' : 'Zoek een onderdeel'}
             placeholder="Nummer of naam, bv. 3024"
-            formClassName="mt-5 max-w-xl shadow-raised"
+            formClassName="mt-5 max-w-xl"
             submit={
                 <button type="submit" className={cn(buttonClasses({ size: 'lg' }), '-mr-px h-[calc(100%+2px)] shrink-0 rounded-l-none')}>
                     Zoeken
@@ -79,11 +81,14 @@ function CatalogSearch({ type, initial }: { type: CatalogType; initial: string }
 }
 
 export default function Catalog({ title, type, query, total, sorts, filters, active, products }: Props) {
-    const { apply, clear, loading } = useCatalogFilters(active);
+    const { selected, apply, clear, loading } = useCatalogFilters(active);
     const [view, setView] = useState<View>('grid');
     const [drawerOpen, setDrawerOpen] = useState(false);
     const text = copy[type];
     const shown = products.data.length;
+    // Title and breadcrumbs follow the loaded results, the controls follow the shopper's choice.
+    const group = type === 'part' && (active.group || active.categories.length === 1) ? currentGroup(filters, active) : undefined;
+    const selectedGroup = currentGroup(filters, selected);
 
     useEffect(() => {
         const saved = window.localStorage.getItem(VIEW_KEY);
@@ -97,43 +102,43 @@ export default function Catalog({ title, type, query, total, sorts, filters, act
         window.localStorage.setItem(VIEW_KEY, next);
     };
 
-    const panel = <FilterPanel type={type} options={filters} active={active} onChange={apply} />;
+    const panel = <FilterPanel type={type} options={filters} active={selected} onChange={apply} />;
     const defaultQuantity = type === 'minifig' ? 1 : 10;
 
     return (
         <>
-            <section className="bg-tint">
-                <Container className="flex items-end gap-6 pb-8 pt-4">
-                    <div className="min-w-0 flex-1">
-                        <Breadcrumbs items={[{ label: 'Home', href: home().url }, { label: text.crumb, href: type === 'search' || type === 'new' ? undefined : catalog[type === 'minifig' ? 'minifigs' : 'parts']().url }, ...(title !== text.crumb ? [{ label: title }] : [])]} />
-                        <h1 className="mt-4 text-h1 text-ink max-sm:text-h2">
-                            {title} <span className="font-medium text-muted tabular-nums">{formatNumber(total)}</span>
-                        </h1>
-                        <p className="mt-2 max-w-2xl text-body-lg text-text">{text.lead}</p>
-                        {(type === 'part' || type === 'search') && <CatalogSearch type={type} initial={query ?? ''} />}
-                    </div>
-                    <Mascot name={type === 'minifig' ? 'astronaut' : type === 'new' ? 'raket' : 'monteur'} width={160} height={160} priority className="-mb-8 hidden w-36 shrink-0 md:block lg:w-40" />
-                </Container>
-            </section>
+            <PageHeader
+                breadcrumbs={[{ label: 'Home', href: home().url }, { label: text.crumb, href: type === 'search' || type === 'new' ? undefined : catalog[type === 'minifig' ? 'minifigs' : 'parts']().url }, ...(group && group.name !== title ? [{ label: <GroupCrumb name={group.name} color={group.color} />, href: catalog.parts.url({ query: { group: group.slug } }) }] : []), ...(title !== text.crumb ? [{ label: title }] : [])]}
+                title={
+                    <>
+                        {group && <CategoryMark color={group.color} size="h-[0.72em] w-[0.9em]" className="mr-3 inline-block align-[-0.02em]" />}
+                        {title} <span className="font-normal text-muted tabular-nums">{formatNumber(total)}</span>
+                    </>
+                }
+                lead={text.lead}
+                figure={<Mascot name={type === 'minifig' ? 'astronaut' : type === 'new' ? 'raket' : 'monteur'} width={160} height={160} priority className="-mb-8 hidden w-36 shrink-0 md:block lg:w-40" />}
+            >
+                {(type === 'part' || type === 'search') && <CatalogSearch type={type} initial={query ?? ''} />}
+            </PageHeader>
 
             {filters.groups.length > 0 && (
-                <Container className="pt-8">
-                    <nav aria-label="Soort onderdeel" className="flex gap-2 overflow-x-auto pb-1">
-                        <Chip active={!active.group} onClick={() => apply({ group: null })}>
+                <Container className="pt-10 lg:hidden">
+                    <nav aria-label="Soort onderdeel" className="flex gap-2 max-md:overflow-x-auto max-md:pb-1 md:flex-wrap">
+                        <Chip active={!selectedGroup} onClick={() => apply({ group: null, categories: [] })}>
                             Alle
                         </Chip>
-                        {filters.groups.map((group) => (
-                            <Chip key={group.slug} active={active.group === group.slug} onClick={() => apply({ group: group.slug, categories: [] })}>
-                                {group.name}
+                        {filters.groups.map((item) => (
+                            <Chip key={item.slug} active={selectedGroup?.slug === item.slug} onClick={() => apply({ group: item.slug, categories: [] })} leading={<CategoryMark color={item.color} />} className="shrink-0">
+                                {item.name}
                             </Chip>
                         ))}
                     </nav>
                 </Container>
             )}
 
-            <Container className="grid gap-8 pb-12 pt-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+            <Container className={cn('grid gap-8 pb-12 lg:grid-cols-[16rem_minmax(0,1fr)]', filters.groups.length > 0 ? 'pt-6 lg:pt-10' : 'pt-10')}>
                 <aside aria-label="Filters" className="hidden lg:block">
-                    <div className="sticky top-36 max-h-[calc(100vh-10rem)] overflow-y-auto pr-1">
+                    <div>
                         <h2 className="sr-only">Filters</h2>
                         {panel}
                         {type === 'part' && (
@@ -155,13 +160,13 @@ export default function Catalog({ title, type, query, total, sorts, filters, act
                         <Button variant="secondary" onClick={() => setDrawerOpen(true)} className="lg:hidden">
                             <FunnelSimpleIcon size={16} />
                             Filters
-                            {active.count > 0 && <span className="rounded-full bg-primary px-1.5 text-caption text-white">{active.count}</span>}
+                            {active.count > 0 && <span className="rounded-sm bg-primary px-1.5 text-caption text-white">{active.count}</span>}
                         </Button>
                         <Select
                             label="Sorteer op"
                             hideLabel
                             size="sm"
-                            value={active.sort}
+                            value={selected.sort}
                             onValueChange={(sort) => apply({ sort })}
                             options={sorts}
                             triggerClassName="min-w-44"
@@ -178,7 +183,7 @@ export default function Catalog({ title, type, query, total, sorts, filters, act
                         />
                     </div>
 
-                    <ActiveFilterChips options={filters} active={active} onChange={apply} onClear={clear} />
+                    <ActiveFilterChips options={filters} active={selected} onChange={apply} onClear={clear} />
 
                     <div className={cn('transition-opacity duration-(--duration-base)', loading && 'pointer-events-none opacity-60')} aria-busy={loading}>
                         {shown === 0 ? (
@@ -209,7 +214,7 @@ export default function Catalog({ title, type, query, total, sorts, filters, act
                                 )}
                             >
                                 {view === 'grid' ? (
-                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                                    <div className="compartments grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
                                         {products.data.map((product, index) => (
                                             <ProductCard
                                                 key={product.id}
@@ -221,7 +226,7 @@ export default function Catalog({ title, type, query, total, sorts, filters, act
                                         ))}
                                     </div>
                                 ) : (
-                                    <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+                                    <ul className="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface">
                                         {products.data.map((product) => (
                                             <ProductRow key={product.id} product={product} defaultQuantity={defaultQuantity} />
                                         ))}

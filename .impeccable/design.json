@@ -1,0 +1,628 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T18:17:12.021Z",
+  "title": "Design System: Collect2Connect",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "#0b6fb8",
+        "tonalRamp": [
+          "oklch(15% 0.063 248.5)",
+          "oklch(27% 0.098 248.5)",
+          "oklch(39% 0.126 248.5)",
+          "oklch(51% 0.140 248.5)",
+          "oklch(63% 0.140 248.5)",
+          "oklch(75% 0.112 248.5)",
+          "oklch(86% 0.070 248.5)",
+          "oklch(95% 0.035 248.5)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Deep Action Blue",
+        "canonical": "#074f85",
+        "tonalRamp": [
+          "oklch(15% 0.050 248.6)",
+          "oklch(27% 0.077 248.6)",
+          "oklch(39% 0.099 248.6)",
+          "oklch(51% 0.110 248.6)",
+          "oklch(63% 0.110 248.6)",
+          "oklch(75% 0.088 248.6)",
+          "oklch(86% 0.055 248.6)",
+          "oklch(95% 0.028 248.6)"
+        ]
+      },
+      "brand": {
+        "role": "primary",
+        "displayName": "Coco Blue",
+        "canonical": "#00a2fe",
+        "tonalRamp": [
+          "oklch(15% 0.078 245.2)",
+          "oklch(27% 0.122 245.2)",
+          "oklch(39% 0.156 245.2)",
+          "oklch(51% 0.174 245.2)",
+          "oklch(63% 0.174 245.2)",
+          "oklch(75% 0.139 245.2)",
+          "oklch(86% 0.087 245.2)",
+          "oklch(95% 0.043 245.2)"
+        ]
+      },
+      "accent": {
+        "role": "tertiary",
+        "displayName": "Sky Accent",
+        "canonical": "#29c5f6",
+        "tonalRamp": [
+          "oklch(15% 0.062 225.4)",
+          "oklch(27% 0.097 225.4)",
+          "oklch(39% 0.124 225.4)",
+          "oklch(51% 0.138 225.4)",
+          "oklch(63% 0.138 225.4)",
+          "oklch(75% 0.111 225.4)",
+          "oklch(86% 0.069 225.4)",
+          "oklch(95% 0.035 225.4)"
+        ]
+      },
+      "tint": {
+        "role": "primary",
+        "displayName": "Drawer Blue",
+        "canonical": "#e6f7fe",
+        "tonalRamp": [
+          "oklch(15% 0.009 224.3)",
+          "oklch(27% 0.014 224.3)",
+          "oklch(39% 0.018 224.3)",
+          "oklch(51% 0.020 224.3)",
+          "oklch(63% 0.020 224.3)",
+          "oklch(75% 0.016 224.3)",
+          "oklch(86% 0.010 224.3)",
+          "oklch(95% 0.005 224.3)"
+        ]
+      },
+      "tint-line": {
+        "role": "primary",
+        "displayName": "Drawer Blue Line",
+        "canonical": "#cfe9f7",
+        "tonalRamp": [
+          "oklch(15% 0.015 231.2)",
+          "oklch(27% 0.023 231.2)",
+          "oklch(39% 0.030 231.2)",
+          "oklch(51% 0.033 231.2)",
+          "oklch(63% 0.033 231.2)",
+          "oklch(75% 0.027 231.2)",
+          "oklch(86% 0.017 231.2)",
+          "oklch(95% 0.008 231.2)"
+        ]
+      },
+      "yellow": {
+        "role": "secondary",
+        "displayName": "Brick Yellow",
+        "canonical": "#ffc72c",
+        "tonalRamp": [
+          "oklch(15% 0.074 86.5)",
+          "oklch(27% 0.116 86.5)",
+          "oklch(39% 0.149 86.5)",
+          "oklch(51% 0.165 86.5)",
+          "oklch(63% 0.165 86.5)",
+          "oklch(75% 0.132 86.5)",
+          "oklch(86% 0.083 86.5)",
+          "oklch(95% 0.041 86.5)"
+        ]
+      },
+      "yellow-soft": {
+        "role": "secondary",
+        "displayName": "Soft Brick Yellow",
+        "canonical": "#fff4d1",
+        "tonalRamp": [
+          "oklch(15% 0.021 92.6)",
+          "oklch(27% 0.033 92.6)",
+          "oklch(39% 0.042 92.6)",
+          "oklch(51% 0.047 92.6)",
+          "oklch(63% 0.047 92.6)",
+          "oklch(75% 0.038 92.6)",
+          "oklch(86% 0.023 92.6)",
+          "oklch(95% 0.012 92.6)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(27% 0.000 89.9)",
+          "oklch(39% 0.000 89.9)",
+          "oklch(51% 0.000 89.9)",
+          "oklch(63% 0.000 89.9)",
+          "oklch(75% 0.000 89.9)",
+          "oklch(86% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "surface-soft": {
+        "role": "neutral",
+        "displayName": "Soft Surface",
+        "canonical": "#f7f9fc",
+        "tonalRamp": [
+          "oklch(15% 0.002 258.3)",
+          "oklch(27% 0.003 258.3)",
+          "oklch(39% 0.004 258.3)",
+          "oklch(51% 0.005 258.3)",
+          "oklch(63% 0.005 258.3)",
+          "oklch(75% 0.004 258.3)",
+          "oklch(86% 0.002 258.3)",
+          "oklch(95% 0.001 258.3)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0f1b2d",
+        "tonalRamp": [
+          "oklch(15% 0.018 258.3)",
+          "oklch(27% 0.028 258.3)",
+          "oklch(39% 0.036 258.3)",
+          "oklch(51% 0.039 258.3)",
+          "oklch(63% 0.039 258.3)",
+          "oklch(75% 0.032 258.3)",
+          "oklch(86% 0.020 258.3)",
+          "oklch(95% 0.010 258.3)"
+        ]
+      },
+      "ink-raised": {
+        "role": "neutral",
+        "displayName": "Raised Ink",
+        "canonical": "#1a2a40",
+        "tonalRamp": [
+          "oklch(15% 0.021 256.6)",
+          "oklch(27% 0.032 256.6)",
+          "oklch(39% 0.042 256.6)",
+          "oklch(51% 0.046 256.6)",
+          "oklch(63% 0.046 256.6)",
+          "oklch(75% 0.037 256.6)",
+          "oklch(86% 0.023 256.6)",
+          "oklch(95% 0.012 256.6)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Slate Text",
+        "canonical": "#33445a",
+        "tonalRamp": [
+          "oklch(15% 0.020 255.1)",
+          "oklch(27% 0.031 255.1)",
+          "oklch(39% 0.039 255.1)",
+          "oklch(51% 0.044 255.1)",
+          "oklch(63% 0.044 255.1)",
+          "oklch(75% 0.035 255.1)",
+          "oklch(86% 0.022 255.1)",
+          "oklch(95% 0.011 255.1)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#5b6b80",
+        "tonalRamp": [
+          "oklch(15% 0.017 255.3)",
+          "oklch(27% 0.027 255.3)",
+          "oklch(39% 0.035 255.3)",
+          "oklch(51% 0.039 255.3)",
+          "oklch(63% 0.039 255.3)",
+          "oklch(75% 0.031 255.3)",
+          "oklch(86% 0.019 255.3)",
+          "oklch(95% 0.010 255.3)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e3e8ef",
+        "tonalRamp": [
+          "oklch(15% 0.005 256.7)",
+          "oklch(27% 0.008 256.7)",
+          "oklch(39% 0.010 256.7)",
+          "oklch(51% 0.011 256.7)",
+          "oklch(63% 0.011 256.7)",
+          "oklch(75% 0.009 256.7)",
+          "oklch(86% 0.005 256.7)",
+          "oklch(95% 0.003 256.7)"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Soft Hairline",
+        "canonical": "#edf1f6",
+        "tonalRamp": [
+          "oklch(15% 0.004 253.9)",
+          "oklch(27% 0.006 253.9)",
+          "oklch(39% 0.007 253.9)",
+          "oklch(51% 0.008 253.9)",
+          "oklch(63% 0.008 253.9)",
+          "oklch(75% 0.006 253.9)",
+          "oklch(86% 0.004 253.9)",
+          "oklch(95% 0.002 253.9)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#8392a6",
+        "tonalRamp": [
+          "oklch(15% 0.016 255.6)",
+          "oklch(27% 0.024 255.6)",
+          "oklch(39% 0.031 255.6)",
+          "oklch(51% 0.035 255.6)",
+          "oklch(63% 0.035 255.6)",
+          "oklch(75% 0.028 255.6)",
+          "oklch(86% 0.017 255.6)",
+          "oklch(95% 0.009 255.6)"
+        ]
+      },
+      "on-dark-muted": {
+        "role": "neutral",
+        "displayName": "On Dark Muted",
+        "canonical": "#c9d4e2",
+        "tonalRamp": [
+          "oklch(15% 0.010 254.4)",
+          "oklch(27% 0.016 254.4)",
+          "oklch(39% 0.021 254.4)",
+          "oklch(51% 0.023 254.4)",
+          "oklch(63% 0.023 254.4)",
+          "oklch(75% 0.018 254.4)",
+          "oklch(86% 0.011 254.4)",
+          "oklch(95% 0.006 254.4)"
+        ]
+      },
+      "on-primary-muted": {
+        "role": "neutral",
+        "displayName": "On Primary Muted",
+        "canonical": "#e3f3fc",
+        "tonalRamp": [
+          "oklch(15% 0.009 232.1)",
+          "oklch(27% 0.015 232.1)",
+          "oklch(39% 0.019 232.1)",
+          "oklch(51% 0.021 232.1)",
+          "oklch(63% 0.021 232.1)",
+          "oklch(75% 0.017 232.1)",
+          "oklch(86% 0.010 232.1)",
+          "oklch(95% 0.005 232.1)"
+        ]
+      },
+      "success": {
+        "role": "feedback",
+        "displayName": "Success",
+        "canonical": "#137a3a",
+        "tonalRamp": [
+          "oklch(15% 0.060 150.2)",
+          "oklch(27% 0.093 150.2)",
+          "oklch(39% 0.119 150.2)",
+          "oklch(51% 0.132 150.2)",
+          "oklch(63% 0.132 150.2)",
+          "oklch(75% 0.106 150.2)",
+          "oklch(86% 0.066 150.2)",
+          "oklch(95% 0.033 150.2)"
+        ]
+      },
+      "success-soft": {
+        "role": "feedback",
+        "displayName": "Success Soft",
+        "canonical": "#e8f5ec",
+        "tonalRamp": [
+          "oklch(15% 0.008 155.8)",
+          "oklch(27% 0.013 155.8)",
+          "oklch(39% 0.016 155.8)",
+          "oklch(51% 0.018 155.8)",
+          "oklch(63% 0.018 155.8)",
+          "oklch(75% 0.015 155.8)",
+          "oklch(86% 0.009 155.8)",
+          "oklch(95% 0.005 155.8)"
+        ]
+      },
+      "warning": {
+        "role": "feedback",
+        "displayName": "Warning",
+        "canonical": "#9a5b00",
+        "tonalRamp": [
+          "oklch(15% 0.054 65.1)",
+          "oklch(27% 0.083 65.1)",
+          "oklch(39% 0.107 65.1)",
+          "oklch(51% 0.119 65.1)",
+          "oklch(63% 0.119 65.1)",
+          "oklch(75% 0.095 65.1)",
+          "oklch(86% 0.060 65.1)",
+          "oklch(95% 0.030 65.1)"
+        ]
+      },
+      "warning-soft": {
+        "role": "feedback",
+        "displayName": "Warning Soft",
+        "canonical": "#fff4e0",
+        "tonalRamp": [
+          "oklch(15% 0.013 82.6)",
+          "oklch(27% 0.020 82.6)",
+          "oklch(39% 0.026 82.6)",
+          "oklch(51% 0.029 82.6)",
+          "oklch(63% 0.029 82.6)",
+          "oklch(75% 0.023 82.6)",
+          "oklch(86% 0.014 82.6)",
+          "oklch(95% 0.007 82.6)"
+        ]
+      },
+      "danger": {
+        "role": "feedback",
+        "displayName": "Danger",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "oklch(15% 0.082 29.5)",
+          "oklch(27% 0.127 29.5)",
+          "oklch(39% 0.164 29.5)",
+          "oklch(51% 0.182 29.5)",
+          "oklch(63% 0.182 29.5)",
+          "oklch(75% 0.146 29.5)",
+          "oklch(86% 0.091 29.5)",
+          "oklch(95% 0.046 29.5)"
+        ]
+      },
+      "danger-soft": {
+        "role": "feedback",
+        "displayName": "Danger Soft",
+        "canonical": "#fdecea",
+        "tonalRamp": [
+          "oklch(15% 0.008 25.6)",
+          "oklch(27% 0.013 25.6)",
+          "oklch(39% 0.017 25.6)",
+          "oklch(51% 0.019 25.6)",
+          "oklch(63% 0.019 25.6)",
+          "oklch(75% 0.015 25.6)",
+          "oklch(86% 0.009 25.6)",
+          "oklch(95% 0.005 25.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home headline."
+      },
+      "h1": {
+        "displayName": "H1",
+        "purpose": "Page titles and the set band."
+      },
+      "h2": {
+        "displayName": "H2",
+        "purpose": "Page sections."
+      },
+      "h3": {
+        "displayName": "H3",
+        "purpose": "Card, dialog and drawer titles."
+      },
+      "h4": {
+        "displayName": "H4",
+        "purpose": "Headings inside cards, and totals."
+      },
+      "body-lg": {
+        "displayName": "Body large",
+        "purpose": "Introductions and large controls."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default interface and product text."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Part numbers, counts, hints and stock."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 8px 24px rgb(15 27 45 / 0.18)",
+        "purpose": "Menus, search results, popovers, dialogs, drawers and toasts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.45, 0, 0.55, 1)",
+        "purpose": "The single easing curve."
+      },
+      {
+        "name": "duration-fast",
+        "value": "120ms",
+        "purpose": "Control states."
+      },
+      {
+        "name": "duration-base",
+        "value": "200ms",
+        "purpose": "Cards, menus and popovers."
+      },
+      {
+        "name": "duration-slow",
+        "value": "280ms",
+        "purpose": "Dialogs, drawers and image fades."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action in a group.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\">In mandje</button>",
+      "css": ".ds-button-primary{font-family:var(--font-sans);display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border:0;border-radius:6px;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;background:var(--color-primary);color:#fff;transition:background-color 120ms cubic-bezier(.45,0,.55,1),border-color 120ms cubic-bezier(.45,0,.55,1),transform 120ms cubic-bezier(.45,0,.55,1)} .ds-button-primary:hover{background:var(--color-primary-hover)} .ds-button-primary:active{filter:brightness(.95)} .ds-button-primary:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px} .ds-button-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "An alternative beside the primary action.",
+      "html": "<button type=\"button\" class=\"ds-button-secondary\">Verder winkelen</button>",
+      "css": ".ds-button-secondary{font-family:var(--font-sans);display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border:0;border-radius:6px;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;background:var(--color-surface);color:var(--color-ink);border:1px solid var(--color-line-strong);box-sizing:border-box;transition:background-color 120ms cubic-bezier(.45,0,.55,1),border-color 120ms cubic-bezier(.45,0,.55,1),transform 120ms cubic-bezier(.45,0,.55,1)} .ds-button-secondary:hover{border-color:var(--color-ink)} .ds-button-secondary:active{filter:brightness(.95)} .ds-button-secondary:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px} .ds-button-secondary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Repeated add action in grids and lists.",
+      "html": "<button type=\"button\" class=\"ds-button-outline\">In mandje</button>",
+      "css": ".ds-button-outline{font-family:var(--font-sans);display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border:0;border-radius:6px;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;background:var(--color-surface);color:var(--color-primary);border:1px solid var(--color-primary);box-sizing:border-box;transition:background-color 120ms cubic-bezier(.45,0,.55,1),border-color 120ms cubic-bezier(.45,0,.55,1),transform 120ms cubic-bezier(.45,0,.55,1)} .ds-button-outline:hover{background:var(--color-primary);color:#fff} .ds-button-outline:active{filter:brightness(.95)} .ds-button-outline:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px} .ds-button-outline:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Submit action on the yellow set band.",
+      "html": "<button type=\"button\" class=\"ds-button-dark\">In mandje</button>",
+      "css": ".ds-button-dark{font-family:var(--font-sans);display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border:0;border-radius:6px;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;background:var(--color-ink);color:#fff;transition:background-color 120ms cubic-bezier(.45,0,.55,1),border-color 120ms cubic-bezier(.45,0,.55,1),transform 120ms cubic-bezier(.45,0,.55,1)} .ds-button-dark:hover{background:var(--color-ink-raised)} .ds-button-dark:active{filter:brightness(.95)} .ds-button-dark:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px} .ds-button-dark:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action.",
+      "html": "<button type=\"button\" class=\"ds-button-danger\">Verwijderen</button>",
+      "css": ".ds-button-danger{font-family:var(--font-sans);display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border:0;border-radius:6px;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;background:var(--color-danger);color:#fff;transition:background-color 120ms cubic-bezier(.45,0,.55,1),border-color 120ms cubic-bezier(.45,0,.55,1),transform 120ms cubic-bezier(.45,0,.55,1)} .ds-button-danger:hover{filter:brightness(.95)} .ds-button-danger:active{filter:brightness(.95)} .ds-button-danger:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px} .ds-button-danger:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field with help text.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Postcode</span><input class=\"ds-input\" type=\"text\" placeholder=\"1234 AB\"><span class=\"ds-help\">Zoals op je bestelling.</span></label>",
+      "css": ".ds-field{font-family:var(--font-sans);display:flex;flex-direction:column;gap:6px;max-width:320px;font-size:14px;line-height:20px;color:var(--color-ink)} .ds-label{font-weight:600} .ds-help{font-size:12px;line-height:16px;color:var(--color-muted)} .ds-input{box-sizing:border-box;width:100%;height:36px;padding:0 12px;border:1px solid var(--color-line-strong);border-radius:6px;background:var(--color-surface);color:var(--color-ink);font:inherit;outline:none;transition:border-color 120ms,box-shadow 120ms} .ds-input::placeholder{color:var(--color-muted)} .ds-input:hover,.ds-input:active{border-color:var(--color-ink)} .ds-input:focus-visible{border-color:var(--color-primary);box-shadow:0 0 0 2px rgb(11 111 184/.2)}"
+    },
+    {
+      "name": "Page Search",
+      "kind": "input",
+      "description": "Search field with attached button, used in page openings.",
+      "html": "<form class=\"ds-search\" onsubmit=\"return false\"><input class=\"ds-search-input\" type=\"search\" aria-label=\"Zoek op nummer of naam\" placeholder=\"Nummer of naam, bv. 3024\"><button class=\"ds-search-btn\">Zoeken</button></form>",
+      "css": ".ds-search{font-family:var(--font-sans);box-sizing:border-box;display:flex;align-items:center;gap:8px;max-width:576px;height:44px;padding-left:12px;border:1px solid var(--color-line-strong);border-radius:6px;background:var(--color-surface);transition:border-color 120ms} .ds-search:hover{border-color:var(--color-ink)} .ds-search:focus-within{border-color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary)}  .ds-search-input{flex:1;min-width:0;border:0;background:transparent;color:var(--color-ink);font:inherit;font-size:16px;outline:none} .ds-search-btn{height:44px;margin-right:-1px;padding:0 20px;border:0;border-radius:0 6px 6px 0;background:var(--color-primary);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer} .ds-search-btn:hover{background:var(--color-primary-hover)} .ds-search-btn:active{filter:brightness(.95)} .ds-search-btn:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Toggle or link; the active chip turns pale blue.",
+      "html": "<div class=\"ds-chips\"><button type=\"button\" class=\"ds-chip ds-chip-active\" aria-pressed=\"true\">Bricks</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">Plates</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px} .ds-chip{font-family:var(--font-sans);height:32px;padding:0 12px;border:1px solid var(--color-line-strong);border-radius:6px;background:var(--color-surface);color:var(--color-ink);font-size:14px;line-height:20px;font-weight:600;cursor:pointer;transition:background-color 120ms,border-color 120ms,color 120ms} .ds-chip:hover,.ds-chip:active{border-color:var(--color-ink)} .ds-chip-active,.ds-chip-active:hover{border-color:var(--color-primary);background:var(--color-tint);color:var(--color-primary)} .ds-chip:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}"
+    },
+    {
+      "name": "Main Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Desktop navigation row; the current page is blue.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Voorbeeldmenu\"><a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\">Onderdelen</a><a class=\"ds-nav-item\" href=\"#\">Minifiguren</a><a class=\"ds-nav-item\" href=\"#\">Sets</a></nav>",
+      "css": ".ds-nav{font-family:var(--font-sans);display:flex;background:var(--color-primary)} .ds-nav-item{display:inline-flex;align-items:center;height:44px;padding:0 16px;color:#fff;font-size:16px;line-height:24px;font-weight:600;text-decoration:none;transition:background-color 120ms} .ds-nav-item:hover,.ds-nav-item:active{background:var(--color-primary-hover)} .ds-nav-item[aria-current=page]{background:var(--color-tint);color:var(--color-ink)} .ds-nav-item:focus-visible{outline:2px solid currentColor;outline-offset:-4px}"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Fixed order: photo, number, name, colour, price, stock, action. Values are examples.",
+      "html": "<article class=\"ds-product\"><div class=\"ds-product-photo\"><svg width=\"96\" height=\"72\" viewBox=\"0 0 96 72\" aria-hidden=\"true\"><path d=\"M48 6 90 26 48 48 6 26Z\" fill=\"#a9c0d2\"/><path d=\"M6 26v16l42 24V48Z\" fill=\"#7f9bb0\"/><path d=\"M90 26v16L48 66V48Z\" fill=\"#91abbf\"/></svg></div><div class=\"ds-product-body\"><div class=\"ds-product-meta\"><span>3070</span><span>54 kleuren</span></div><a class=\"ds-product-name\" href=\"#\">Tile 1 x 1</a><span class=\"ds-product-color\"><i></i>Sand Blue</span><div class=\"ds-product-buy\"><strong>€ 0,03</strong><span class=\"ds-product-stock\">14.276 op voorraad</span></div><button type=\"button\" class=\"ds-product-add\" aria-label=\"In mandje\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M104 216a16 16 0 1 1-16-16 16 16 0 0 1 16 16Zm88-16a16 16 0 1 0 16 16 16 16 0 0 0-16-16ZM239.7 74.1l-25.6 92.3A24 24 0 0 1 191 184H92.2a24 24 0 0 1-23.1-17.6L33.9 40H8V24h26a16 16 0 0 1 15.4 11.7L57.9 64H232a8 8 0 0 1 7.7 10.1Z\"/></svg></button></div></article>",
+      "css": ".ds-product{font-family:var(--font-sans);box-sizing:border-box;width:220px;overflow:hidden;border:1px solid var(--color-line);border-radius:0;background:var(--color-surface);color:var(--color-text);font-size:14px;line-height:20px;transition:border-color 120ms} .ds-product:hover{border-color:var(--color-primary)} .ds-product-photo{display:flex;align-items:center;justify-content:center;height:176px} .ds-product-body{display:flex;flex-direction:column;gap:6px;padding:16px} .ds-product-meta{display:flex;justify-content:space-between;color:var(--color-muted);font-size:12px;line-height:16px} .ds-product-name{min-height:40px;color:var(--color-ink);font-weight:600;text-decoration:none} .ds-product-name:hover,.ds-product-name:active{color:var(--color-primary)} .ds-product-color,.ds-product-stock{display:flex;align-items:center;gap:8px} .ds-product-color i{width:12px;height:12px;border-radius:50%;background:#6074a1;box-shadow:inset 0 0 0 1px rgb(15 27 45/.15)} .ds-product-buy{display:flex;align-items:baseline;justify-content:space-between;padding-top:8px} .ds-product-buy strong{color:var(--color-ink);font-size:18px;line-height:24px;font-variant-numeric:tabular-nums} .ds-product-stock{gap:6px;color:var(--color-success);font-size:12px;line-height:16px;font-weight:600} .ds-product-add{height:36px;margin-top:6px;border:1px solid var(--color-primary);border-radius:6px;background:var(--color-primary);color:#fff;font:inherit;font-weight:600;cursor:pointer} .ds-product-add:hover{background:var(--color-primary-hover);color:#fff} .ds-product-add:active{filter:brightness(.95)} .ds-product-add:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px} .ds-product-name:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}"
+    },
+    {
+      "name": "Stud Divider",
+      "kind": "custom",
+      "description": "Row of pale-blue brick studs at the top of the footer.",
+      "html": "<svg class=\"ds-studs\" height=\"12\" aria-hidden=\"true\"><defs><pattern id=\"ds-stud-pattern\" width=\"32\" height=\"12\" patternUnits=\"userSpaceOnUse\"><rect x=\"6\" y=\"2\" width=\"20\" height=\"10\" rx=\"3\" fill=\"currentColor\"/></pattern></defs><rect width=\"100%\" height=\"12\" fill=\"url(#ds-stud-pattern)\"/></svg>",
+      "css": ".ds-studs{display:block;width:100%;height:12px;color:var(--color-tint)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sorted Parts Drawer",
+    "overview": "The storefront works like a well-kept parts drawer: every piece has its place, a label and a count. White compartments that share their dividing lines, and compact type, keep thousands of near-identical parts easy to compare. Numbers, colour names, prices and stock always sit in the same spot.\n\nThe interface stays calm so the bricks can be colourful. Blue marks what you can do, pale blue opens a page, and yellow appears rarely. Product photos and the brick-built mascots carry the play; the controls around them do not.\n\nIt must never look like an official LEGO shop, a cluttered marketplace, a toy-shop cartoon or a generic tech startup.",
+    "keyCharacteristics": [
+      "Product grids built as one drawer: cells with shared lines inside one rounded frame",
+      "A solid blue navigation bar, with pale-blue page openings and footer",
+      "One action blue, with yellow as a rare highlight",
+      "One typeface in a compact scale, with tabular figures for data",
+      "Plain words and underlined links before icons, badges and boxes",
+      "Few mascots, shown large"
+    ],
+    "rules": [
+      {
+        "name": "The Colourful Bricks Rule",
+        "body": "Product photos, colour swatches and mascots are the most colourful things on the page. If the interface competes with them, tone down the interface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rare Yellow Rule",
+        "body": "Yellow highlights; it never marks an ordinary action. Do not pair it with red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Named Colour Rule",
+        "body": "A LEGO colour swatch always comes with its colour name, visible or available to assistive technology.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Weights Rule",
+        "body": "700 belongs to headings and comes with the heading size. Everything else is 400, or 600 for names, labels, buttons and emphasis. The theme has no other sizes or weights, so never set a weight on a heading or a size per breakpoint.",
+        "section": "typography"
+      },
+      {
+        "name": "The Heading Stands Alone Rule",
+        "body": "No small label above a heading. If a heading needs explaining, rewrite it or add one sentence below.",
+        "section": "typography"
+      },
+      {
+        "name": "The Straight Column Rule",
+        "body": "Prices, stock and quantities use tabular figures and Dutch number formatting, so values line up and can be compared.",
+        "section": "typography"
+      },
+      {
+        "name": "The Blue Line Rule",
+        "body": "A cell or card that leads somewhere gets an Action Blue border on hover. Nothing lifts or grows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use Action Blue (#0b6fb8) for primary actions and links, and keep one primary action per group.",
+      "**Do** build every product, set and colour grid with the `compartments` utility.",
+      "**Do** write it as a sentence or a link before reaching for an icon, badge or box.",
+      "**Do** keep the product-card order fixed, so parts can be compared at a glance.",
+      "**Do** show part number, colour name, price and stock wherever a part can be ordered.",
+      "**Do** reuse the shared components in `resources/js/components/UI` and the tokens in `resources/css/app.css`.",
+      "**Do** keep the 2px focus outline and the reduced-motion behaviour on every new component.",
+      "**Do** place mascots beside the content, and hide them when space is tight."
+    ],
+    "donts": [
+      "**Don't** resemble an official LEGO shop: no red-and-yellow brand look.",
+      "**Don't** build a cluttered marketplace: no dense, dated tables or competing links.",
+      "**Don't** drift into toy-shop cartoon: no rainbow interface colours, bouncy effects or childish lettering.",
+      "**Don't** look like a generic tech startup: no decorative gradients, glass effects or abstract illustrations.",
+      "**Don't** use labels above headings, statistic blocks, pill-shaped filters or visible keyboard hints.",
+      "**Don't** put text on Coco Blue (#00a2fe), or use it for buttons.",
+      "**Don't** show status or a LEGO colour through colour alone.",
+      "**Don't** add another typeface, easing curve or shadow style.",
+      "**Don't** copy styling that uses Tailwind's grey palette, the `border-brick-*` classes or `--color-secondary`; these are leftovers from the previous design."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "5851ec995ec5b33f5a9ab596bf6037d528a51b7fc5f587f73d816b80c2b73993"
+  }
+}

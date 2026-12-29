@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 
+import CategoryMark from './CategoryMark';
+
 export type Crumb = { label: ReactNode; href?: string };
 
 /** Breadcrumb trail; the last crumb is the current page. */
@@ -16,11 +18,11 @@ export default function Breadcrumbs({ items, className }: { items: Crumb[]; clas
                     return (
                         <li key={index} className="flex items-center gap-1">
                             {item.href && !last ? (
-                                <Link href={item.href} className="font-medium text-text hover:text-primary">
+                                <Link href={item.href} className="text-text hover:text-primary">
                                     {item.label}
                                 </Link>
                             ) : (
-                                <span aria-current={last ? 'page' : undefined} className={last ? 'font-medium text-ink' : undefined}>
+                                <span aria-current={last ? 'page' : undefined} className={last ? 'text-ink' : undefined}>
                                     {item.label}
                                 </span>
                             )}
@@ -30,5 +32,15 @@ export default function Breadcrumbs({ items, className }: { items: Crumb[]; clas
                 })}
             </ol>
         </nav>
+    );
+}
+
+/** Crumb label for a part category group, with its brick. */
+export function GroupCrumb({ name, color }: { name: string; color: string | null }) {
+    return (
+        <span className="inline-flex items-center gap-1.5">
+            <CategoryMark color={color} size="h-2.5 w-[0.78125rem]" />
+            {name}
+        </span>
     );
 }
